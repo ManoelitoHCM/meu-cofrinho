@@ -12,7 +12,7 @@ import com.meucofrinho.purchase.InstallmentQueries.MonthlyCardTotal;
 import com.meucofrinho.shared.MoneyUtils;
 
 /**
- * Monta a projeção a partir dos totais já somados pelo banco. Lógica pura, sem Spring:
+ * Monta a projeção a partir de valores já calculados. Lógica pura, sem Spring:
  * recebe os dados prontos e devolve a resposta, então é testada sem banco.
  */
 final class ProjectionCalculator {
@@ -24,12 +24,18 @@ final class ProjectionCalculator {
     private ProjectionCalculator() {
     }
 
+    /**
+     * @param cardTotals         valores por cartão e mês de fatura; o mesmo par pode vir repetido
+     *                           (parcelas e contas fixas) e é somado
+     * @param otherFixedExpenses contas pagas fora do cartão, por mês do calendário
+     */
     static ProjectionResponse calculate(YearMonth from, int months, List<CardInfo> cards,
-            List<MonthlyCardTotal> totals) {
+            List<MonthlyCardTotal> cardTotals, Map<YearMonth, BigDecimal> otherFixedExpenses) {
 
         Map<UUID, Map<YearMonth, BigDecimal>> byCard = new HashMap<>();
-        for (MonthlyCardTotal total : totals) {
-            byCard.computeIfAbsent(total.cardId(), id -> new HashMap<>()).put(total.statementMonth(), total.total());
+        for (MonthlyCardTotal total : cardTotals) {
+            byCard.computeIfAbsent(total.cardId(), id -> new HashMap<>())
+                    .merge(total.statementMonth(), total.total(), BigDecimal::add);
         }
 
         BigDecimal combinedBudget = combinedBudget(cards);
@@ -37,20 +43,26 @@ final class ProjectionCalculator {
 
         for (int i = 0; i < months; i++) {
             YearMonth month = from.plusMonths(i);
-            BigDecimal monthTotal = BigDecimal.ZERO;
-            List<ProjectionResponse.CardTotal> cardTotals = new ArrayList<>(cards.size());
+            BigDecimal cardsTotal = BigDecimal.ZERO;
+            List<ProjectionResponse.CardTotal> perCard = new ArrayList<>(cards.size());
 
             for (CardInfo card : cards) {
                 BigDecimal cardTotal = MoneyUtils.normalize(
                         byCard.getOrDefault(card.id(), Map.of()).getOrDefault(month, BigDecimal.ZERO));
-                monthTotal = monthTotal.add(cardTotal);
-                cardTotals.add(new ProjectionResponse.CardTotal(card.id(), card.name(), cardTotal,
+                cardsTotal = cardsTotal.add(cardTotal);
+                perCard.add(new ProjectionResponse.CardTotal(card.id(), card.name(), cardTotal,
                         BudgetStatus.of(cardTotal, card.monthlyBudget())));
             }
 
-            BigDecimal normalizedTotal = MoneyUtils.normalize(monthTotal);
-            result.add(new ProjectionResponse.Month(month.toString(), normalizedTotal,
-                    BudgetStatus.of(normalizedTotal, combinedBudget), List.copyOf(cardTotals)));
+            BigDecimal other = MoneyUtils.normalize(otherFixedExpenses.getOrDefault(month, BigDecimal.ZERO));
+            BigDecimal normalizedCards = MoneyUtils.normalize(cardsTotal);
+            result.add(new ProjectionResponse.Month(
+                    month.toString(),
+                    MoneyUtils.normalize(normalizedCards.add(other)),
+                    normalizedCards,
+                    other,
+                    BudgetStatus.of(normalizedCards, combinedBudget),
+                    List.copyOf(perCard)));
         }
 
         return new ProjectionResponse(from.toString(), from.plusMonths(months - 1L).toString(), List.copyOf(result));

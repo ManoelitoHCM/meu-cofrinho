@@ -102,6 +102,43 @@ class InvoiceIntegrationTest {
                 .asArray().containsExactly(100.0);
     }
 
+    /**
+     * Conta de R$ 80 no cartão, cobrada no dia 5: antes do fechamento (dia 10), então cai na
+     * fatura do próprio mês. Começa no mês da fatura aberta para não aparecer antes.
+     */
+    @Test
+    void shouldIncludeFixedExpenseChargedOnCard() {
+        post("/api/v1/fixed-expenses", """
+                {"name":"Streaming","amount":80.00,"dueDay":5,"frequency":"MONTHLY",
+                 "startMonth":"%s","cardId":"%s"}""".formatted(openMonth, cardId));
+
+        MvcTestResult invoice = get("/api/v1/cards/" + cardId + "/invoices/" + openMonth);
+
+        assertThat(invoice).bodyJson().extractingPath("$.total").isEqualTo(630.0);
+        assertThat(invoice).bodyJson().extractingPath("$.items").asArray().hasSize(3);
+        assertThat(invoice).bodyJson()
+                .extractingPath("$.items[?(@.type == 'FIXED_EXPENSE')].description")
+                .asArray().containsExactly("Streaming");
+        // Conta fixa não compromete o limite: ainda não foi cobrada.
+        assertThat(invoice).bodyJson().extractingPath("$.limit.used").isEqualTo(750.0);
+    }
+
+    @Test
+    void shouldShowExpensesOutsideCardsInProjection() {
+        post("/api/v1/fixed-expenses", """
+                {"name":"Aluguel","amount":1500.00,"dueDay":5,"frequency":"MONTHLY","startMonth":"%s"}"""
+                .formatted(openMonth));
+
+        MvcTestResult projection = get("/api/v1/invoices/projection?months=4");
+
+        assertThat(projection).bodyJson()
+                .extractingPath("$.months[?(@.statementMonth == '" + openMonth + "')].otherFixedExpenses")
+                .asArray().containsExactly(1500.0);
+        assertThat(projection).bodyJson()
+                .extractingPath("$.months[?(@.statementMonth == '" + openMonth + "')].total")
+                .asArray().containsExactly(2050.0);
+    }
+
     @Test
     void shouldRejectInvalidProjectionRange() {
         assertThat(get("/api/v1/invoices/projection?months=0")).hasStatus(400);

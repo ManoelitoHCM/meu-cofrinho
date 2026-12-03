@@ -7,7 +7,7 @@ import java.util.UUID;
 
 /**
  * Uma fatura de um cartão. budget vem null se o cartão não tem teto.
- * limit mostra o limite de hoje: o comprometido soma a fatura aberta e as futuras.
+ * limit mostra o limite de hoje: o comprometido soma as parcelas da fatura aberta e das futuras.
  */
 record InvoiceResponse(
         UUID cardId,
@@ -24,13 +24,23 @@ record InvoiceResponse(
     record LimitStatus(BigDecimal creditLimit, BigDecimal used, BigDecimal available) {
     }
 
+    enum ItemType {
+        PURCHASE,
+        FIXED_EXPENSE
+    }
+
+    /**
+     * sourceId é o id da compra ou da conta fixa, conforme o type.
+     * installmentNumber e installmentCount vêm null nas contas fixas.
+     */
     record Item(
-            UUID purchaseId,
+            ItemType type,
+            UUID sourceId,
             String description,
             UUID categoryId,
-            LocalDate purchaseDate,
-            int installmentNumber,
-            int installmentCount,
+            LocalDate date,
+            Integer installmentNumber,
+            Integer installmentCount,
             BigDecimal amount) {
     }
 }

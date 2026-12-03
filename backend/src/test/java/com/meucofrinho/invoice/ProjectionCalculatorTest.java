@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -24,7 +25,7 @@ class ProjectionCalculatorTest {
 
     @Test
     void shouldReturnOneEntryPerMonthIncludingEmptyMonths() {
-        ProjectionResponse projection = ProjectionCalculator.calculate(JAN, 12, cards, List.of());
+        ProjectionResponse projection = ProjectionCalculator.calculate(JAN, 12, cards, List.of(), Map.of());
 
         assertThat(projection.months()).hasSize(12);
         assertThat(projection.fromMonth()).isEqualTo("2027-01");
@@ -39,7 +40,7 @@ class ProjectionCalculatorTest {
                 new MonthlyCardTotal(INTER, JAN, new BigDecimal("120.50")),
                 new MonthlyCardTotal(NUBANK, JAN.plusMonths(1), new BigDecimal("600.00")));
 
-        ProjectionResponse projection = ProjectionCalculator.calculate(JAN, 3, cards, totals);
+        ProjectionResponse projection = ProjectionCalculator.calculate(JAN, 3, cards, totals, Map.of());
 
         assertThat(projection.months().get(0).total()).isEqualByComparingTo("420.50");
         assertThat(projection.months().get(1).total()).isEqualByComparingTo("600.00");
@@ -50,7 +51,7 @@ class ProjectionCalculatorTest {
     void shouldFlagOverBudgetPerCard() {
         List<MonthlyCardTotal> totals = List.of(new MonthlyCardTotal(NUBANK, JAN, new BigDecimal("600.00")));
 
-        ProjectionResponse.Month january = ProjectionCalculator.calculate(JAN, 1, cards, totals).months().getFirst();
+        ProjectionResponse.Month january = ProjectionCalculator.calculate(JAN, 1, cards, totals, Map.of()).months().getFirst();
 
         ProjectionResponse.CardTotal nubank = january.cards().stream()
                 .filter(card -> card.cardId().equals(NUBANK)).findFirst().orElseThrow();
@@ -65,15 +66,40 @@ class ProjectionCalculatorTest {
     void shouldIgnoreTotalsOfUnknownCards() {
         List<MonthlyCardTotal> totals = List.of(new MonthlyCardTotal(UUID.randomUUID(), JAN, new BigDecimal("999.00")));
 
-        assertThat(ProjectionCalculator.calculate(JAN, 1, cards, totals).months().getFirst().total())
+        assertThat(ProjectionCalculator.calculate(JAN, 1, cards, totals, Map.of()).months().getFirst().total())
                 .isEqualByComparingTo("0");
+    }
+
+    /** Parcelas e conta fixa no mesmo cartão e mês chegam como linhas separadas e são somadas. */
+    @Test
+    void shouldSumRepeatedCardAndMonth() {
+        List<MonthlyCardTotal> totals = List.of(
+                new MonthlyCardTotal(NUBANK, JAN, new BigDecimal("300.00")),
+                new MonthlyCardTotal(NUBANK, JAN, new BigDecimal("99.90")));
+
+        assertThat(ProjectionCalculator.calculate(JAN, 1, cards, totals, Map.of()).months().getFirst().cardsTotal())
+                .isEqualByComparingTo("399.90");
+    }
+
+    @Test
+    void shouldAddExpensesOutsideCardsToTotalButNotToBudget() {
+        List<MonthlyCardTotal> totals = List.of(new MonthlyCardTotal(NUBANK, JAN, new BigDecimal("450.00")));
+
+        ProjectionResponse.Month january = ProjectionCalculator
+                .calculate(JAN, 1, cards, totals, Map.of(JAN, new BigDecimal("1200.00"))).months().getFirst();
+
+        assertThat(january.cardsTotal()).isEqualByComparingTo("450.00");
+        assertThat(january.otherFixedExpenses()).isEqualByComparingTo("1200.00");
+        assertThat(january.total()).isEqualByComparingTo("1650.00");
+        // O teto (R$ 500) compara só o que passa nos cartões.
+        assertThat(january.budget().overBudget()).isFalse();
     }
 
     @Test
     void shouldHaveNoBudgetWhenNoCardHasOne() {
         List<CardInfo> withoutBudget = List.of(new CardInfo(INTER, "Inter", null));
 
-        assertThat(ProjectionCalculator.calculate(JAN, 1, withoutBudget, List.of()).months().getFirst().budget())
+        assertThat(ProjectionCalculator.calculate(JAN, 1, withoutBudget, List.of(), Map.of()).months().getFirst().budget())
                 .isNull();
     }
 }

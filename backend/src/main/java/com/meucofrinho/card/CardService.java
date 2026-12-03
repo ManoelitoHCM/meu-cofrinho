@@ -64,7 +64,7 @@ public class CardService {
     }
 
     /**
-     * Cartão com compras não pode ser apagado: as faturas perderiam a origem.
+     * Cartão com compras ou contas fixas não pode ser apagado: as faturas perderiam a origem.
      * O banco barra pela chave estrangeira; o flush faz o erro aparecer aqui dentro.
      */
     @Transactional
@@ -73,7 +73,7 @@ public class CardService {
             cardRepository.delete(getById(userId, cardId));
             cardRepository.flush();
         } catch (DataIntegrityViolationException ex) {
-            throw new ConflictException("Não é possível apagar um cartão que tem compras.");
+            throw new ConflictException("Não é possível apagar um cartão com compras ou contas fixas vinculadas.");
         }
     }
 }
