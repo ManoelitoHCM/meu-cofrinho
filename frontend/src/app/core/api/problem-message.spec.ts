@@ -1,0 +1,31 @@
+import { HttpErrorResponse } from '@angular/common/http';
+
+import { problemMessage } from './problem-message';
+
+describe('problemMessage', () => {
+  it('should use the detail sent by the API', () => {
+    const error = new HttpErrorResponse({ status: 409, error: { detail: 'Já existe uma categoria com esse nome.' } });
+
+    expect(problemMessage(error)).toBe('Já existe uma categoria com esse nome.');
+  });
+
+  it('should read the detail when the body came as text (requests without response body)', () => {
+    const error = new HttpErrorResponse({ status: 409, error: JSON.stringify({ detail: 'Cartão com compras.' }) });
+
+    expect(problemMessage(error)).toBe('Cartão com compras.');
+  });
+
+  it('should explain when the server cannot be reached', () => {
+    expect(problemMessage(new HttpErrorResponse({ status: 0 }))).toContain('Sem conexão');
+  });
+
+  it('should look inside errors wrapped by resource()', () => {
+    const wrapped = new Error('wrapped', { cause: new HttpErrorResponse({ status: 404, error: { detail: 'Não encontrado.' } }) });
+
+    expect(problemMessage(wrapped)).toBe('Não encontrado.');
+  });
+
+  it('should fall back to a generic message', () => {
+    expect(problemMessage(new Error('boom'))).toBe('Algo deu errado. Tente de novo.');
+  });
+});

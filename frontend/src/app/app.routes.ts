@@ -33,6 +33,11 @@ export const routes: Routes = [
       },
       { path: 'cartoes', loadComponent: () => import('./features/cards/cards.page').then((m) => m.CardsPage) },
       { path: 'mais', loadComponent: () => import('./features/more/more.page').then((m) => m.MorePage) },
+      // Fica sob /mais para a aba "Mais" continuar marcada.
+      {
+        path: 'mais/categorias',
+        loadComponent: () => import('./features/categories/categories.page').then((m) => m.CategoriesPage),
+      },
       { path: '', redirectTo: 'inicio', pathMatch: 'full' },
     ],
   },

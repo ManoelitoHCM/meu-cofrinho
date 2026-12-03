@@ -5,12 +5,31 @@ import { HttpErrorResponse } from '@angular/common/http';
  * A API sempre responde erros como ProblemDetail (type, title, status, detail), já em português.
  */
 export function problemMessage(error: unknown): string {
+  // O resource() embrulha erros que não são Error (caso do HttpErrorResponse): o original fica em cause.
+  if (error instanceof Error && error.cause !== undefined) {
+    return problemMessage(error.cause);
+  }
   if (!(error instanceof HttpErrorResponse)) {
     return 'Algo deu errado. Tente de novo.';
   }
   if (error.status === 0) {
     return 'Sem conexão com o servidor. Verifique sua internet.';
   }
-  const detail = (error.error as { detail?: unknown } | null)?.detail;
+  const detail = (parseBody(error.error) as { detail?: unknown } | null)?.detail;
   return typeof detail === 'string' && detail ? detail : 'Algo deu errado. Tente de novo.';
+}
+
+/**
+ * Chamadas sem corpo de resposta (DELETE, logout) são feitas com responseType 'text',
+ * e aí o ProblemDetail de um erro chega como texto JSON, não como objeto.
+ */
+function parseBody(body: unknown): unknown {
+  if (typeof body !== 'string') {
+    return body;
+  }
+  try {
+    return JSON.parse(body);
+  } catch {
+    return null;
+  }
 }

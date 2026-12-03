@@ -5,3 +5,8 @@
 .money {
   font-variant-numeric: tabular-nums;
 }
+
+// Botão de ação destrutiva nos alertas de confirmação (FeedbackService.confirm).
+.alert-button-danger {
+  color: var(--ion-color-danger) !important;
+}

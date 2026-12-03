@@ -1,13 +1,14 @@
 import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonTitle, IonToolbar } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { logOutOutline } from 'ionicons/icons';
+import { logOutOutline, pricetagsOutline } from 'ionicons/icons';
 
 import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'app-more',
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem, IonLabel, IonIcon],
+  imports: [RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem, IonLabel, IonIcon],
   template: `
     <ion-header>
       <ion-toolbar>
@@ -25,6 +26,16 @@ import { AuthService } from '../../core/auth/auth.service';
             </ion-label>
           </ion-item>
         }
+      </ion-list>
+
+      <ion-list inset>
+        <ion-item button routerLink="/mais/categorias">
+          <ion-icon slot="start" name="pricetags-outline" color="primary" aria-hidden="true" />
+          <ion-label>Categorias</ion-label>
+        </ion-item>
+      </ion-list>
+
+      <ion-list inset>
         <ion-item button detail="false" (click)="auth.logout()">
           <ion-icon slot="start" name="log-out-outline" color="danger" aria-hidden="true" />
           <ion-label color="danger">Sair</ion-label>
@@ -37,6 +48,6 @@ export class MorePage {
   protected readonly auth = inject(AuthService);
 
   constructor() {
-    addIcons({ logOutOutline });
+    addIcons({ logOutOutline, pricetagsOutline });
   }
 }
