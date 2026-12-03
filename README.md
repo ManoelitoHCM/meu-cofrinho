@@ -57,8 +57,10 @@ Todas as rotas exigem `Authorization: Bearer <access token>` e só enxergam os d
 | --- | --- |
 | Cartões | `POST/GET /api/v1/cards`, `GET/PUT/DELETE /api/v1/cards/{id}` |
 | Categorias | `POST/GET /api/v1/categories`, `GET/PUT/DELETE /api/v1/categories/{id}` |
+| Compras | `POST/GET /api/v1/purchases`, `GET/PUT/DELETE /api/v1/purchases/{id}` |
 
 Listagens aceitam `?page=0&size=20&sort=name,asc` (máximo de 100 itens por página).
+Compras aceitam também `?cardId=` e o header opcional `Idempotency-Key` no POST.
 
 Gerar um `JWT_SECRET` para produção (32 bytes em Base64):
 
