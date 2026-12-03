@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonTitle, IonToolbar } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { logOutOutline, pricetagsOutline } from 'ionicons/icons';
+import { logOutOutline, pricetagsOutline, repeatOutline } from 'ionicons/icons';
 
 import { AuthService } from '../../core/auth/auth.service';
 
@@ -29,6 +29,10 @@ import { AuthService } from '../../core/auth/auth.service';
       </ion-list>
 
       <ion-list inset>
+        <ion-item button routerLink="/mais/contas-fixas">
+          <ion-icon slot="start" name="repeat-outline" color="primary" aria-hidden="true" />
+          <ion-label>Contas fixas</ion-label>
+        </ion-item>
         <ion-item button routerLink="/mais/categorias">
           <ion-icon slot="start" name="pricetags-outline" color="primary" aria-hidden="true" />
           <ion-label>Categorias</ion-label>
@@ -48,6 +52,6 @@ export class MorePage {
   protected readonly auth = inject(AuthService);
 
   constructor() {
-    addIcons({ logOutOutline, pricetagsOutline });
+    addIcons({ logOutOutline, pricetagsOutline, repeatOutline });
   }
 }

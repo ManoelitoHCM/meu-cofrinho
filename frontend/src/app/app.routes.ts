@@ -42,6 +42,11 @@ export const routes: Routes = [
         path: 'mais/categorias',
         loadComponent: () => import('./features/categories/categories.page').then((m) => m.CategoriesPage),
       },
+      {
+        path: 'mais/contas-fixas',
+        loadComponent: () =>
+          import('./features/fixed-expenses/fixed-expenses.page').then((m) => m.FixedExpensesPage),
+      },
       { path: '', redirectTo: 'inicio', pathMatch: 'full' },
     ],
   },

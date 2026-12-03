@@ -12,3 +12,8 @@ export function addMonths(yearMonth: string, months: number): string {
   const index = year * 12 + (month - 1) + months;
   return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, '0')}`;
 }
+
+/** Mês atual no fuso do aparelho ("2026-12"). */
+export function currentMonth(): string {
+  return today().slice(0, 7);
+}
