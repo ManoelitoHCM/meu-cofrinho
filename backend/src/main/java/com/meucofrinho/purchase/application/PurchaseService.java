@@ -8,7 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.meucofrinho.purchase.domain.BillingCycle;
+import com.meucofrinho.card.BillingCycle;
 import com.meucofrinho.purchase.domain.Purchase;
 import com.meucofrinho.purchase.domain.PurchaseDetails;
 import com.meucofrinho.shared.BusinessRuleException;

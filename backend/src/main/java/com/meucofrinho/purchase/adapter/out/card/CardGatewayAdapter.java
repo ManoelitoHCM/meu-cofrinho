@@ -7,7 +7,8 @@ import org.springframework.stereotype.Component;
 
 import com.meucofrinho.card.CardService;
 import com.meucofrinho.purchase.application.CardGateway;
-import com.meucofrinho.purchase.domain.BillingCycle;
+import com.meucofrinho.card.BillingCycle;
+import com.meucofrinho.card.Card;
 
 /** Traduz o módulo card para a linguagem do módulo purchase. */
 @Component
@@ -22,6 +23,6 @@ class CardGatewayAdapter implements CardGateway {
     @Override
     public Optional<BillingCycle> findBillingCycle(UUID userId, UUID cardId) {
         return cardService.findById(userId, cardId)
-                .map(card -> new BillingCycle(card.getClosingDay()));
+                .map(Card::billingCycle);
     }
 }

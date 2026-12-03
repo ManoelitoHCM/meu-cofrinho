@@ -124,4 +124,8 @@ public class Card {
     public int getDueDay() {
         return dueDay;
     }
+
+    public BillingCycle billingCycle() {
+        return new BillingCycle(closingDay, dueDay);
+    }
 }

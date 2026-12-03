@@ -58,6 +58,8 @@ Todas as rotas exigem `Authorization: Bearer <access token>` e só enxergam os d
 | Cartões | `POST/GET /api/v1/cards`, `GET/PUT/DELETE /api/v1/cards/{id}` |
 | Categorias | `POST/GET /api/v1/categories`, `GET/PUT/DELETE /api/v1/categories/{id}` |
 | Compras | `POST/GET /api/v1/purchases`, `GET/PUT/DELETE /api/v1/purchases/{id}` |
+| Faturas | `GET /api/v1/cards/{cardId}/invoices/current`, `GET /api/v1/cards/{cardId}/invoices/{2027-03}` |
+| Projeção | `GET /api/v1/invoices/projection?months=12` |
 
 Listagens aceitam `?page=0&size=20&sort=name,asc` (máximo de 100 itens por página).
 Compras aceitam também `?cardId=` e o header opcional `Idempotency-Key` no POST.

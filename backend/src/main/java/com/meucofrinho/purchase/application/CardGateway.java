@@ -3,7 +3,7 @@ package com.meucofrinho.purchase.application;
 import java.util.Optional;
 import java.util.UUID;
 
-import com.meucofrinho.purchase.domain.BillingCycle;
+import com.meucofrinho.card.BillingCycle;
 
 /** Porta de saída para o módulo card: só o que a compra precisa saber de um cartão. */
 public interface CardGateway {

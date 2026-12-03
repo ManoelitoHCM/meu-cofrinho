@@ -1,5 +1,6 @@
 package com.meucofrinho.card;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -32,6 +33,12 @@ public class CardService {
     @Transactional(readOnly = true)
     public Page<Card> list(UUID userId, Pageable pageable) {
         return cardRepository.findAllByUserId(userId, pageable);
+    }
+
+    /** Todos os cartões do usuário, sem paginação: um usuário tem poucos cartões. */
+    @Transactional(readOnly = true)
+    public List<Card> listAll(UUID userId) {
+        return cardRepository.findAllByUserIdOrderByName(userId);
     }
 
     /** Cartão de outro usuário responde 404, não 403: não confirmamos que o id existe. */

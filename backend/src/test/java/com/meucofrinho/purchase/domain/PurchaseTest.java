@@ -11,13 +11,14 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
+import com.meucofrinho.card.BillingCycle;
 import com.meucofrinho.shared.BusinessRuleException;
 
 class PurchaseTest {
 
     private static final UUID USER = UUID.randomUUID();
     private static final UUID CARD = UUID.randomUUID();
-    private static final BillingCycle CLOSES_ON_DAY_10 = new BillingCycle(10);
+    private static final BillingCycle CLOSES_ON_DAY_10 = new BillingCycle(10, 17);
 
     @Test
     void shouldCreateInstallmentsInConsecutiveMonths() {

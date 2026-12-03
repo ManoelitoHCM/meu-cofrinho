@@ -1,5 +1,6 @@
 package com.meucofrinho.card;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -16,4 +17,6 @@ interface CardRepository extends JpaRepository<Card, UUID> {
     Page<Card> findAllByUserId(UUID userId, Pageable pageable);
 
     Optional<Card> findByIdAndUserId(UUID id, UUID userId);
+
+    List<Card> findAllByUserIdOrderByName(UUID userId);
 }

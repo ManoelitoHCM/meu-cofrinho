@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import com.meucofrinho.card.BillingCycle;
 import com.meucofrinho.shared.BusinessRuleException;
 import com.meucofrinho.shared.MoneyUtils;
 
