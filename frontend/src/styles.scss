@@ -1,0 +1,7 @@
+// Estilos globais. Os CSS do Ionic entram pelo angular.json (array "styles").
+@use './theme/variables';
+
+// Valores monetários alinhados pela casa decimal em listas e tabelas.
+.money {
+  font-variant-numeric: tabular-nums;
+}

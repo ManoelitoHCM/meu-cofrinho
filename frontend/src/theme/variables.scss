@@ -1,0 +1,26 @@
+// Cores do Meu Cofrinho. O Ionic monta botões, abas e badges a partir destas variáveis.
+// Cada cor precisa das versões rgb, contrast, shade (mais escura) e tint (mais clara).
+:root {
+  --ion-color-primary: #1f8a5b;
+  --ion-color-primary-rgb: 31, 138, 91;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #1b7950;
+  --ion-color-primary-tint: #35966b;
+
+  // Usada para "estourou o teto".
+  --ion-color-danger: #d64545;
+  --ion-color-danger-rgb: 214, 69, 69;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #bc3d3d;
+  --ion-color-danger-tint: #da5858;
+
+  // Usada para "perto do teto".
+  --ion-color-warning: #e0a526;
+  --ion-color-warning-rgb: 224, 165, 38;
+  --ion-color-warning-contrast: #000000;
+  --ion-color-warning-contrast-rgb: 0, 0, 0;
+  --ion-color-warning-shade: #c59121;
+  --ion-color-warning-tint: #e3ae3c;
+}
