@@ -2,6 +2,7 @@ package com.meucofrinho.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Map;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -156,6 +157,47 @@ class AuthIntegrationTest {
 
         assertThat(post("/api/v1/auth/logout", refreshBody(refreshToken))).hasStatus(204);
         assertThat(refresh(refreshToken)).hasStatus(401);
+    }
+
+    @Test
+    void shouldListSuggestedCategoriesWithoutToken() {
+        assertThat(mvc.get().uri("/api/v1/categories/defaults"))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$[0]").isEqualTo(
+                        Map.of("key", "SUPERMARKET", "name", "Supermercado", "color", "#1F8A5B"));
+    }
+
+    @Test
+    void shouldCreateChosenCategoriesOnRegistration() throws Exception {
+        MvcTestResult registration = post("/api/v1/auth/register",
+                "{\"name\":\"Ana\",\"email\":\"%s\",\"password\":\"%s\",\"categories\":[\"RENT\",\"PHONE\",\"RENT\"]}"
+                        .formatted(uniqueEmail(), PASSWORD));
+        assertThat(registration).hasStatus(201);
+        String accessToken = read(registration, "$.accessToken");
+
+        assertThat(mvc.get().uri("/api/v1/categories").header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$.content[*].name").asArray().containsExactly("Aluguel", "Celular");
+    }
+
+    @Test
+    void shouldRegisterWithoutCategoriesWhenNoneChosen() throws Exception {
+        String accessToken = read(register(uniqueEmail()), "$.accessToken");
+
+        assertThat(mvc.get().uri("/api/v1/categories").header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$.content").asArray().isEmpty();
+    }
+
+    @Test
+    void shouldRejectUnknownSuggestedCategory() {
+        assertThat(post("/api/v1/auth/register",
+                "{\"name\":\"Ana\",\"email\":\"%s\",\"password\":\"%s\",\"categories\":[\"NOPE\"]}"
+                        .formatted(uniqueEmail(), PASSWORD)))
+                .hasStatus(400);
     }
 
     private MvcTestResult register(String email) {

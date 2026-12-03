@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.meucofrinho.auth.AuthDtos.LoginRequest;
 import com.meucofrinho.auth.AuthDtos.RegisterRequest;
 import com.meucofrinho.auth.AuthDtos.TokenResponse;
+import com.meucofrinho.category.CategoryService;
 import com.meucofrinho.shared.TooManyRequestsException;
 import com.meucofrinho.shared.UnauthorizedException;
 import com.meucofrinho.user.User;
@@ -35,6 +36,7 @@ class AuthService {
     private static final int REFRESH_TOKEN_BYTES = 32;
 
     private final UserService userService;
+    private final CategoryService categoryService;
     private final TokenService tokenService;
     private final RefreshTokenRepository refreshTokenRepository;
     private final JwtProperties properties;
@@ -42,10 +44,11 @@ class AuthService {
     private final Clock clock;
     private final SecureRandom secureRandom = new SecureRandom();
 
-    AuthService(UserService userService, TokenService tokenService,
+    AuthService(UserService userService, CategoryService categoryService, TokenService tokenService,
             RefreshTokenRepository refreshTokenRepository, JwtProperties properties,
             LoginAttemptLimiter loginAttemptLimiter, Clock clock) {
         this.userService = userService;
+        this.categoryService = categoryService;
         this.tokenService = tokenService;
         this.refreshTokenRepository = refreshTokenRepository;
         this.properties = properties;
@@ -56,6 +59,7 @@ class AuthService {
     @Transactional
     TokenResponse register(RegisterRequest request) {
         User user = userService.register(request.name(), request.email(), request.password());
+        categoryService.createDefaults(user.getId(), request.categories());
         return issueTokens(user.getId());
     }
 

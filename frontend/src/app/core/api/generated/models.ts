@@ -7,6 +7,7 @@ export type { CardResponse } from './models/card-response';
 export type { CardTotal } from './models/card-total';
 export type { CategoryRequest } from './models/category-request';
 export type { CategoryResponse } from './models/category-response';
+export type { DefaultCategoryResponse } from './models/default-category-response';
 export type { FixedExpenseRequest } from './models/fixed-expense-request';
 export type { FixedExpenseResponse } from './models/fixed-expense-response';
 export type { InstallmentResponse } from './models/installment-response';

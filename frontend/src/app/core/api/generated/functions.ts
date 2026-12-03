@@ -31,6 +31,8 @@ export type { CategoryList$Params as CategoryList$Params } from './fn/category/c
 export { categoryList as categoryList } from './fn/category/category-list';
 export type { CategoryCreate$Params as CategoryCreate$Params } from './fn/category/category-create';
 export { categoryCreate as categoryCreate } from './fn/category/category-create';
+export type { CategoryDefaults$Params as CategoryDefaults$Params } from './fn/category/category-defaults';
+export { categoryDefaults as categoryDefaults } from './fn/category/category-defaults';
 export type { CardGet$Params as CardGet$Params } from './fn/card/card-get';
 export { cardGet as cardGet } from './fn/card/card-get';
 export type { CardUpdate$Params as CardUpdate$Params } from './fn/card/card-update';

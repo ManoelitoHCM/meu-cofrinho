@@ -925,6 +925,30 @@
         }
       }
     },
+    "/api/v1/categories/defaults": {
+      "get": {
+        "tags": [
+          "Category"
+        ],
+        "operationId": "categoryDefaults",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DefaultCategoryResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
     "/api/v1/cards/{cardId}/invoices/{statementMonth}": {
       "get": {
         "tags": [
@@ -1377,6 +1401,38 @@
             "type": "string",
             "maxLength": 72,
             "minLength": 8
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "SUPERMARKET",
+                "FOOD_DELIVERY",
+                "RESTAURANT",
+                "FUEL",
+                "RIDE_HAILING",
+                "PHONE",
+                "INTERNET",
+                "ELECTRICITY",
+                "WATER",
+                "RENT",
+                "CONDO_FEE",
+                "PROPERTY_TAX",
+                "VEHICLE_TAX",
+                "LOAN",
+                "FINANCING",
+                "PHARMACY",
+                "HEALTH",
+                "EDUCATION",
+                "STREAMING",
+                "LEISURE",
+                "CLOTHING",
+                "PETS",
+                "TRAVEL"
+              ]
+            },
+            "uniqueItems": true
           }
         },
         "required": [
@@ -1724,6 +1780,50 @@
           "size",
           "totalElements",
           "totalPages"
+        ]
+      },
+      "DefaultCategoryResponse": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "SUPERMARKET",
+              "FOOD_DELIVERY",
+              "RESTAURANT",
+              "FUEL",
+              "RIDE_HAILING",
+              "PHONE",
+              "INTERNET",
+              "ELECTRICITY",
+              "WATER",
+              "RENT",
+              "CONDO_FEE",
+              "PROPERTY_TAX",
+              "VEHICLE_TAX",
+              "LOAN",
+              "FINANCING",
+              "PHARMACY",
+              "HEALTH",
+              "EDUCATION",
+              "STREAMING",
+              "LEISURE",
+              "CLOTHING",
+              "PETS",
+              "TRAVEL"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "color",
+          "key",
+          "name"
         ]
       },
       "PageResponseCardResponse": {

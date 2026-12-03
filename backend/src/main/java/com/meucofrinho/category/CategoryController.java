@@ -1,6 +1,7 @@
 package com.meucofrinho.category;
 
 import java.net.URI;
+import java.util.List;
 import java.util.UUID;
 
 import org.springdoc.core.annotations.ParameterObject;
@@ -22,6 +23,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import com.meucofrinho.shared.CurrentUserId;
 import com.meucofrinho.shared.PageResponse;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.Valid;
 
 @RestController
@@ -48,6 +50,13 @@ class CategoryController {
     @GetMapping
     PageResponse<CategoryResponse> list(@CurrentUserId UUID userId, @ParameterObject @PageableDefault(sort = "name") Pageable pageable) {
         return PageResponse.from(categoryService.list(userId, pageable).map(CategoryResponse::from));
+    }
+
+    /** Público: a tela de cadastro mostra as sugestões antes de existir conta. */
+    @GetMapping("/defaults")
+    @SecurityRequirements
+    List<DefaultCategoryResponse> defaults() {
+        return categoryService.defaults().stream().map(DefaultCategoryResponse::from).toList();
     }
 
     @GetMapping("/{id}")

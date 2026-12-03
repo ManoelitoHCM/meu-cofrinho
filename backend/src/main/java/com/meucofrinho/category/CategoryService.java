@@ -1,5 +1,8 @@
 package com.meucofrinho.category;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.dao.DataIntegrityViolationException;
@@ -30,6 +33,26 @@ public class CategoryService {
             throw new ConflictException(DUPLICATE_NAME);
         }
         return saveAndFlush(new Category(userId, name, request.color()));
+    }
+
+    /** Catálogo das categorias sugeridas, na ordem em que aparecem no cadastro. */
+    public List<DefaultCategory> defaults() {
+        return Arrays.asList(DefaultCategory.values());
+    }
+
+    /**
+     * Cria as categorias sugeridas que a pessoa marcou no cadastro. Chamado pelo módulo auth na
+     * mesma transação do cadastro: se falhar, a conta também não é criada.
+     * Pula as que já existem com o mesmo nome, para a chamada poder se repetir sem erro.
+     */
+    @Transactional
+    public void createDefaults(UUID userId, Set<DefaultCategory> chosen) {
+        List<Category> categories = chosen.stream()
+                .sorted()
+                .filter(category -> !categoryRepository.existsByUserIdAndNameIgnoreCase(userId, category.displayName()))
+                .map(category -> new Category(userId, category.displayName(), category.color()))
+                .toList();
+        categoryRepository.saveAll(categories);
     }
 
     @Transactional(readOnly = true)

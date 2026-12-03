@@ -50,6 +50,8 @@ class SecurityConfig {
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/refresh",
                                 "/api/v1/auth/logout").permitAll()
+                        // Catálogo das categorias sugeridas, usado na tela de cadastro.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/categories/defaults").permitAll()
                         .requestMatchers("/actuator/health", "/error").permitAll()
                         // Documentação da API; em produção ela fica desligada (application-prod.yml).
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
