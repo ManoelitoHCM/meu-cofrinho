@@ -18,6 +18,7 @@ import {
   withPreloading,
 } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
+import { Capacitor } from '@capacitor/core';
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 
 import { environment } from '../environments/environment';
@@ -51,9 +52,10 @@ export const appConfig: ApplicationConfig = {
     // Antes da primeira tela: se há refresh token salvo, reabre a sessão (o guard já decide certo).
     provideAppInitializer(() => inject(AuthService).restoreSession()),
     // PWA: o service worker guarda os arquivos do app para abrir rápido e sem internet.
-    // Desligado no ng serve; registra 30 s depois de o app estabilizar, para não disputar a rede na abertura.
+    // Desligado no ng serve e no app nativo (lá os arquivos já estão no aparelho e quem atualiza é a loja).
+    // Registra 30 s depois de o app estabilizar, para não disputar a rede na abertura.
     provideServiceWorker('ngsw-worker.js', {
-      enabled: !isDevMode(),
+      enabled: !isDevMode() && !Capacitor.isNativePlatform(),
       registrationStrategy: 'registerWhenStable:30000',
     }),
     provideAppInitializer(() => {

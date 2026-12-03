@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Debug: libera HTTP sem TLS para falar com a API local (emulador em 10.0.2.2 ou o IP do
+  computador na rede, no celular físico). No release vale o padrão do Android: só HTTPS.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

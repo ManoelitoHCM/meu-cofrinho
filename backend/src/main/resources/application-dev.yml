@@ -13,5 +13,6 @@ app:
       # Chave só para desenvolvimento. Em produção vem de JWT_SECRET (32 bytes em Base64).
       secret: Pfr1Ej5RA72iNrfoSYsnovbfkaDc0ihgfkMa0aioa/8=
     cors:
-      # Angular (ng serve), Ionic (ionic serve) e o app Android/iOS empacotado pelo Capacitor.
-      allowed-origins: http://localhost:4200,http://localhost:8100,http://localhost,capacitor://localhost
+      # Angular (ng serve), Ionic (ionic serve) e o app empacotado pelo Capacitor:
+      # https://localhost no Android, capacitor://localhost no iOS (http://localhost em versões antigas).
+      allowed-origins: http://localhost:4200,http://localhost:8100,http://localhost,https://localhost,capacitor://localhost

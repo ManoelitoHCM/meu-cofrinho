@@ -72,6 +72,14 @@ class ApiDocumentationAndCorsTest {
                 .headers().hasValue(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:4200");
     }
 
+    /** O WebView do app Android (Capacitor) chama a API com a origem https://localhost. */
+    @Test
+    void shouldAllowPreflightFromAndroidApp() {
+        assertThat(preflight("https://localhost"))
+                .hasStatusOk()
+                .headers().hasValue(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "https://localhost");
+    }
+
     @Test
     void shouldRejectPreflightFromUnknownOrigin() {
         assertThat(preflight("https://site-malicioso.com")).hasStatus(403);
