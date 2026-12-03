@@ -86,6 +86,34 @@ class AuthIntegrationTest {
     }
 
     @Test
+    void shouldBlockLoginAfterTooManyFailures() throws Exception {
+        String email = uniqueEmail();
+        register(email);
+
+        for (int i = 0; i < LoginAttemptLimiter.MAX_FAILURES; i++) {
+            assertThat(login(email, "senha-errada-123")).hasStatus(401);
+        }
+
+        // Bloqueado: nem a senha certa entra até a janela de 15 minutos passar.
+        assertThat(login(email, PASSWORD))
+                .hasStatus(429)
+                .bodyJson().extractingPath("$.title").isEqualTo("Muitas tentativas");
+    }
+
+    @Test
+    void shouldResetFailureCountAfterSuccessfulLogin() throws Exception {
+        String email = uniqueEmail();
+        register(email);
+
+        for (int i = 0; i < LoginAttemptLimiter.MAX_FAILURES - 1; i++) {
+            login(email, "senha-errada-123");
+        }
+        assertThat(login(email, PASSWORD)).hasStatusOk();
+        assertThat(login(email, "senha-errada-123")).hasStatus(401);
+        assertThat(login(email, PASSWORD)).hasStatusOk();
+    }
+
+    @Test
     void shouldReturn401ProblemDetailWithoutToken() {
         assertThat(mvc.get().uri("/api/v1/users/me"))
                 .hasStatus(401)

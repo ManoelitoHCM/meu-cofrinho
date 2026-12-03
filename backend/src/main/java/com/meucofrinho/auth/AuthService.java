@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.meucofrinho.auth.AuthDtos.LoginRequest;
 import com.meucofrinho.auth.AuthDtos.RegisterRequest;
 import com.meucofrinho.auth.AuthDtos.TokenResponse;
+import com.meucofrinho.shared.TooManyRequestsException;
 import com.meucofrinho.shared.UnauthorizedException;
 import com.meucofrinho.user.User;
 import com.meucofrinho.user.UserService;
@@ -37,15 +38,18 @@ class AuthService {
     private final TokenService tokenService;
     private final RefreshTokenRepository refreshTokenRepository;
     private final JwtProperties properties;
+    private final LoginAttemptLimiter loginAttemptLimiter;
     private final Clock clock;
     private final SecureRandom secureRandom = new SecureRandom();
 
     AuthService(UserService userService, TokenService tokenService,
-            RefreshTokenRepository refreshTokenRepository, JwtProperties properties, Clock clock) {
+            RefreshTokenRepository refreshTokenRepository, JwtProperties properties,
+            LoginAttemptLimiter loginAttemptLimiter, Clock clock) {
         this.userService = userService;
         this.tokenService = tokenService;
         this.refreshTokenRepository = refreshTokenRepository;
         this.properties = properties;
+        this.loginAttemptLimiter = loginAttemptLimiter;
         this.clock = clock;
     }
 
@@ -55,10 +59,20 @@ class AuthService {
         return issueTokens(user.getId());
     }
 
+    /** Depois de 5 senhas erradas, o e-mail fica bloqueado por 15 minutos, mesmo com a senha certa. */
     @Transactional
     TokenResponse login(LoginRequest request) {
-        User user = userService.authenticate(request.email(), request.password())
-                .orElseThrow(() -> new UnauthorizedException("E-mail ou senha inválidos."));
+        if (loginAttemptLimiter.isBlocked(request.email())) {
+            throw new TooManyRequestsException("Muitas tentativas de login. Tente novamente em alguns minutos.");
+        }
+
+        User user = userService.authenticate(request.email(), request.password()).orElse(null);
+        if (user == null) {
+            loginAttemptLimiter.recordFailure(request.email());
+            throw new UnauthorizedException("E-mail ou senha inválidos.");
+        }
+
+        loginAttemptLimiter.reset(request.email());
         return issueTokens(user.getId());
     }
 

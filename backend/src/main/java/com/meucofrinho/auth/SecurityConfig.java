@@ -1,6 +1,7 @@
 package com.meucofrinho.auth;
 
 import java.util.Base64;
+import java.util.List;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
@@ -23,11 +24,14 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
 @Configuration
-@EnableConfigurationProperties(JwtProperties.class)
+@EnableConfigurationProperties({ JwtProperties.class, CorsProperties.class })
 class SecurityConfig {
 
     @Bean
@@ -35,6 +39,8 @@ class SecurityConfig {
         AuthenticationEntryPoint entryPoint = new ProblemDetailAuthenticationEntryPoint();
 
         http
+                // Usa o bean CorsConfigurationSource abaixo; responde o preflight (OPTIONS) do navegador.
+                .cors(Customizer.withDefaults())
                 // API sem cookie de sessão: o token vai no header, então CSRF não se aplica.
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -45,6 +51,8 @@ class SecurityConfig {
                                 "/api/v1/auth/refresh",
                                 "/api/v1/auth/logout").permitAll()
                         .requestMatchers("/actuator/health", "/error").permitAll()
+                        // Documentação da API; em produção ela fica desligada (application-prod.yml).
+                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .anyRequest().authenticated())
                 // Toda outra rota exige "Authorization: Bearer <access token>".
                 .oauth2ResourceServer(oauth2 -> oauth2
@@ -53,6 +61,25 @@ class SecurityConfig {
                 .exceptionHandling(exceptions -> exceptions.authenticationEntryPoint(entryPoint));
 
         return http.build();
+    }
+
+    /**
+     * Só as origens configuradas podem chamar a API a partir de um navegador. Sem isso, o
+     * navegador bloqueia as chamadas do front (que roda em outra porta ou domínio).
+     */
+    @Bean
+    CorsConfigurationSource corsConfigurationSource(CorsProperties properties) {
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowedOrigins(properties.allowedOrigins());
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key"));
+        // O front precisa ler o Location das respostas 201.
+        config.setExposedHeaders(List.of("Location"));
+        config.setMaxAge(3600L);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/api/**", config);
+        return source;
     }
 
     /**

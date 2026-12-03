@@ -33,3 +33,9 @@ app:
       issuer: meu-cofrinho
       access-token-ttl: 15m
       refresh-token-ttl: 30d
+
+springdoc:
+  swagger-ui:
+    # Ordena as rotas por grupo e método na tela do Swagger.
+    tags-sorter: alpha
+    operations-sorter: method
