@@ -37,4 +37,31 @@ mvn verify                    # precisa do Docker rodando (Testcontainers)
 | Perfil | Quando | Banco |
 | --- | --- | --- |
 | `dev` (padrão) | máquina local | Postgres do `docker-compose.yml` |
-| `prod` | servidor | variáveis `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` |
+| `prod` | servidor | variáveis `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` e `JWT_SECRET` |
+
+## Autenticação
+
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| POST | `/api/v1/auth/register` | Cria a conta e devolve os tokens |
+| POST | `/api/v1/auth/login` | Devolve access token (15 min) e refresh token (30 dias) |
+| POST | `/api/v1/auth/refresh` | Troca o refresh token por um par novo (o antigo deixa de valer) |
+| POST | `/api/v1/auth/logout` | Revoga o refresh token |
+| GET | `/api/v1/users/me` | Dados do usuário logado (`Authorization: Bearer <access token>`) |
+
+## Recursos
+
+Todas as rotas exigem `Authorization: Bearer <access token>` e só enxergam os dados do usuário logado.
+
+| Recurso | Rotas |
+| --- | --- |
+| Cartões | `POST/GET /api/v1/cards`, `GET/PUT/DELETE /api/v1/cards/{id}` |
+| Categorias | `POST/GET /api/v1/categories`, `GET/PUT/DELETE /api/v1/categories/{id}` |
+
+Listagens aceitam `?page=0&size=20&sort=name,asc` (máximo de 100 itens por página).
+
+Gerar um `JWT_SECRET` para produção (32 bytes em Base64):
+
+```bash
+openssl rand -base64 32
+```

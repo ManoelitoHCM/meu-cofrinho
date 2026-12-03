@@ -11,6 +11,12 @@ spring:
       ddl-auto: validate
     # Evita manter a conexão aberta durante a serialização da resposta.
     open-in-view: false
+  data:
+    web:
+      pageable:
+        # Listagens: 20 itens por página por padrão; nunca mais de 100, mesmo que o cliente peça.
+        default-page-size: 20
+        max-page-size: 100
 
 server:
   port: 8080

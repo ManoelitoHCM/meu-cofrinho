@@ -5,6 +5,8 @@ import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.InvalidDataAccessApiUsageException;
+import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -63,6 +65,22 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail body = problem(HttpStatus.BAD_REQUEST, "Dados inválidos", "Um ou mais campos são inválidos.");
         body.setProperty("errors", errors);
         return ResponseEntity.badRequest().body(body);
+    }
+
+    /** Ordenação por um campo que não existe (ex.: ?sort=senha). */
+    @ExceptionHandler(PropertyReferenceException.class)
+    ProblemDetail handleInvalidSort(PropertyReferenceException ex) {
+        return problem(HttpStatus.BAD_REQUEST, "Ordenação inválida",
+                "Não é possível ordenar por '" + ex.getPropertyName() + "'.");
+    }
+
+    /** O Spring Data às vezes embrulha o erro de ordenação nesta exceção. */
+    @ExceptionHandler(InvalidDataAccessApiUsageException.class)
+    ProblemDetail handleInvalidDataAccess(InvalidDataAccessApiUsageException ex) {
+        if (ex.getCause() instanceof PropertyReferenceException cause) {
+            return handleInvalidSort(cause);
+        }
+        return handleUnexpected(ex);
     }
 
     /** Qualquer erro não previsto: registra no log e não vaza detalhes internos para o cliente. */
