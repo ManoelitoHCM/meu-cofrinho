@@ -1,11 +1,12 @@
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { registerLocaleData } from '@angular/common';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import localePt from '@angular/common/locales/pt';
 import {
   ApplicationConfig,
   DEFAULT_CURRENCY_CODE,
   LOCALE_ID,
   inject,
+  isDevMode,
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
@@ -16,6 +17,7 @@ import {
   withComponentInputBinding,
   withPreloading,
 } from '@angular/router';
+import { provideServiceWorker } from '@angular/service-worker';
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 
 import { environment } from '../environments/environment';
@@ -24,6 +26,8 @@ import { provideApiConfiguration } from './core/api/generated/api-configuration'
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { AuthService } from './core/auth/auth.service';
 import { LocalTokenStorage, TokenStorage } from './core/auth/token-storage';
+import { AppUpdateService } from './core/pwa/app-update.service';
+import { ConnectionService } from './core/pwa/connection.service';
 
 // Datas e números no formato brasileiro (R$ 1.234,56) em todos os pipes.
 registerLocaleData(localePt);
@@ -46,5 +50,15 @@ export const appConfig: ApplicationConfig = {
     { provide: TokenStorage, useClass: LocalTokenStorage },
     // Antes da primeira tela: se há refresh token salvo, reabre a sessão (o guard já decide certo).
     provideAppInitializer(() => inject(AuthService).restoreSession()),
+    // PWA: o service worker guarda os arquivos do app para abrir rápido e sem internet.
+    // Desligado no ng serve; registra 30 s depois de o app estabilizar, para não disputar a rede na abertura.
+    provideServiceWorker('ngsw-worker.js', {
+      enabled: !isDevMode(),
+      registrationStrategy: 'registerWhenStable:30000',
+    }),
+    provideAppInitializer(() => {
+      inject(AppUpdateService).watch();
+      inject(ConnectionService).watch();
+    }),
   ],
 };
