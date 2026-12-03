@@ -20,7 +20,21 @@
 
     <properties>
         <java.version>21</java.version>
+        <spring-modulith.version>2.1.2</spring-modulith.version>
     </properties>
+
+    <!-- O Spring Modulith tem versão própria; o BOM alinha todos os artefatos dele. -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.modulith</groupId>
+                <artifactId>spring-modulith-bom</artifactId>
+                <version>${spring-modulith.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <dependencies>
         <!-- API REST (Spring MVC + Tomcat + Jackson) -->
@@ -77,6 +91,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-flyway-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Verifica se um módulo acessa o interior de outro -->
+        <dependency>
+            <groupId>org.springframework.modulith</groupId>
+            <artifactId>spring-modulith-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
         <!-- Postgres real em container durante os testes de integração -->

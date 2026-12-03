@@ -28,10 +28,10 @@ class MeuCofrinhoApplicationTests {
     JdbcTemplate jdbc;
 
     @Test
-    void sobeOContextoEAplicaAsMigracoes() {
-        Integer aplicadas = jdbc.queryForObject(
+    void shouldStartContextAndApplyMigrations() {
+        Integer applied = jdbc.queryForObject(
                 "select count(*) from flyway_schema_history where success", Integer.class);
 
-        assertThat(aplicadas).isEqualTo(1);
+        assertThat(applied).isEqualTo(1);
     }
 }
