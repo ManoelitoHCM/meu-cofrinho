@@ -25,6 +25,10 @@ mvn spring-boot:run           # API em http://localhost:8080
 
 Checagem de saúde: http://localhost:8080/actuator/health
 
+Documentação interativa (só no perfil `dev`): http://localhost:8080/swagger-ui.html
+
+Requisições de exemplo, na ordem de uso: `backend/http/meu-cofrinho.http` (cliente HTTP do IntelliJ ou extensão REST Client do VS Code).
+
 ## Testes
 
 ```bash
@@ -37,7 +41,7 @@ mvn verify                    # precisa do Docker rodando (Testcontainers)
 | Perfil | Quando | Banco |
 | --- | --- | --- |
 | `dev` (padrão) | máquina local | Postgres do `docker-compose.yml` |
-| `prod` | servidor | variáveis `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` e `JWT_SECRET` |
+| `prod` | servidor | variáveis `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `JWT_SECRET` e `CORS_ALLOWED_ORIGINS` |
 
 ## Autenticação
 
