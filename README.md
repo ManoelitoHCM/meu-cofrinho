@@ -6,7 +6,7 @@ App de controle de gastos no cartão de crédito: teto mensal, compras parcelada
 
 ```
 backend/    API REST (Java 21, Spring Boot, PostgreSQL, Flyway)
-frontend/   Angular (fase 2)
+frontend/   App Ionic + Angular (web e Android)
 ```
 
 ## Pré-requisitos
@@ -14,6 +14,7 @@ frontend/   Angular (fase 2)
 - JDK 21
 - Maven 3.9+
 - Docker Desktop (banco local e testes de integração)
+- Node 22+ (frontend)
 
 ## Rodando o backend
 
@@ -28,6 +29,16 @@ Checagem de saúde: http://localhost:8080/actuator/health
 Documentação interativa (só no perfil `dev`): http://localhost:8080/swagger-ui.html
 
 Requisições de exemplo, na ordem de uso: `backend/http/meu-cofrinho.http` (cliente HTTP do IntelliJ ou extensão REST Client do VS Code).
+
+## Rodando o frontend
+
+```bash
+cd frontend
+npm install
+npm start                     # http://localhost:4200
+```
+
+Detalhes em [frontend/README.md](frontend/README.md).
 
 ## Testes
 

@@ -79,6 +79,8 @@ class SecurityConfig {
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", config);
+        // O front consulta o health para mostrar se a API está no ar.
+        source.registerCorsConfiguration("/actuator/health", config);
         return source;
     }
 
