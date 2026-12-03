@@ -1,1 +1,5 @@
 * text=auto eol=lf
+
+# Scripts do Windows (gradlew.bat) precisam de CRLF para o cmd interpretar rótulos e goto.
+*.bat text eol=crlf
+*.cmd text eol=crlf
