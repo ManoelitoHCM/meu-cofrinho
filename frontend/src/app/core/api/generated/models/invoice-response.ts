@@ -5,7 +5,7 @@ import { BudgetStatus } from '../models/budget-status';
 import { Item } from '../models/item';
 import { LimitStatus } from '../models/limit-status';
 export interface InvoiceResponse {
-  budget?: BudgetStatus;
+  budget?: (BudgetStatus | null);
   cardId: string;
   cardName: string;
   closingDate: string;

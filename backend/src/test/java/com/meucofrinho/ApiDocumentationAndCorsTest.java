@@ -57,6 +57,11 @@ class ApiDocumentationAndCorsTest {
                 .contains("id", "name", "creditLimit").doesNotContain("monthlyBudget");
         docs.extractingPath("$.components.schemas.InvoiceResponse.required").asArray()
                 .contains("total", "items").doesNotContain("budget");
+        // Campo nullable que aponta para outro schema: oneOf [$ref, null], que o gerador TypeScript entende.
+        docs.extractingPath("$.components.schemas.InvoiceResponse.properties.budget.oneOf[0].$ref")
+                .isEqualTo("#/components/schemas/BudgetStatus");
+        docs.extractingPath("$.components.schemas.InvoiceResponse.properties.budget.oneOf[1].type")
+                .isEqualTo("null");
     }
 
     /** O navegador manda um OPTIONS antes da chamada real; a origem do Angular local é aceita. */

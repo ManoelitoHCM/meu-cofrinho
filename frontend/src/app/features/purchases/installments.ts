@@ -1,3 +1,5 @@
+import { addMonths } from '../../core/ui/dates';
+
 /**
  * Prévia das parcelas, com as mesmas regras do backend, para a pessoa ver o resultado antes de salvar:
  * - valor: total ÷ parcelas, truncado em centavos; a última parcela leva a sobra (InstallmentCalculator).
@@ -36,12 +38,6 @@ export function firstStatementMonth(purchaseDate: string, closingDay: number): s
   const closingDate = Math.min(closingDay, lastDayOfMonth);
   const statement = toMonth(year, month);
   return day < closingDate ? statement : addMonths(statement, 1);
-}
-
-function addMonths(yearMonth: string, months: number): string {
-  const [year, month] = yearMonth.split('-').map(Number);
-  const index = year * 12 + (month - 1) + months;
-  return toMonth(Math.floor(index / 12), (index % 12) + 1);
 }
 
 function toMonth(year: number, month: number): string {

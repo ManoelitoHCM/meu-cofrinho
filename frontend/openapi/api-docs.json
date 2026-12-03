@@ -1580,8 +1580,14 @@
             "type": "number"
           },
           "budget": {
-            "type": "null",
-            "$ref": "#/components/schemas/BudgetStatus"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BudgetStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -1606,8 +1612,14 @@
             "type": "number"
           },
           "budget": {
-            "type": "null",
-            "$ref": "#/components/schemas/BudgetStatus"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BudgetStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "cards": {
             "type": "array",
@@ -1781,8 +1793,14 @@
             "type": "number"
           },
           "budget": {
-            "type": "null",
-            "$ref": "#/components/schemas/BudgetStatus"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BudgetStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "limit": {
             "$ref": "#/components/schemas/LimitStatus"

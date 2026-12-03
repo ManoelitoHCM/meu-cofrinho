@@ -2,6 +2,7 @@ package com.meucofrinho.shared;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springdoc.core.customizers.OperationCustomizer;
@@ -11,6 +12,7 @@ import org.springframework.util.StringUtils;
 
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.SpecVersion;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
@@ -70,11 +72,26 @@ class OpenApiConfig {
                 return;
             }
             Map<String, Schema> properties = schema.getProperties();
+            properties.replaceAll((field, property) -> property.get$ref() != null && isNullable(property)
+                    ? nullableReference(property.get$ref())
+                    : property);
             schema.setRequired(properties.entrySet().stream()
                     .filter(entry -> !isNullable(entry.getValue()))
                     .map(Map.Entry::getKey)
                     .toList());
         });
+    }
+
+    /**
+     * O swagger-core escreve um campo nullable que aponta para outro schema como
+     * { "$ref": ..., "type": "null" }, e geradores ignoram o "type" ao lado do $ref.
+     * A forma que o OpenAPI 3.1 entende é oneOf: [ $ref, { "type": "null" } ].
+     */
+    private static Schema<?> nullableReference(String ref) {
+        Schema<?> reference = new Schema<>().specVersion(SpecVersion.V31).$ref(ref);
+        Schema<?> nullType = new Schema<>().specVersion(SpecVersion.V31);
+        nullType.setTypes(Set.of("null"));
+        return new Schema<>().specVersion(SpecVersion.V31).oneOf(List.<Schema>of(reference, nullType));
     }
 
     private static boolean isNullable(Schema<?> property) {

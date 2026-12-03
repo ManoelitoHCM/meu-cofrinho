@@ -9,7 +9,13 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { PreloadAllModules, RouteReuseStrategy, provideRouter, withPreloading } from '@angular/router';
+import {
+  PreloadAllModules,
+  RouteReuseStrategy,
+  provideRouter,
+  withComponentInputBinding,
+  withPreloading,
+} from '@angular/router';
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 
 import { environment } from '../environments/environment';
@@ -31,7 +37,8 @@ export const appConfig: ApplicationConfig = {
     provideIonicAngular({ useSetInputAPI: true }),
     { provide: LOCALE_ID, useValue: 'pt-BR' },
     { provide: DEFAULT_CURRENCY_CODE, useValue: 'BRL' },
-    provideRouter(routes, withPreloading(PreloadAllModules)),
+    // withComponentInputBinding: parâmetros da rota (:cardId) chegam direto nos input() da tela.
+    provideRouter(routes, withPreloading(PreloadAllModules), withComponentInputBinding()),
     provideHttpClient(withInterceptors([authInterceptor])),
     // URL da API para o cliente gerado (npm run api:update).
     provideApiConfiguration(environment.apiUrl),

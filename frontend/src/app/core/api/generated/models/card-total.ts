@@ -3,7 +3,7 @@
 
 import { BudgetStatus } from '../models/budget-status';
 export interface CardTotal {
-  budget?: BudgetStatus;
+  budget?: (BudgetStatus | null);
   cardId: string;
   cardName: string;
   total: number;

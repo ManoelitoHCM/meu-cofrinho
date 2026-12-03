@@ -24,6 +24,10 @@ export const routes: Routes = [
     children: [
       { path: 'inicio', loadComponent: () => import('./features/home/home.page').then((m) => m.HomePage) },
       {
+        path: 'inicio/fatura/:cardId',
+        loadComponent: () => import('./features/invoices/invoice.page').then((m) => m.InvoicePage),
+      },
+      {
         path: 'compras',
         loadComponent: () => import('./features/purchases/purchases.page').then((m) => m.PurchasesPage),
       },
