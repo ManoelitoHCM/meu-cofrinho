@@ -1,0 +1,164 @@
+package com.meucofrinho.purchase;
+
+import static com.meucofrinho.TestUsers.read;
+import static com.meucofrinho.TestUsers.registerAndGetAuthorization;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.UUID;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+
+import com.meucofrinho.TestcontainersConfiguration;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@Import(TestcontainersConfiguration.class)
+class PurchaseIntegrationTest {
+
+    /** Cartão que fecha dia 3: compra em 10/12/2026 cai na fatura de janeiro de 2027. */
+    private static final String CARD = """
+            {"name":"Nubank","brand":"MASTERCARD","creditLimit":5000.00,"closingDay":3,"dueDay":10}""";
+
+    @Autowired
+    MockMvcTester mvc;
+
+    private String authorization;
+    private String cardId;
+
+    @BeforeEach
+    void setUp() throws Exception {
+        authorization = registerAndGetAuthorization(mvc);
+        cardId = read(post("/api/v1/cards", CARD, authorization), "$.id");
+    }
+
+    @Test
+    void shouldCreatePurchaseWithInstallments() {
+        MvcTestResult result = post("/api/v1/purchases", purchase(cardId, "100.00", 3), authorization);
+
+        assertThat(result).hasStatus(201);
+        assertThat(result).bodyJson().extractingPath("$.installments").asArray().hasSize(3);
+        assertThat(result).bodyJson().extractingPath("$.installments[0].amount").isEqualTo(33.33);
+        assertThat(result).bodyJson().extractingPath("$.installments[2].amount").isEqualTo(33.34);
+        assertThat(result).bodyJson().extractingPath("$.installments[0].statementMonth").isEqualTo("2027-01");
+        assertThat(result).bodyJson().extractingPath("$.installments[2].statementMonth").isEqualTo("2027-03");
+    }
+
+    @Test
+    void shouldNotDuplicateWhenIdempotencyKeyIsRepeated() throws Exception {
+        String key = UUID.randomUUID().toString();
+
+        String firstId = read(postWithKey(purchase(cardId, "100.00", 1), key), "$.id");
+        String secondId = read(postWithKey(purchase(cardId, "100.00", 1), key), "$.id");
+
+        assertThat(secondId).isEqualTo(firstId);
+        assertThat(get("/api/v1/purchases")).bodyJson().extractingPath("$.totalElements").isEqualTo(1);
+    }
+
+    @Test
+    void shouldUpdatePurchaseAndRegenerateInstallments() throws Exception {
+        String id = read(post("/api/v1/purchases", purchase(cardId, "100.00", 3), authorization), "$.id");
+
+        assertThat(put("/api/v1/purchases/" + id, purchase(cardId, "100.00", 5)))
+                .hasStatusOk()
+                .bodyJson().extractingPath("$.installments").asArray().hasSize(5);
+        assertThat(put("/api/v1/purchases/" + id, purchase(cardId, "100.00", 2)))
+                .hasStatusOk()
+                .bodyJson().extractingPath("$.installments[1].amount").isEqualTo(50.0);
+    }
+
+    @Test
+    void shouldListWithFilterByCard() throws Exception {
+        String otherCardId = read(post("/api/v1/cards", CARD.replace("Nubank", "Inter"), authorization), "$.id");
+        post("/api/v1/purchases", purchase(cardId, "10.00", 1), authorization);
+        post("/api/v1/purchases", purchase(otherCardId, "20.00", 1), authorization);
+
+        assertThat(get("/api/v1/purchases")).bodyJson().extractingPath("$.totalElements").isEqualTo(2);
+        assertThat(get("/api/v1/purchases?cardId=" + otherCardId))
+                .bodyJson().extractingPath("$.content[0].totalAmount").isEqualTo(20.0);
+    }
+
+    @Test
+    void shouldRejectCardFromAnotherUser() throws Exception {
+        String otherUser = registerAndGetAuthorization(mvc);
+        String othersCard = read(post("/api/v1/cards", CARD, otherUser), "$.id");
+
+        assertThat(post("/api/v1/purchases", purchase(othersCard, "100.00", 1), authorization))
+                .hasStatus(422)
+                .bodyJson().extractingPath("$.detail").isEqualTo("Cartão não encontrado.");
+    }
+
+    @Test
+    void shouldNotAccessAnotherUsersPurchase() throws Exception {
+        String id = read(post("/api/v1/purchases", purchase(cardId, "100.00", 1), authorization), "$.id");
+        String otherUser = registerAndGetAuthorization(mvc);
+
+        assertThat(mvc.get().uri("/api/v1/purchases/" + id).header(HttpHeaders.AUTHORIZATION, otherUser))
+                .hasStatus(404);
+        assertThat(mvc.delete().uri("/api/v1/purchases/" + id).header(HttpHeaders.AUTHORIZATION, otherUser))
+                .hasStatus(404);
+    }
+
+    @Test
+    void shouldBlockDeletingCardWithPurchases() {
+        post("/api/v1/purchases", purchase(cardId, "100.00", 1), authorization);
+
+        assertThat(mvc.delete().uri("/api/v1/cards/" + cardId).header(HttpHeaders.AUTHORIZATION, authorization))
+                .hasStatus(409);
+    }
+
+    @Test
+    void shouldKeepPurchaseWithoutCategoryWhenCategoryIsDeleted() throws Exception {
+        String categoryId = read(post("/api/v1/categories", "{\"name\":\"Mercado\"}", authorization), "$.id");
+        String body = purchase(cardId, "100.00", 1).replace("\"description\"",
+                "\"categoryId\":\"" + categoryId + "\",\"description\"");
+        String id = read(post("/api/v1/purchases", body, authorization), "$.id");
+
+        mvc.delete().uri("/api/v1/categories/" + categoryId).header(HttpHeaders.AUTHORIZATION, authorization)
+                .exchange();
+
+        assertThat(get("/api/v1/purchases/" + id)).hasStatusOk()
+                .bodyJson().extractingPath("$.categoryId").isNull();
+    }
+
+    @Test
+    void shouldRejectTooManyInstallments() {
+        assertThat(post("/api/v1/purchases", purchase(cardId, "100.00", 25), authorization))
+                .hasStatus(400)
+                .bodyJson().extractingPath("$.errors.installmentCount").isNotNull();
+    }
+
+    private static String purchase(String cardId, String total, int installments) {
+        return """
+                {"cardId":"%s","description":"Notebook","totalAmount":%s,
+                 "installmentCount":%d,"purchaseDate":"2026-12-10"}""".formatted(cardId, total, installments);
+    }
+
+    private MvcTestResult post(String uri, String json, String authorization) {
+        return mvc.post().uri(uri).header(HttpHeaders.AUTHORIZATION, authorization)
+                .contentType(MediaType.APPLICATION_JSON).content(json).exchange();
+    }
+
+    private MvcTestResult postWithKey(String json, String key) {
+        return mvc.post().uri("/api/v1/purchases").header(HttpHeaders.AUTHORIZATION, authorization)
+                .header("Idempotency-Key", key)
+                .contentType(MediaType.APPLICATION_JSON).content(json).exchange();
+    }
+
+    private MvcTestResult put(String uri, String json) {
+        return mvc.put().uri(uri).header(HttpHeaders.AUTHORIZATION, authorization)
+                .contentType(MediaType.APPLICATION_JSON).content(json).exchange();
+    }
+
+    private MvcTestResult get(String uri) {
+        return mvc.get().uri(uri).header(HttpHeaders.AUTHORIZATION, authorization).exchange();
+    }
+}

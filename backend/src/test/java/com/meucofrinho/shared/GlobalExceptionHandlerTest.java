@@ -12,11 +12,13 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 /**
  * @WebMvcTest sobe só a camada web (controllers e advices), sem banco.
@@ -75,6 +77,18 @@ class GlobalExceptionHandlerTest {
                 .extractingPath("$.errors").asMap().containsOnlyKeys("name", "amount");
     }
 
+    /** Com @Size no header, o Spring valida o método inteiro; o formato da resposta tem de ser o mesmo. */
+    @Test
+    void shouldReturn400WithInvalidFieldsWhenMethodValidationIsActive() {
+        assertThat(mvc.post().uri("/test/method-validation")
+                .header("X-Code", "longo-demais")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\": \"\", \"amount\": 1}"))
+                .hasStatus(400)
+                .bodyJson()
+                .extractingPath("$.errors").asMap().containsOnlyKeys("name", "code");
+    }
+
     @Test
     void shouldNotLeakInternalDetailsOnUnexpectedError() {
         assertThat(mvc.get().uri("/test/bug"))
@@ -111,6 +125,11 @@ class GlobalExceptionHandlerTest {
 
         @PostMapping("/test/validation")
         void validation(@Valid @RequestBody FakeRequest request) {
+        }
+
+        @PostMapping("/test/method-validation")
+        void methodValidation(@RequestHeader("X-Code") @Size(max = 3) String code,
+                @Valid @RequestBody FakeRequest request) {
         }
 
         @GetMapping("/test/bug")

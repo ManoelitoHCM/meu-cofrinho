@@ -1,0 +1,30 @@
+package com.meucofrinho.purchase.application;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
+import com.meucofrinho.purchase.domain.Purchase;
+
+/**
+ * Porta de saída: o que a aplicação precisa do banco, descrito em termos do domínio.
+ * Quem implementa é o adaptador de persistência (JPA); a aplicação não sabe que existe JPA.
+ *
+ * Concessão consciente: Page e Pageable vêm do Spring Data. Criar tipos próprios de
+ * paginação só para não importá-los custaria mais do que protege.
+ */
+public interface PurchaseRepository {
+
+    Purchase save(Purchase purchase);
+
+    Optional<Purchase> findByIdAndUserId(UUID id, UUID userId);
+
+    Optional<Purchase> findByIdempotencyKey(UUID userId, String idempotencyKey);
+
+    /** cardId opcional: null lista as compras de todos os cartões do usuário. */
+    Page<Purchase> findAll(UUID userId, UUID cardId, Pageable pageable);
+
+    void delete(Purchase purchase);
+}

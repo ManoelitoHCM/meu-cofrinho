@@ -43,6 +43,12 @@ public class CategoryService {
                 .orElseThrow(() -> new ResourceNotFoundException("Categoria não encontrada."));
     }
 
+    /** Para outros módulos (ex.: purchase) checarem se a categoria existe e é do usuário. */
+    @Transactional(readOnly = true)
+    public boolean exists(UUID userId, UUID categoryId) {
+        return categoryRepository.findByIdAndUserId(categoryId, userId).isPresent();
+    }
+
     @Transactional
     public Category update(UUID userId, UUID categoryId, CategoryRequest request) {
         Category category = getById(userId, categoryId);

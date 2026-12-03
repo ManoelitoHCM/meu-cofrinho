@@ -1,12 +1,15 @@
 package com.meucofrinho.card;
 
+import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.meucofrinho.shared.ConflictException;
 import com.meucofrinho.shared.ResourceNotFoundException;
 
 /** API pública do módulo card. Todo método recebe o userId: não existe acesso "sem dono". */
@@ -38,6 +41,12 @@ public class CardService {
                 .orElseThrow(() -> new ResourceNotFoundException("Cartão não encontrado."));
     }
 
+    /** Para outros módulos (ex.: purchase) checarem se o cartão existe e é do usuário. */
+    @Transactional(readOnly = true)
+    public Optional<Card> findById(UUID userId, UUID cardId) {
+        return cardRepository.findByIdAndUserId(cardId, userId);
+    }
+
     /** Sem save(): a entidade está gerenciada pelo JPA e as mudanças vão para o banco no commit. */
     @Transactional
     public Card update(UUID userId, UUID cardId, CardRequest request) {
@@ -47,8 +56,17 @@ public class CardService {
         return card;
     }
 
+    /**
+     * Cartão com compras não pode ser apagado: as faturas perderiam a origem.
+     * O banco barra pela chave estrangeira; o flush faz o erro aparecer aqui dentro.
+     */
     @Transactional
     public void delete(UUID userId, UUID cardId) {
-        cardRepository.delete(getById(userId, cardId));
+        try {
+            cardRepository.delete(getById(userId, cardId));
+            cardRepository.flush();
+        } catch (DataIntegrityViolationException ex) {
+            throw new ConflictException("Não é possível apagar um cartão que tem compras.");
+        }
     }
 }

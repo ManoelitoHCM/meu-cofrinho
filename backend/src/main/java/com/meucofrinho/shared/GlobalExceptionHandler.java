@@ -12,11 +12,15 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.context.MessageSourceResolvable;
 import org.springframework.validation.FieldError;
+import org.springframework.validation.method.ParameterErrors;
+import org.springframework.validation.method.ParameterValidationResult;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 /**
@@ -61,7 +65,35 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         for (FieldError error : ex.getBindingResult().getFieldErrors()) {
             errors.putIfAbsent(error.getField(), error.getDefaultMessage());
         }
+        return validationProblem(errors);
+    }
 
+    /**
+     * Quando o método do controller tem validação também fora do corpo (ex.: @Size num header),
+     * o Spring valida o método inteiro e lança esta exceção, inclusive para os erros do corpo.
+     * A resposta precisa ter o mesmo formato da validação comum.
+     */
+    @Override
+    protected ResponseEntity<Object> handleHandlerMethodValidationException(
+            HandlerMethodValidationException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+
+        Map<String, String> errors = new LinkedHashMap<>();
+        for (ParameterValidationResult result : ex.getParameterValidationResults()) {
+            if (result instanceof ParameterErrors bodyErrors) {
+                for (FieldError error : bodyErrors.getFieldErrors()) {
+                    errors.putIfAbsent(error.getField(), error.getDefaultMessage());
+                }
+            } else {
+                String parameter = result.getMethodParameter().getParameterName();
+                for (MessageSourceResolvable error : result.getResolvableErrors()) {
+                    errors.putIfAbsent(parameter, error.getDefaultMessage());
+                }
+            }
+        }
+        return validationProblem(errors);
+    }
+
+    private static ResponseEntity<Object> validationProblem(Map<String, String> errors) {
         ProblemDetail body = problem(HttpStatus.BAD_REQUEST, "Dados inválidos", "Um ou mais campos são inválidos.");
         body.setProperty("errors", errors);
         return ResponseEntity.badRequest().body(body);

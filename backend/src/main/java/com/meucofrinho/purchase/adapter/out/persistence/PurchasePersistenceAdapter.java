@@ -1,0 +1,102 @@
+package com.meucofrinho.purchase.adapter.out.persistence;
+
+import java.time.YearMonth;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Component;
+
+import com.meucofrinho.purchase.application.PurchaseRepository;
+import com.meucofrinho.purchase.domain.Installment;
+import com.meucofrinho.purchase.domain.Purchase;
+import com.meucofrinho.shared.ResourceNotFoundException;
+
+/** Implementa a porta PurchaseRepository com JPA, convertendo entre domínio e entidades. */
+@Component
+class PurchasePersistenceAdapter implements PurchaseRepository {
+
+    private final PurchaseJpaRepository jpaRepository;
+
+    PurchasePersistenceAdapter(PurchaseJpaRepository jpaRepository) {
+        this.jpaRepository = jpaRepository;
+    }
+
+    @Override
+    public Purchase save(Purchase purchase) {
+        PurchaseJpaEntity entity = purchase.getId() == null
+                ? new PurchaseJpaEntity(purchase.getUserId(), purchase.getIdempotencyKey())
+                : jpaRepository.findByIdAndUserId(purchase.getId(), purchase.getUserId())
+                        .orElseThrow(() -> new ResourceNotFoundException("Compra não encontrada."));
+
+        copyToEntity(purchase, entity);
+        return toDomain(jpaRepository.saveAndFlush(entity));
+    }
+
+    @Override
+    public Optional<Purchase> findByIdAndUserId(UUID id, UUID userId) {
+        return jpaRepository.findByIdAndUserId(id, userId).map(PurchasePersistenceAdapter::toDomain);
+    }
+
+    @Override
+    public Optional<Purchase> findByIdempotencyKey(UUID userId, String idempotencyKey) {
+        return jpaRepository.findByUserIdAndIdempotencyKey(userId, idempotencyKey)
+                .map(PurchasePersistenceAdapter::toDomain);
+    }
+
+    @Override
+    public Page<Purchase> findAll(UUID userId, UUID cardId, Pageable pageable) {
+        Page<PurchaseJpaEntity> page = cardId == null
+                ? jpaRepository.findAllByUserId(userId, pageable)
+                : jpaRepository.findAllByUserIdAndCardId(userId, cardId, pageable);
+        return page.map(PurchasePersistenceAdapter::toDomain);
+    }
+
+    @Override
+    public void delete(Purchase purchase) {
+        jpaRepository.findByIdAndUserId(purchase.getId(), purchase.getUserId()).ifPresent(jpaRepository::delete);
+    }
+
+    private static void copyToEntity(Purchase purchase, PurchaseJpaEntity entity) {
+        entity.setCardId(purchase.getCardId());
+        entity.setCategoryId(purchase.getCategoryId());
+        entity.setDescription(purchase.getDescription());
+        entity.setTotalAmount(purchase.getTotalAmount());
+        entity.setInstallmentCount(purchase.getInstallmentCount());
+        entity.setPurchaseDate(purchase.getPurchaseDate());
+        syncInstallments(purchase, entity);
+    }
+
+    /**
+     * Atualiza as parcelas existentes no lugar e só cria ou remove as que sobram.
+     * Apagar todas e inserir de novo violaria o índice único (purchase_id, number):
+     * o Hibernate executa os INSERTs antes dos DELETEs ao gravar.
+     */
+    private static void syncInstallments(Purchase purchase, PurchaseJpaEntity entity) {
+        List<Installment> target = purchase.getInstallments();
+        List<InstallmentJpaEntity> current = entity.getInstallments();
+
+        while (current.size() > target.size()) {
+            current.remove(current.size() - 1);
+        }
+        for (Installment installment : target) {
+            int index = installment.number() - 1;
+            if (index >= current.size()) {
+                current.add(new InstallmentJpaEntity(entity, installment.number()));
+            }
+            current.get(index).update(purchase.getCardId(), installment.amount(),
+                    installment.statementMonth().atDay(1));
+        }
+    }
+
+    private static Purchase toDomain(PurchaseJpaEntity entity) {
+        List<Installment> installments = entity.getInstallments().stream()
+                .map(i -> new Installment(i.getNumber(), i.getAmount(), YearMonth.from(i.getStatementMonth())))
+                .toList();
+        return Purchase.restore(entity.getId(), entity.getUserId(), entity.getIdempotencyKey(),
+                entity.getCardId(), entity.getCategoryId(), entity.getDescription(), entity.getTotalAmount(),
+                entity.getPurchaseDate(), installments);
+    }
+}
