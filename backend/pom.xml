@@ -61,6 +61,11 @@
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
+        <!-- Spring Security validando JWT (Bearer token) em cada requisição -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+        </dependency>
         <!-- /actuator/health para checagem de saúde -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

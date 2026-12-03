@@ -6,3 +6,9 @@ spring:
     password: meucofrinho
   jpa:
     show-sql: true
+
+app:
+  security:
+    jwt:
+      # Chave só para desenvolvimento. Em produção vem de JWT_SECRET (32 bytes em Base64).
+      secret: Pfr1Ej5RA72iNrfoSYsnovbfkaDc0ihgfkMa0aioa/8=
