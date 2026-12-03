@@ -3,6 +3,7 @@ package com.meucofrinho.category;
 import java.net.URI;
 import java.util.UUID;
 
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
@@ -34,6 +35,7 @@ class CategoryController {
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     ResponseEntity<CategoryResponse> create(@CurrentUserId UUID userId, @Valid @RequestBody CategoryRequest request) {
         Category category = categoryService.create(userId, request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
@@ -44,7 +46,7 @@ class CategoryController {
     }
 
     @GetMapping
-    PageResponse<CategoryResponse> list(@CurrentUserId UUID userId, @PageableDefault(sort = "name") Pageable pageable) {
+    PageResponse<CategoryResponse> list(@CurrentUserId UUID userId, @ParameterObject @PageableDefault(sort = "name") Pageable pageable) {
         return PageResponse.from(categoryService.list(userId, pageable).map(CategoryResponse::from));
     }
 

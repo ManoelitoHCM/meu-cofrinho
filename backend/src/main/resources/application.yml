@@ -35,6 +35,8 @@ app:
       refresh-token-ttl: 30d
 
 springdoc:
+  # Sem isto, o contrato declara as respostas como */* e o cliente gerado lê o corpo como Blob.
+  default-produces-media-type: application/json
   swagger-ui:
     # Ordena as rotas por grupo e método na tela do Swagger.
     tags-sorter: alpha

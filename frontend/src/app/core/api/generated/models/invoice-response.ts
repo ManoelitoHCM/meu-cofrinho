@@ -6,13 +6,13 @@ import { Item } from '../models/item';
 import { LimitStatus } from '../models/limit-status';
 export interface InvoiceResponse {
   budget?: BudgetStatus;
-  cardId?: string;
-  cardName?: string;
-  closingDate?: string;
-  dueDate?: string;
-  items?: Array<Item>;
-  limit?: LimitStatus;
-  statementMonth?: string;
-  status?: 'CLOSED' | 'OPEN' | 'FUTURE';
-  total?: number;
+  cardId: string;
+  cardName: string;
+  closingDate: string;
+  dueDate: string;
+  items: Array<Item>;
+  limit: LimitStatus;
+  statementMonth: string;
+  status: 'CLOSED' | 'OPEN' | 'FUTURE';
+  total: number;
 }

@@ -2,6 +2,7 @@ package com.meucofrinho.fixedexpense;
 
 import java.math.BigDecimal;
 import java.util.UUID;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 public record FixedExpenseResponse(
         UUID id,
@@ -9,11 +10,11 @@ public record FixedExpenseResponse(
         BigDecimal amount,
         int dueDay,
         Frequency frequency,
-        Integer dueMonth,
+        @Schema(nullable = true) Integer dueMonth,
         String startMonth,
-        String endMonth,
-        UUID cardId,
-        UUID categoryId) {
+        @Schema(nullable = true) String endMonth,
+        @Schema(nullable = true) UUID cardId,
+        @Schema(nullable = true) UUID categoryId) {
 
     static FixedExpenseResponse from(FixedExpense expense) {
         return new FixedExpenseResponse(

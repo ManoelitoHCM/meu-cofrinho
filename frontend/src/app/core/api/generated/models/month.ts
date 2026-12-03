@@ -5,9 +5,9 @@ import { BudgetStatus } from '../models/budget-status';
 import { CardTotal } from '../models/card-total';
 export interface Month {
   budget?: BudgetStatus;
-  cards?: Array<CardTotal>;
-  cardsTotal?: number;
-  otherFixedExpenses?: number;
-  statementMonth?: string;
-  total?: number;
+  cards: Array<CardTotal>;
+  cardsTotal: number;
+  otherFixedExpenses: number;
+  statementMonth: string;
+  total: number;
 }

@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 
-import { provideApiConfiguration } from '../api/provide-api-configuration';
+import { provideApiConfiguration } from '../api/generated/api-configuration';
 import { ApiHealthService } from './api-health.service';
 
 /** HttpTestingController intercepta as chamadas HTTP: o teste decide a resposta, sem backend. */

@@ -1,9 +1,13 @@
-import { Component } from '@angular/core';
-import { IonContent, IonHeader, IonText, IonTitle, IonToolbar } from '@ionic/angular';
+import { Component, inject } from '@angular/core';
+import { IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonTitle, IonToolbar } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { logOutOutline } from 'ionicons/icons';
+
+import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'app-more',
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonText],
+  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem, IonLabel, IonIcon],
   template: `
     <ion-header>
       <ion-toolbar>
@@ -11,11 +15,28 @@ import { IonContent, IonHeader, IonText, IonTitle, IonToolbar } from '@ionic/ang
       </ion-toolbar>
     </ion-header>
 
-    <ion-content class="ion-padding">
-      <ion-text color="medium">
-        <p>Em construção: etapa 14 do plano.</p>
-      </ion-text>
+    <ion-content>
+      <ion-list inset>
+        @if (auth.user(); as user) {
+          <ion-item>
+            <ion-label>
+              <h2>{{ user.name }}</h2>
+              <p>{{ user.email }}</p>
+            </ion-label>
+          </ion-item>
+        }
+        <ion-item button detail="false" (click)="auth.logout()">
+          <ion-icon slot="start" name="log-out-outline" color="danger" aria-hidden="true" />
+          <ion-label color="danger">Sair</ion-label>
+        </ion-item>
+      </ion-list>
     </ion-content>
   `,
 })
-export class MorePage {}
+export class MorePage {
+  protected readonly auth = inject(AuthService);
+
+  constructor() {
+    addIcons({ logOutOutline });
+  }
+}

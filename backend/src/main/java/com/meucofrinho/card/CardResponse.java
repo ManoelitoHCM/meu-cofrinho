@@ -2,13 +2,14 @@ package com.meucofrinho.card;
 
 import java.math.BigDecimal;
 import java.util.UUID;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 public record CardResponse(
         UUID id,
         String name,
         CardBrand brand,
         BigDecimal creditLimit,
-        BigDecimal monthlyBudget,
+        @Schema(nullable = true) BigDecimal monthlyBudget,
         int closingDay,
         int dueDay) {
 

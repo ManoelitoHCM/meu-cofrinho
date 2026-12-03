@@ -1,12 +1,25 @@
 import { Routes } from '@angular/router';
 
+import { authGuard, guestGuard } from './core/auth/auth.guards';
+
 /**
  * Cada tela é carregada sob demanda (loadComponent): o primeiro carregamento do app fica
  * menor, e o PreloadAllModules baixa o resto em segundo plano.
  */
 export const routes: Routes = [
   {
+    path: 'login',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/auth/login.page').then((m) => m.LoginPage),
+  },
+  {
+    path: 'cadastro',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/auth/register.page').then((m) => m.RegisterPage),
+  },
+  {
     path: '',
+    canActivate: [authGuard],
     loadComponent: () => import('./layout/tabs.page').then((m) => m.TabsPage),
     children: [
       { path: 'inicio', loadComponent: () => import('./features/home/home.page').then((m) => m.HomePage) },

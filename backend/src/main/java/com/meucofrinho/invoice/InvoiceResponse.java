@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
  * Uma fatura de um cartão. budget vem null se o cartão não tem teto.
@@ -17,7 +18,7 @@ record InvoiceResponse(
         LocalDate closingDate,
         LocalDate dueDate,
         BigDecimal total,
-        BudgetStatus budget,
+        @Schema(nullable = true) BudgetStatus budget,
         LimitStatus limit,
         List<Item> items) {
 
@@ -37,10 +38,10 @@ record InvoiceResponse(
             ItemType type,
             UUID sourceId,
             String description,
-            UUID categoryId,
+            @Schema(nullable = true) UUID categoryId,
             LocalDate date,
-            Integer installmentNumber,
-            Integer installmentCount,
+            @Schema(nullable = true) Integer installmentNumber,
+            @Schema(nullable = true) Integer installmentCount,
             BigDecimal amount) {
     }
 }

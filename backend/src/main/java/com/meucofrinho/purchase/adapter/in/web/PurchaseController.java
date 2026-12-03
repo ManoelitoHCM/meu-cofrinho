@@ -3,6 +3,7 @@ package com.meucofrinho.purchase.adapter.in.web;
 import java.net.URI;
 import java.util.UUID;
 
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
@@ -47,6 +48,7 @@ class PurchaseController {
      * tentativa de compra e o repete se precisar reenviar; a compra só é criada uma vez.
      */
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     ResponseEntity<PurchaseResponse> create(@CurrentUserId UUID userId,
             @RequestHeader(name = IDEMPOTENCY_KEY, required = false) @Size(max = 100) String idempotencyKey,
             @Valid @RequestBody PurchaseRequest request) {
@@ -62,7 +64,7 @@ class PurchaseController {
     @GetMapping
     PageResponse<PurchaseSummaryResponse> list(@CurrentUserId UUID userId,
             @RequestParam(required = false) UUID cardId,
-            @PageableDefault(sort = "purchaseDate", direction = Sort.Direction.DESC) Pageable pageable) {
+            @ParameterObject @PageableDefault(sort = "purchaseDate", direction = Sort.Direction.DESC) Pageable pageable) {
         return PageResponse.from(purchaseService.list(userId, cardId, pageable).map(PurchaseSummaryResponse::from));
     }
 

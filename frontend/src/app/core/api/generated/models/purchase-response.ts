@@ -3,12 +3,12 @@
 
 import { InstallmentResponse } from '../models/installment-response';
 export interface PurchaseResponse {
-  cardId?: string;
-  categoryId?: string;
-  description?: string;
-  id?: string;
-  installmentCount?: number;
-  installments?: Array<InstallmentResponse>;
-  purchaseDate?: string;
-  totalAmount?: number;
+  cardId: string;
+  categoryId?: (string | null);
+  description: string;
+  id: string;
+  installmentCount: number;
+  installments: Array<InstallmentResponse>;
+  purchaseDate: string;
+  totalAmount: number;
 }

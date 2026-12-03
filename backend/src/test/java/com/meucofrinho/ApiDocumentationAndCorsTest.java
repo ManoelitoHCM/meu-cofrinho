@@ -34,6 +34,31 @@ class ApiDocumentationAndCorsTest {
         docs.extractingPath("$.components.securitySchemes.bearerAuth.scheme").isEqualTo("bearer");
     }
 
+    /** Nomes únicos e respostas em JSON: é o que deixa o cliente TypeScript gerado limpo e tipado. */
+    @Test
+    void shouldUseUniqueOperationIdsAndJsonResponses() {
+        var docs = assertThat(mvc.get().uri("/v3/api-docs")).bodyJson();
+
+        docs.extractingPath("$.paths['/api/v1/cards'].post.operationId").isEqualTo("cardCreate");
+        docs.extractingPath("$.paths['/api/v1/purchases'].post.operationId").isEqualTo("purchaseCreate");
+        docs.extractingPath("$.paths['/api/v1/auth/login'].post.operationId").isEqualTo("authLogin");
+        docs.extractingPath("$.paths['/api/v1/cards'].post.responses['201'].content['application/json']").isNotNull();
+        docs.extractingPath("$.paths['/api/v1/cards'].get.parameters[*].name").asArray().contains("page", "size", "sort");
+    }
+
+    /** Resposta: tudo obrigatório, menos o que pode vir null (teto do cartão, situação do teto). */
+    @Test
+    void shouldMarkResponseFieldsAsRequiredExceptNullableOnes() {
+        var docs = assertThat(mvc.get().uri("/v3/api-docs")).bodyJson();
+
+        docs.extractingPath("$.components.schemas.TokenResponse.required").asArray()
+                .containsExactlyInAnyOrder("accessToken", "refreshToken", "tokenType", "expiresIn");
+        docs.extractingPath("$.components.schemas.CardResponse.required").asArray()
+                .contains("id", "name", "creditLimit").doesNotContain("monthlyBudget");
+        docs.extractingPath("$.components.schemas.InvoiceResponse.required").asArray()
+                .contains("total", "items").doesNotContain("budget");
+    }
+
     /** O navegador manda um OPTIONS antes da chamada real; a origem do Angular local é aceita. */
     @Test
     void shouldAllowPreflightFromConfiguredOrigin() {

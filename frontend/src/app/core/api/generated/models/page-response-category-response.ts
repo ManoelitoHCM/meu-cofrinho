@@ -3,9 +3,9 @@
 
 import { CategoryResponse } from '../models/category-response';
 export interface PageResponseCategoryResponse {
-  content?: Array<CategoryResponse>;
-  page?: number;
-  size?: number;
-  totalElements?: number;
-  totalPages?: number;
+  content: Array<CategoryResponse>;
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
 }

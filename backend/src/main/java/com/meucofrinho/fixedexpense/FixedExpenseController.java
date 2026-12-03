@@ -3,6 +3,7 @@ package com.meucofrinho.fixedexpense;
 import java.net.URI;
 import java.util.UUID;
 
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
@@ -34,6 +35,7 @@ class FixedExpenseController {
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     ResponseEntity<FixedExpenseResponse> create(@CurrentUserId UUID userId,
             @Valid @RequestBody FixedExpenseRequest request) {
         FixedExpense expense = service.create(userId, request);
@@ -46,7 +48,7 @@ class FixedExpenseController {
 
     @GetMapping
     PageResponse<FixedExpenseResponse> list(@CurrentUserId UUID userId,
-            @PageableDefault(sort = "name") Pageable pageable) {
+            @ParameterObject @PageableDefault(sort = "name") Pageable pageable) {
         return PageResponse.from(service.list(userId, pageable).map(FixedExpenseResponse::from));
     }
 

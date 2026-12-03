@@ -3,9 +3,9 @@
 
 import { PurchaseSummaryResponse } from '../models/purchase-summary-response';
 export interface PageResponsePurchaseSummaryResponse {
-  content?: Array<PurchaseSummaryResponse>;
-  page?: number;
-  size?: number;
-  totalElements?: number;
-  totalPages?: number;
+  content: Array<PurchaseSummaryResponse>;
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
 }

@@ -38,6 +38,8 @@ npm install
 npm start                     # http://localhost:4200
 ```
 
+Com o backend rodando, crie uma conta em `/cadastro` ou entre em `/login`. A sessão sobrevive a recarregar a página (o refresh token fica no navegador).
+
 Detalhes em [frontend/README.md](frontend/README.md).
 
 ## Testes

@@ -3,6 +3,7 @@ package com.meucofrinho.invoice;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
  * Projeção mês a mês, do mês atual em diante.
@@ -19,10 +20,10 @@ record ProjectionResponse(String fromMonth, String toMonth, List<Month> months) 
             BigDecimal total,
             BigDecimal cardsTotal,
             BigDecimal otherFixedExpenses,
-            BudgetStatus budget,
+            @Schema(nullable = true) BudgetStatus budget,
             List<CardTotal> cards) {
     }
 
-    record CardTotal(UUID cardId, String cardName, BigDecimal total, BudgetStatus budget) {
+    record CardTotal(UUID cardId, String cardName, BigDecimal total, @Schema(nullable = true) BudgetStatus budget) {
     }
 }

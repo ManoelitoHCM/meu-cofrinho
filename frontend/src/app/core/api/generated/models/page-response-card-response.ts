@@ -3,9 +3,9 @@
 
 import { CardResponse } from '../models/card-response';
 export interface PageResponseCardResponse {
-  content?: Array<CardResponse>;
-  page?: number;
-  size?: number;
-  totalElements?: number;
-  totalPages?: number;
+  content: Array<CardResponse>;
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
 }

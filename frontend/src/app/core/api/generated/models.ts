@@ -15,7 +15,6 @@ export type { Item } from './models/item';
 export type { LimitStatus } from './models/limit-status';
 export type { LoginRequest } from './models/login-request';
 export type { Month } from './models/month';
-export type { Pageable } from './models/pageable';
 export type { PageResponseCardResponse } from './models/page-response-card-response';
 export type { PageResponseCategoryResponse } from './models/page-response-category-response';
 export type { PageResponseFixedExpenseResponse } from './models/page-response-fixed-expense-response';

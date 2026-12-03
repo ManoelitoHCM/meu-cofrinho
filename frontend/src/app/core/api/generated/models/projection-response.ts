@@ -3,7 +3,7 @@
 
 import { Month } from '../models/month';
 export interface ProjectionResponse {
-  fromMonth?: string;
-  months?: Array<Month>;
-  toMonth?: string;
+  fromMonth: string;
+  months: Array<Month>;
+  toMonth: string;
 }

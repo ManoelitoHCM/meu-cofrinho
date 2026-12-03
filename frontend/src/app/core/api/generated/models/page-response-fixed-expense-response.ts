@@ -3,9 +3,9 @@
 
 import { FixedExpenseResponse } from '../models/fixed-expense-response';
 export interface PageResponseFixedExpenseResponse {
-  content?: Array<FixedExpenseResponse>;
-  page?: number;
-  size?: number;
-  totalElements?: number;
-  totalPages?: number;
+  content: Array<FixedExpenseResponse>;
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
 }

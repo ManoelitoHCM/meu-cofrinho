@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, of } from 'rxjs';
 
-import { API_URL } from '../api/provide-api-configuration';
+import { ApiConfiguration } from '../api/generated/api-configuration';
 
 export type ApiStatus = 'online' | 'offline';
 
@@ -10,7 +10,7 @@ export type ApiStatus = 'online' | 'offline';
 @Injectable({ providedIn: 'root' })
 export class ApiHealthService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = inject(API_URL);
+  private readonly apiUrl = inject(ApiConfiguration).rootUrl;
 
   check(): Observable<ApiStatus> {
     return this.http.get<{ status: string }>(`${this.apiUrl}/actuator/health`).pipe(

@@ -7,12 +7,13 @@ import java.util.UUID;
 
 import com.meucofrinho.purchase.domain.Installment;
 import com.meucofrinho.purchase.domain.Purchase;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 /** Detalhe da compra, com todas as parcelas. statementMonth sai como "2027-03". */
 record PurchaseResponse(
         UUID id,
         UUID cardId,
-        UUID categoryId,
+        @Schema(nullable = true) UUID categoryId,
         String description,
         BigDecimal totalAmount,
         int installmentCount,

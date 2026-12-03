@@ -5,12 +5,13 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 import com.meucofrinho.purchase.domain.Purchase;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 /** Item da listagem: sem a lista de parcelas, só o que a tela de lista mostra. */
 record PurchaseSummaryResponse(
         UUID id,
         UUID cardId,
-        UUID categoryId,
+        @Schema(nullable = true) UUID categoryId,
         String description,
         BigDecimal totalAmount,
         int installmentCount,

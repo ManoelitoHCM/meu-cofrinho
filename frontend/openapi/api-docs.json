@@ -20,9 +20,9 @@
     "/api/v1/purchases/{id}": {
       "get": {
         "tags": [
-          "purchase-controller"
+          "Purchase"
         ],
-        "operationId": "get",
+        "operationId": "purchaseGet",
         "parameters": [
           {
             "name": "id",
@@ -38,7 +38,7 @@
           "200": {
             "description": "OK",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PurchaseResponse"
                 }
@@ -49,9 +49,9 @@
       },
       "put": {
         "tags": [
-          "purchase-controller"
+          "Purchase"
         ],
-        "operationId": "update",
+        "operationId": "purchaseUpdate",
         "parameters": [
           {
             "name": "id",
@@ -77,7 +77,7 @@
           "200": {
             "description": "OK",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PurchaseResponse"
                 }
@@ -88,9 +88,9 @@
       },
       "delete": {
         "tags": [
-          "purchase-controller"
+          "Purchase"
         ],
-        "operationId": "delete",
+        "operationId": "purchaseDelete",
         "parameters": [
           {
             "name": "id",
@@ -112,9 +112,9 @@
     "/api/v1/fixed-expenses/{id}": {
       "get": {
         "tags": [
-          "fixed-expense-controller"
+          "FixedExpense"
         ],
-        "operationId": "get_1",
+        "operationId": "fixedExpenseGet",
         "parameters": [
           {
             "name": "id",
@@ -130,7 +130,7 @@
           "200": {
             "description": "OK",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FixedExpenseResponse"
                 }
@@ -141,9 +141,9 @@
       },
       "put": {
         "tags": [
-          "fixed-expense-controller"
+          "FixedExpense"
         ],
-        "operationId": "update_1",
+        "operationId": "fixedExpenseUpdate",
         "parameters": [
           {
             "name": "id",
@@ -169,7 +169,7 @@
           "200": {
             "description": "OK",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FixedExpenseResponse"
                 }
@@ -180,9 +180,9 @@
       },
       "delete": {
         "tags": [
-          "fixed-expense-controller"
+          "FixedExpense"
         ],
-        "operationId": "delete_1",
+        "operationId": "fixedExpenseDelete",
         "parameters": [
           {
             "name": "id",
@@ -204,9 +204,9 @@
     "/api/v1/categories/{id}": {
       "get": {
         "tags": [
-          "category-controller"
+          "Category"
         ],
-        "operationId": "get_2",
+        "operationId": "categoryGet",
         "parameters": [
           {
             "name": "id",
@@ -222,7 +222,7 @@
           "200": {
             "description": "OK",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CategoryResponse"
                 }
@@ -233,9 +233,9 @@
       },
       "put": {
         "tags": [
-          "category-controller"
+          "Category"
         ],
-        "operationId": "update_2",
+        "operationId": "categoryUpdate",
         "parameters": [
           {
             "name": "id",
@@ -261,7 +261,7 @@
           "200": {
             "description": "OK",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CategoryResponse"
                 }
@@ -272,9 +272,9 @@
       },
       "delete": {
         "tags": [
-          "category-controller"
+          "Category"
         ],
-        "operationId": "delete_2",
+        "operationId": "categoryDelete",
         "parameters": [
           {
             "name": "id",
@@ -296,9 +296,9 @@
     "/api/v1/cards/{id}": {
       "get": {
         "tags": [
-          "card-controller"
+          "Card"
         ],
-        "operationId": "get_3",
+        "operationId": "cardGet",
         "parameters": [
           {
             "name": "id",
@@ -314,7 +314,7 @@
           "200": {
             "description": "OK",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CardResponse"
                 }
@@ -325,9 +325,9 @@
       },
       "put": {
         "tags": [
-          "card-controller"
+          "Card"
         ],
-        "operationId": "update_3",
+        "operationId": "cardUpdate",
         "parameters": [
           {
             "name": "id",
@@ -353,7 +353,7 @@
           "200": {
             "description": "OK",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CardResponse"
                 }
@@ -364,9 +364,9 @@
       },
       "delete": {
         "tags": [
-          "card-controller"
+          "Card"
         ],
-        "operationId": "delete_3",
+        "operationId": "cardDelete",
         "parameters": [
           {
             "name": "id",
@@ -388,9 +388,9 @@
     "/api/v1/purchases": {
       "get": {
         "tags": [
-          "purchase-controller"
+          "Purchase"
         ],
-        "operationId": "list",
+        "operationId": "purchaseList",
         "parameters": [
           {
             "name": "cardId",
@@ -402,11 +402,40 @@
             }
           },
           {
-            "name": "pageable",
+            "name": "page",
             "in": "query",
-            "required": true,
+            "description": "Zero-based page index (0..N)",
+            "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Pageable"
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "The size of the page to be returned",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "default": [
+                "purchaseDate,DESC"
+              ],
+              "items": {
+                "type": "string"
+              }
             }
           }
         ],
@@ -414,7 +443,7 @@
           "200": {
             "description": "OK",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PageResponsePurchaseSummaryResponse"
                 }
@@ -425,9 +454,9 @@
       },
       "post": {
         "tags": [
-          "purchase-controller"
+          "Purchase"
         ],
-        "operationId": "create",
+        "operationId": "purchaseCreate",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -451,10 +480,10 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK",
+          "201": {
+            "description": "Created",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PurchaseResponse"
                 }
@@ -467,16 +496,45 @@
     "/api/v1/fixed-expenses": {
       "get": {
         "tags": [
-          "fixed-expense-controller"
+          "FixedExpense"
         ],
-        "operationId": "list_1",
+        "operationId": "fixedExpenseList",
         "parameters": [
           {
-            "name": "pageable",
+            "name": "page",
             "in": "query",
-            "required": true,
+            "description": "Zero-based page index (0..N)",
+            "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Pageable"
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "The size of the page to be returned",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "default": [
+                "name,ASC"
+              ],
+              "items": {
+                "type": "string"
+              }
             }
           }
         ],
@@ -484,7 +542,7 @@
           "200": {
             "description": "OK",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PageResponseFixedExpenseResponse"
                 }
@@ -495,9 +553,9 @@
       },
       "post": {
         "tags": [
-          "fixed-expense-controller"
+          "FixedExpense"
         ],
-        "operationId": "create_1",
+        "operationId": "fixedExpenseCreate",
         "requestBody": {
           "content": {
             "application/json": {
@@ -509,10 +567,10 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK",
+          "201": {
+            "description": "Created",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FixedExpenseResponse"
                 }
@@ -525,16 +583,45 @@
     "/api/v1/categories": {
       "get": {
         "tags": [
-          "category-controller"
+          "Category"
         ],
-        "operationId": "list_2",
+        "operationId": "categoryList",
         "parameters": [
           {
-            "name": "pageable",
+            "name": "page",
             "in": "query",
-            "required": true,
+            "description": "Zero-based page index (0..N)",
+            "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Pageable"
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "The size of the page to be returned",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "default": [
+                "name,ASC"
+              ],
+              "items": {
+                "type": "string"
+              }
             }
           }
         ],
@@ -542,7 +629,7 @@
           "200": {
             "description": "OK",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PageResponseCategoryResponse"
                 }
@@ -553,9 +640,9 @@
       },
       "post": {
         "tags": [
-          "category-controller"
+          "Category"
         ],
-        "operationId": "create_2",
+        "operationId": "categoryCreate",
         "requestBody": {
           "content": {
             "application/json": {
@@ -567,10 +654,10 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK",
+          "201": {
+            "description": "Created",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CategoryResponse"
                 }
@@ -583,16 +670,45 @@
     "/api/v1/cards": {
       "get": {
         "tags": [
-          "card-controller"
+          "Card"
         ],
-        "operationId": "list_3",
+        "operationId": "cardList",
         "parameters": [
           {
-            "name": "pageable",
+            "name": "page",
             "in": "query",
-            "required": true,
+            "description": "Zero-based page index (0..N)",
+            "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Pageable"
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "The size of the page to be returned",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "default": [
+                "name,ASC"
+              ],
+              "items": {
+                "type": "string"
+              }
             }
           }
         ],
@@ -600,7 +716,7 @@
           "200": {
             "description": "OK",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PageResponseCardResponse"
                 }
@@ -611,9 +727,9 @@
       },
       "post": {
         "tags": [
-          "card-controller"
+          "Card"
         ],
-        "operationId": "create_3",
+        "operationId": "cardCreate",
         "requestBody": {
           "content": {
             "application/json": {
@@ -625,10 +741,10 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK",
+          "201": {
+            "description": "Created",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CardResponse"
                 }
@@ -641,9 +757,9 @@
     "/api/v1/auth/register": {
       "post": {
         "tags": [
-          "auth-controller"
+          "Auth"
         ],
-        "operationId": "register",
+        "operationId": "authRegister",
         "requestBody": {
           "content": {
             "application/json": {
@@ -658,7 +774,7 @@
           "201": {
             "description": "Created",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TokenResponse"
                 }
@@ -672,9 +788,9 @@
     "/api/v1/auth/refresh": {
       "post": {
         "tags": [
-          "auth-controller"
+          "Auth"
         ],
-        "operationId": "refresh",
+        "operationId": "authRefresh",
         "requestBody": {
           "content": {
             "application/json": {
@@ -689,7 +805,7 @@
           "200": {
             "description": "OK",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TokenResponse"
                 }
@@ -703,9 +819,9 @@
     "/api/v1/auth/logout": {
       "post": {
         "tags": [
-          "auth-controller"
+          "Auth"
         ],
-        "operationId": "logout",
+        "operationId": "authLogout",
         "requestBody": {
           "content": {
             "application/json": {
@@ -727,9 +843,9 @@
     "/api/v1/auth/login": {
       "post": {
         "tags": [
-          "auth-controller"
+          "Auth"
         ],
-        "operationId": "login",
+        "operationId": "authLogin",
         "requestBody": {
           "content": {
             "application/json": {
@@ -744,7 +860,7 @@
           "200": {
             "description": "OK",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TokenResponse"
                 }
@@ -758,14 +874,14 @@
     "/api/v1/users/me": {
       "get": {
         "tags": [
-          "user-controller"
+          "User"
         ],
-        "operationId": "me",
+        "operationId": "userMe",
         "responses": {
           "200": {
             "description": "OK",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UserResponse"
                 }
@@ -778,9 +894,9 @@
     "/api/v1/invoices/projection": {
       "get": {
         "tags": [
-          "invoice-controller"
+          "Invoice"
         ],
-        "operationId": "projection",
+        "operationId": "invoiceProjection",
         "parameters": [
           {
             "name": "months",
@@ -799,7 +915,7 @@
           "200": {
             "description": "OK",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProjectionResponse"
                 }
@@ -812,9 +928,9 @@
     "/api/v1/cards/{cardId}/invoices/{statementMonth}": {
       "get": {
         "tags": [
-          "invoice-controller"
+          "Invoice"
         ],
-        "operationId": "ofMonth",
+        "operationId": "invoiceOfMonth",
         "parameters": [
           {
             "name": "cardId",
@@ -838,7 +954,7 @@
           "200": {
             "description": "OK",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/InvoiceResponse"
                 }
@@ -851,9 +967,9 @@
     "/api/v1/cards/{cardId}/invoices/current": {
       "get": {
         "tags": [
-          "invoice-controller"
+          "Invoice"
         ],
-        "operationId": "current",
+        "operationId": "invoiceCurrent",
         "parameters": [
           {
             "name": "cardId",
@@ -869,7 +985,7 @@
           "200": {
             "description": "OK",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/InvoiceResponse"
                 }
@@ -934,7 +1050,12 @@
           "statementMonth": {
             "type": "string"
           }
-        }
+        },
+        "required": [
+          "amount",
+          "number",
+          "statementMonth"
+        ]
       },
       "PurchaseResponse": {
         "type": "object",
@@ -948,7 +1069,10 @@
             "format": "uuid"
           },
           "categoryId": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uuid"
           },
           "description": {
@@ -971,7 +1095,16 @@
               "$ref": "#/components/schemas/InstallmentResponse"
             }
           }
-        }
+        },
+        "required": [
+          "cardId",
+          "description",
+          "id",
+          "installmentCount",
+          "installments",
+          "purchaseDate",
+          "totalAmount"
+        ]
       },
       "FixedExpenseRequest": {
         "type": "object",
@@ -1052,24 +1185,44 @@
             ]
           },
           "dueMonth": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "startMonth": {
             "type": "string"
           },
           "endMonth": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "cardId": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uuid"
           },
           "categoryId": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uuid"
           }
-        }
+        },
+        "required": [
+          "amount",
+          "dueDay",
+          "frequency",
+          "id",
+          "name",
+          "startMonth"
+        ]
       },
       "CategoryRequest": {
         "type": "object",
@@ -1099,9 +1252,16 @@
             "type": "string"
           },
           "color": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           }
-        }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
       },
       "CardRequest": {
         "type": "object",
@@ -1176,7 +1336,10 @@
             "type": "number"
           },
           "monthlyBudget": {
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "closingDay": {
             "type": "integer",
@@ -1186,7 +1349,15 @@
             "type": "integer",
             "format": "int32"
           }
-        }
+        },
+        "required": [
+          "brand",
+          "closingDay",
+          "creditLimit",
+          "dueDay",
+          "id",
+          "name"
+        ]
       },
       "RegisterRequest": {
         "type": "object",
@@ -1230,7 +1401,13 @@
             "type": "integer",
             "format": "int64"
           }
-        }
+        },
+        "required": [
+          "accessToken",
+          "expiresIn",
+          "refreshToken",
+          "tokenType"
+        ]
       },
       "RefreshRequest": {
         "type": "object",
@@ -1275,28 +1452,12 @@
           "email": {
             "type": "string"
           }
-        }
-      },
-      "Pageable": {
-        "type": "object",
-        "properties": {
-          "page": {
-            "type": "integer",
-            "format": "int32",
-            "minimum": 0
-          },
-          "size": {
-            "type": "integer",
-            "format": "int32",
-            "minimum": 1
-          },
-          "sort": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
+        },
+        "required": [
+          "email",
+          "id",
+          "name"
+        ]
       },
       "PageResponsePurchaseSummaryResponse": {
         "type": "object",
@@ -1323,7 +1484,14 @@
             "type": "integer",
             "format": "int32"
           }
-        }
+        },
+        "required": [
+          "content",
+          "page",
+          "size",
+          "totalElements",
+          "totalPages"
+        ]
       },
       "PurchaseSummaryResponse": {
         "type": "object",
@@ -1337,7 +1505,10 @@
             "format": "uuid"
           },
           "categoryId": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uuid"
           },
           "description": {
@@ -1360,7 +1531,17 @@
           "firstStatementMonth": {
             "type": "string"
           }
-        }
+        },
+        "required": [
+          "cardId",
+          "description",
+          "firstStatementMonth",
+          "id",
+          "installmentAmount",
+          "installmentCount",
+          "purchaseDate",
+          "totalAmount"
+        ]
       },
       "BudgetStatus": {
         "type": "object",
@@ -1377,7 +1558,13 @@
           "overBudget": {
             "type": "boolean"
           }
-        }
+        },
+        "required": [
+          "budget",
+          "overBudget",
+          "remaining",
+          "usagePercent"
+        ]
       },
       "CardTotal": {
         "type": "object",
@@ -1393,9 +1580,15 @@
             "type": "number"
           },
           "budget": {
+            "type": "null",
             "$ref": "#/components/schemas/BudgetStatus"
           }
-        }
+        },
+        "required": [
+          "cardId",
+          "cardName",
+          "total"
+        ]
       },
       "Month": {
         "type": "object",
@@ -1413,6 +1606,7 @@
             "type": "number"
           },
           "budget": {
+            "type": "null",
             "$ref": "#/components/schemas/BudgetStatus"
           },
           "cards": {
@@ -1421,7 +1615,14 @@
               "$ref": "#/components/schemas/CardTotal"
             }
           }
-        }
+        },
+        "required": [
+          "cards",
+          "cardsTotal",
+          "otherFixedExpenses",
+          "statementMonth",
+          "total"
+        ]
       },
       "ProjectionResponse": {
         "type": "object",
@@ -1438,7 +1639,12 @@
               "$ref": "#/components/schemas/Month"
             }
           }
-        }
+        },
+        "required": [
+          "fromMonth",
+          "months",
+          "toMonth"
+        ]
       },
       "PageResponseFixedExpenseResponse": {
         "type": "object",
@@ -1465,7 +1671,14 @@
             "type": "integer",
             "format": "int32"
           }
-        }
+        },
+        "required": [
+          "content",
+          "page",
+          "size",
+          "totalElements",
+          "totalPages"
+        ]
       },
       "PageResponseCategoryResponse": {
         "type": "object",
@@ -1492,7 +1705,14 @@
             "type": "integer",
             "format": "int32"
           }
-        }
+        },
+        "required": [
+          "content",
+          "page",
+          "size",
+          "totalElements",
+          "totalPages"
+        ]
       },
       "PageResponseCardResponse": {
         "type": "object",
@@ -1519,7 +1739,14 @@
             "type": "integer",
             "format": "int32"
           }
-        }
+        },
+        "required": [
+          "content",
+          "page",
+          "size",
+          "totalElements",
+          "totalPages"
+        ]
       },
       "InvoiceResponse": {
         "type": "object",
@@ -1554,6 +1781,7 @@
             "type": "number"
           },
           "budget": {
+            "type": "null",
             "$ref": "#/components/schemas/BudgetStatus"
           },
           "limit": {
@@ -1565,7 +1793,18 @@
               "$ref": "#/components/schemas/Item"
             }
           }
-        }
+        },
+        "required": [
+          "cardId",
+          "cardName",
+          "closingDate",
+          "dueDate",
+          "items",
+          "limit",
+          "statementMonth",
+          "status",
+          "total"
+        ]
       },
       "Item": {
         "type": "object",
@@ -1585,7 +1824,10 @@
             "type": "string"
           },
           "categoryId": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uuid"
           },
           "date": {
@@ -1593,17 +1835,30 @@
             "format": "date"
           },
           "installmentNumber": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "installmentCount": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "amount": {
             "type": "number"
           }
-        }
+        },
+        "required": [
+          "amount",
+          "date",
+          "description",
+          "sourceId",
+          "type"
+        ]
       },
       "LimitStatus": {
         "type": "object",
@@ -1617,7 +1872,12 @@
           "available": {
             "type": "number"
           }
-        }
+        },
+        "required": [
+          "available",
+          "creditLimit",
+          "used"
+        ]
       }
     },
     "securitySchemes": {

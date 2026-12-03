@@ -3,6 +3,7 @@ package com.meucofrinho.card;
 import java.net.URI;
 import java.util.UUID;
 
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
@@ -35,6 +36,7 @@ class CardController {
 
     /** 201 Created + header Location com a URL do recurso novo, como manda o padrão REST. */
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     ResponseEntity<CardResponse> create(@CurrentUserId UUID userId, @Valid @RequestBody CardRequest request) {
         Card card = cardService.create(userId, request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
@@ -46,7 +48,7 @@ class CardController {
 
     /** Aceita ?page=0&size=20&sort=name,asc. Sem sort, ordena por nome. */
     @GetMapping
-    PageResponse<CardResponse> list(@CurrentUserId UUID userId, @PageableDefault(sort = "name") Pageable pageable) {
+    PageResponse<CardResponse> list(@CurrentUserId UUID userId, @ParameterObject @PageableDefault(sort = "name") Pageable pageable) {
         return PageResponse.from(cardService.list(userId, pageable).map(CardResponse::from));
     }
 
