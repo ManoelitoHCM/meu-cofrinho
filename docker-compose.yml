@@ -1,0 +1,22 @@
+# Infra local de desenvolvimento. Suba com: docker compose up -d
+services:
+  postgres:
+    image: postgres:17
+    container_name: meucofrinho-postgres
+    environment:
+      POSTGRES_DB: meucofrinho
+      POSTGRES_USER: meucofrinho
+      POSTGRES_PASSWORD: meucofrinho
+      TZ: America/Sao_Paulo
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U meucofrinho -d meucofrinho"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
