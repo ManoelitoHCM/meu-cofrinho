@@ -1,0 +1,8 @@
+# Perfil local: aponta para o Postgres do docker-compose.yml na raiz do repositório.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/meucofrinho
+    username: meucofrinho
+    password: meucofrinho
+  jpa:
+    show-sql: true

@@ -1,0 +1,6 @@
+# Perfil de produção: nada de credenciais no repositório, tudo vem de variáveis de ambiente.
+spring:
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}

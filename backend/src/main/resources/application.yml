@@ -1,0 +1,22 @@
+# Configuração comum a todos os perfis.
+spring:
+  application:
+    name: meu-cofrinho
+  profiles:
+    # Sem perfil informado, sobe como "dev". Em produção: SPRING_PROFILES_ACTIVE=prod
+    default: dev
+  jpa:
+    # O Flyway é o dono do schema; o Hibernate só confere se as entidades batem com as tabelas.
+    hibernate:
+      ddl-auto: validate
+    # Evita manter a conexão aberta durante a serialização da resposta.
+    open-in-view: false
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
