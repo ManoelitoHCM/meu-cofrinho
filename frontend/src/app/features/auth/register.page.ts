@@ -14,6 +14,7 @@ import { AuthService } from '../../core/auth/auth.service';
   template: `
     <ion-content class="ion-padding">
       <main class="auth">
+        <img class="logo" src="icons/icon-192.png" alt="" width="72" height="72" />
         <h1>Criar conta</h1>
         <p class="subtitle">Leva menos de um minuto.</p>
 

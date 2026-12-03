@@ -1,9 +1,158 @@
 // Estilos globais. Os CSS do Ionic entram pelo angular.json (array "styles").
 @use './theme/variables';
 
+// ---------- Superfícies ----------
+
+// Fundo das telas e dos modais. Cards e listas ficam em branco por cima (variables.scss).
+ion-content {
+  --background: var(--app-background);
+}
+
+// Cabeçalho plano, da cor do fundo: sem a sombra do Material, que pesa no celular.
+ion-header.header-md {
+  box-shadow: none;
+}
+ion-toolbar {
+  --background: var(--app-background);
+  --border-width: 0;
+}
+ion-title {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+ion-tab-bar {
+  --background: var(--app-surface);
+  --border: 1px solid var(--app-border);
+  height: 64px;
+}
+ion-tab-button {
+  --color-selected: var(--ion-color-primary);
+  font-weight: 500;
+}
+
+ion-card {
+  --color: var(--ion-text-color, #000);
+  margin: 12px 16px;
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  border: 1px solid var(--app-border);
+}
+
+// Listas "inset": cartão branco arredondado sobre o fundo. Seletor com as classes de modo
+// (.list-md / .list-ios) para ganhar da regra do próprio Ionic, que usa canto de 2px.
+ion-list.list-md.list-inset,
+ion-list.list-ios.list-inset {
+  margin: 12px 16px;
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  border: 1px solid var(--app-border);
+  padding-block: 0;
+  overflow: hidden;
+}
+// Ícone no início do item vira um "ladrilho" com fundo suave da própria cor do ícone
+// (color="primary" → verde, color="danger" → vermelho). --ion-color-base-rgb vem da classe ion-color-*.
+ion-item > ion-icon[slot='start'] {
+  margin-inline-end: 16px;
+  padding: 9px;
+  font-size: 20px;
+  border-radius: 12px;
+  background: rgba(var(--ion-color-base-rgb, var(--ion-color-primary-rgb)), 0.12);
+}
+
+ion-list-header {
+  font-weight: 600;
+}
+
+// Lista dentro de um card/acordeão não vira outro card.
+ion-accordion ion-list,
+ion-modal ion-list {
+  box-shadow: none !important;
+  border: none !important;
+}
+
+// ---------- Controles ----------
+
+// Botões sem CAIXA ALTA (padrão do Material) e com cantos arredondados.
+ion-button {
+  --border-radius: 12px;
+  --box-shadow: none;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+ion-button[size='default'],
+ion-button:not([size]) {
+  min-height: 44px;
+}
+
+ion-back-button {
+  text-transform: none;
+}
+
+// Ação principal do cabeçalho (Salvar, +) na cor da marca.
+:root ion-toolbar ion-buttons[slot='end'] ion-button {
+  --color: var(--ion-color-primary);
+}
+
+ion-fab-button {
+  --border-radius: 18px;
+  --box-shadow: 0 4px 14px rgba(var(--ion-color-primary-rgb), 0.35);
+}
+
+ion-badge {
+  --padding-start: 8px;
+  --padding-end: 8px;
+  --padding-top: 4px;
+  --padding-bottom: 4px;
+  border-radius: 999px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+// Campos com contorno: fundo branco e cantos arredondados. O ":root" dá a especificidade
+// necessária para ganhar da regra do Ionic (.input-fill-outline.sc-ion-input-md-h).
+:root ion-input.input-fill-outline,
+:root ion-select.select-fill-outline,
+:root ion-textarea.textarea-fill-outline {
+  --background: var(--app-surface);
+  --border-radius: 12px;
+}
+
+ion-segment {
+  --background: var(--app-surface);
+}
+
+ion-skeleton-text {
+  border-radius: 6px;
+}
+
+// ---------- Utilitários ----------
+
 // Valores monetários alinhados pela casa decimal em listas e tabelas.
 .money {
   font-variant-numeric: tabular-nums;
+}
+
+// Estado vazio ou de erro: ícone, texto e ação centralizados.
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--ion-color-medium);
+
+  ion-icon {
+    font-size: 48px;
+    color: var(--ion-color-primary);
+    opacity: 0.8;
+  }
+  p {
+    margin: 0 0 8px;
+    max-width: 280px;
+  }
 }
 
 // Botão de ação destrutiva nos alertas de confirmação (FeedbackService.confirm).

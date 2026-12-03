@@ -6,11 +6,9 @@ import {
   IonButton,
   IonCard,
   IonCardContent,
-  IonCardHeader,
-  IonCardSubtitle,
-  IonCardTitle,
   IonContent,
   IonHeader,
+  IonIcon,
   IonRefresher,
   IonRefresherContent,
   IonSkeletonText,
@@ -19,6 +17,8 @@ import {
   IonToolbar,
   RefresherCustomEvent,
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { cardOutline, cloudOfflineOutline } from 'ionicons/icons';
 
 import { problemMessage } from '../../core/api/problem-message';
 import { AuthService } from '../../core/auth/auth.service';
@@ -48,46 +48,109 @@ import { InvoiceService } from '../invoices/invoice.service';
     IonRefresher,
     IonRefresherContent,
     IonCard,
-    IonCardHeader,
-    IonCardTitle,
-    IonCardSubtitle,
     IonCardContent,
     IonBadge,
     IonButton,
+    IonIcon,
     IonSkeletonText,
     IonText,
   ],
   styles: `
     .greeting {
-      margin: 16px 16px 0;
-    }
-    .greeting h1 {
-      margin: 0;
-      font-size: 1.4rem;
+      margin: 8px 20px 0;
     }
     .greeting p {
-      margin: 4px 0 0;
+      margin: 0;
+      color: var(--ion-color-medium);
+      font-size: 0.9rem;
+    }
+    .greeting h1 {
+      margin: 2px 0 0;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    /* Bloco de destaque: soma das faturas abertas. */
+    .hero {
+      margin: 16px 16px 8px;
+      padding: 20px;
+      border-radius: var(--app-radius);
+      color: #fff;
+      background: linear-gradient(135deg, var(--app-hero-start), var(--app-hero-end));
+      box-shadow: 0 8px 24px rgba(20, 106, 69, 0.25);
+    }
+    .hero span {
+      font-size: 0.85rem;
+      opacity: 0.85;
+    }
+    .hero strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .section-title {
+      margin: 20px 20px 0;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
       color: var(--ion-color-medium);
     }
-    ion-card-header {
+    .card-head {
       display: flex;
-      flex-direction: row;
-      justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 16px 0;
+    }
+    .card-icon {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(var(--ion-color-primary-rgb), 0.12);
+      color: var(--ion-color-primary);
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .card-head div {
+      flex: 1;
+      min-width: 0;
+    }
+    .card-head h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--ion-text-color, #000);
+    }
+    .card-head p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--ion-color-medium);
     }
     /* ion-card-content pinta todo <p> de cinza; a classe a mais ganha na especificidade. */
     ion-card-content p.total {
-      margin: 0 0 4px;
+      margin: 0;
       font-size: 1.75rem;
       font-weight: 700;
+      letter-spacing: -0.02em;
       color: var(--ion-text-color, #000);
     }
     .due {
-      margin: 0 0 12px;
+      margin: 0 0 14px;
+      font-size: 0.85rem;
+      color: var(--ion-color-medium);
     }
     .limit {
-      margin: 12px 0 0;
+      display: flex;
+      justify-content: space-between;
+      margin: 14px 0 0;
+      padding-top: 12px;
+      border-top: 1px solid var(--app-border);
       font-size: 0.8rem;
+      color: var(--ion-color-medium);
     }
   `,
   template: `
@@ -103,13 +166,16 @@ import { InvoiceService } from '../invoices/invoice.service';
       </ion-refresher>
 
       <div class="greeting">
+        <p>{{ today | date: "EEEE, d 'de' MMMM" }}</p>
         <h1>Olá, {{ firstName() }}</h1>
-        @if (grandTotal() !== null) {
-          <p>
-            Somando as faturas abertas: <strong class="money">{{ grandTotal() | currency }}</strong>
-          </p>
-        }
       </div>
+
+      @if (grandTotal() !== null) {
+        <div class="hero">
+          <span>Faturas abertas · {{ invoices.value()?.length }} cartões</span>
+          <strong class="money">{{ grandTotal() | currency }}</strong>
+        </div>
+      }
 
       @if (invoices.isLoading() && !invoices.hasValue()) {
         <ion-card>
@@ -120,27 +186,29 @@ import { InvoiceService } from '../invoices/invoice.service';
           </ion-card-content>
         </ion-card>
       } @else if (invoices.error()) {
-        <div class="ion-padding ion-text-center">
+        <div class="empty-state">
+          <ion-icon name="cloud-offline-outline" aria-hidden="true" />
           <ion-text color="danger"><p>{{ errorMessage() }}</p></ion-text>
           <ion-button fill="outline" (click)="invoices.reload()">Tentar de novo</ion-button>
         </div>
       } @else if (invoices.value()?.length === 0) {
-        <ion-card>
-          <ion-card-content>
-            <p>Cadastre seu primeiro cartão para acompanhar as faturas e o teto de gastos.</p>
-            <ion-button routerLink="/cartoes" class="ion-margin-top">Cadastrar cartão</ion-button>
-          </ion-card-content>
-        </ion-card>
+        <div class="empty-state">
+          <ion-icon name="card-outline" aria-hidden="true" />
+          <p>Cadastre seu primeiro cartão para acompanhar as faturas e o teto de gastos.</p>
+          <ion-button routerLink="/cartoes">Cadastrar cartão</ion-button>
+        </div>
       } @else {
+        <p class="section-title">Faturas do mês</p>
         @for (invoice of invoices.value(); track invoice.cardId) {
           <ion-card button [routerLink]="['/inicio/fatura', invoice.cardId]">
-            <ion-card-header>
+            <div class="card-head">
+              <span class="card-icon"><ion-icon name="card-outline" aria-hidden="true" /></span>
               <div>
-                <ion-card-title>{{ invoice.cardName }}</ion-card-title>
-                <ion-card-subtitle>Fatura de {{ invoice.statementMonth | statementMonth }}</ion-card-subtitle>
+                <h2>{{ invoice.cardName }}</h2>
+                <p>Fatura de {{ invoice.statementMonth | statementMonth }}</p>
               </div>
               <ion-badge [color]="status[invoice.status].color">{{ status[invoice.status].label }}</ion-badge>
-            </ion-card-header>
+            </div>
             <ion-card-content>
               <p class="total money">{{ invoice.total | currency }}</p>
               <p class="due">
@@ -150,8 +218,10 @@ import { InvoiceService } from '../invoices/invoice.service';
                 <app-budget-bar [budget]="budget" />
               }
               <p class="limit">
-                Limite disponível: <span class="money">{{ invoice.limit.available | currency }}</span> de
-                <span class="money">{{ invoice.limit.creditLimit | currency }}</span>
+                <span>Limite disponível</span>
+                <span class="money">
+                  {{ invoice.limit.available | currency }} de {{ invoice.limit.creditLimit | currency }}
+                </span>
               </p>
             </ion-card-content>
           </ion-card>
@@ -168,6 +238,11 @@ export class HomePage {
   private visited = false;
 
   protected readonly status = INVOICE_STATUS;
+  protected readonly today = new Date();
+
+  constructor() {
+    addIcons({ cardOutline, cloudOfflineOutline });
+  }
 
   /** Uma chamada por cartão, em paralelo. Poucos cartões: não vale um endpoint só para isso. */
   protected readonly invoices = resource({

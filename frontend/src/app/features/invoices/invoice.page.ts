@@ -71,10 +71,15 @@ import { InvoiceService } from './invoice.service';
     }
     ion-note {
       font-size: 0.95rem;
-      color: var(--ion-text-color);
+      color: var(--ion-text-color, #000);
     }
     .summary {
-      padding: 0 16px 8px;
+      margin: 0 16px 8px;
+      padding: 20px;
+      border-radius: var(--app-radius);
+      background: var(--app-surface);
+      box-shadow: var(--app-shadow);
+      border: 1px solid var(--app-border);
     }
     .summary p {
       margin: 4px 0 12px;
@@ -82,7 +87,8 @@ import { InvoiceService } from './invoice.service';
     }
     .summary p.total {
       margin: 0;
-      font-size: 1.75rem;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
       font-weight: 700;
       color: var(--ion-text-color, #000);
     }
@@ -122,9 +128,9 @@ import { InvoiceService } from './invoice.service';
         </div>
 
         @if (current.items.length === 0) {
-          <ion-text color="medium" class="ion-text-center"><p>Nada nesta fatura.</p></ion-text>
+          <div class="empty-state"><p>Nada nesta fatura.</p></div>
         } @else {
-          <ion-list>
+          <ion-list inset>
             @for (item of current.items; track item.type + item.sourceId) {
               <ion-item>
                 <ion-label>

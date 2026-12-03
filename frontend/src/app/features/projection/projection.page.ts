@@ -57,7 +57,7 @@ import { InvoiceService } from '../invoices/invoice.service';
     .legend {
       display: flex;
       gap: 16px;
-      padding: 12px 16px 4px;
+      padding: 12px 20px 4px;
       font-size: 0.8rem;
       color: var(--ion-color-medium);
     }
@@ -69,6 +69,13 @@ import { InvoiceService } from '../invoices/invoice.service';
       margin-inline-end: 6px;
       border-radius: 2px;
       background: var(--swatch);
+    }
+    ion-accordion-group {
+      margin: 8px 16px 16px;
+      border-radius: var(--app-radius);
+      box-shadow: var(--app-shadow);
+      border: 1px solid var(--app-border);
+      overflow: hidden;
     }
     .month {
       width: 100%;

@@ -111,7 +111,7 @@ type Status = 'loading' | 'ready' | 'error';
       </ion-refresher>
 
       @if (status() === 'loading') {
-        <ion-list>
+        <ion-list inset>
           @for (i of [1, 2, 3, 4]; track i) {
             <ion-item>
               <ion-label>
@@ -137,7 +137,7 @@ type Status = 'loading' | 'ready' | 'error';
           <ion-button (click)="open()">Lançar compra</ion-button>
         </div>
       } @else {
-        <ion-list>
+        <ion-list inset>
           @for (purchase of items(); track purchase.id) {
             <ion-item button (click)="open(purchase)">
               <ion-label>

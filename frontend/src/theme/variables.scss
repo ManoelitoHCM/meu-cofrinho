@@ -1,12 +1,30 @@
 // Cores do Meu Cofrinho. O Ionic monta botões, abas e badges a partir destas variáveis.
 // Cada cor precisa das versões rgb, contrast, shade (mais escura) e tint (mais clara).
 :root {
+  --ion-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
   --ion-color-primary: #1f8a5b;
   --ion-color-primary-rgb: 31, 138, 91;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
   --ion-color-primary-shade: #1b7950;
   --ion-color-primary-tint: #35966b;
+
+  // Verde da barra de teto "dentro do limite": o mesmo da marca, para não ter dois verdes.
+  --ion-color-success: #1f8a5b;
+  --ion-color-success-rgb: 31, 138, 91;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #1b7950;
+  --ion-color-success-tint: #35966b;
+
+  // Contas fixas fora do cartão (projeção): azul, para contrastar com o verde dos cartões.
+  --ion-color-tertiary: #3f7bd9;
+  --ion-color-tertiary-rgb: 63, 123, 217;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #376cbf;
+  --ion-color-tertiary-tint: #5288dd;
 
   // Usada para "estourou o teto".
   --ion-color-danger: #d64545;
@@ -23,4 +41,54 @@
   --ion-color-warning-contrast-rgb: 0, 0, 0;
   --ion-color-warning-shade: #c59121;
   --ion-color-warning-tint: #e3ae3c;
+
+  // Tokens do app (não são do Ionic). Fundo das telas levemente esverdeado; cards, listas e
+  // cabeçalho em superfície branca por cima dele, como nos apps de banco.
+  --app-background: #f2f5f3;
+  --app-surface: #ffffff;
+  --app-border: rgba(0, 0, 0, 0.06);
+  --app-shadow: 0 1px 2px rgba(16, 40, 28, 0.06), 0 2px 8px rgba(16, 40, 28, 0.04);
+  --app-radius: 16px;
+  --app-hero-start: #1f8a5b;
+  --app-hero-end: #146a45;
+}
+
+// Tema escuro: segue o sistema (palettes/dark.system.css, no angular.json). Aqui só os ajustes do app.
+@media (prefers-color-scheme: dark) {
+  :root {
+    // Verde mais claro: o original fica apagado sobre fundo escuro.
+    --ion-color-primary: #3cb67f;
+    --ion-color-primary-rgb: 60, 182, 127;
+    --ion-color-primary-contrast: #06150e;
+    --ion-color-primary-contrast-rgb: 6, 21, 14;
+    --ion-color-primary-shade: #35a070;
+    --ion-color-primary-tint: #50bd8c;
+
+    --ion-color-success: #3cb67f;
+    --ion-color-success-rgb: 60, 182, 127;
+    --ion-color-success-contrast: #06150e;
+    --ion-color-success-contrast-rgb: 6, 21, 14;
+    --ion-color-success-shade: #35a070;
+    --ion-color-success-tint: #50bd8c;
+
+    --ion-color-tertiary: #6b9ce8;
+    --ion-color-tertiary-rgb: 107, 156, 232;
+    --ion-color-tertiary-contrast: #000000;
+    --ion-color-tertiary-contrast-rgb: 0, 0, 0;
+    --ion-color-tertiary-shade: #5e89cc;
+    --ion-color-tertiary-tint: #7aa6ea;
+
+    --app-background: #0e1311;
+    --app-surface: #1a201d;
+    --app-border: rgba(255, 255, 255, 0.06);
+    --app-shadow: none;
+    --app-hero-start: #1d6e4a;
+    --app-hero-end: #124a32;
+
+    // Itens e cards usam a superfície do app, não o cinza padrão do Ionic.
+    --ion-item-background: var(--app-surface);
+    --ion-card-background: var(--app-surface);
+    --ion-toolbar-background: var(--app-background);
+    --ion-tab-bar-background: var(--app-surface);
+  }
 }

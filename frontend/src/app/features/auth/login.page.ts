@@ -13,6 +13,7 @@ import { AuthService } from '../../core/auth/auth.service';
   template: `
     <ion-content class="ion-padding">
       <main class="auth">
+        <img class="logo" src="icons/icon-192.png" alt="" width="72" height="72" />
         <h1>Meu Cofrinho</h1>
         <p class="subtitle">Entre para acompanhar suas faturas.</p>
 
