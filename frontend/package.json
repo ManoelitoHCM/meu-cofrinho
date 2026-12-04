@@ -10,6 +10,7 @@
     "android:dev": "ng build --configuration production,android && cap sync android && node scripts/adb-reverse.mjs",
     "android:reverse": "node scripts/adb-reverse.mjs",
     "android:open": "cap open android",
+    "deploy:web": "ng build && firebase deploy --only hosting",
     "test": "ng test",
     "api:fetch": "node openapi/fetch-api-docs.mjs",
     "api:generate": "ng-openapi-gen",

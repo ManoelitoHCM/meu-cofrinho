@@ -20,6 +20,7 @@ npm start            # http://localhost:4200 (precisa do backend em http://local
 | `npm run api:update` | baixa o contrato OpenAPI do backend local e gera o cliente TypeScript |
 | `npm run android:dev` | build para o app Android (API local) e copia para o projeto nativo em `android/` |
 | `npm run android:open` | abre o projeto Android no Android Studio |
+| `npm run deploy:web` | build de produção e publicação no Firebase Hosting |
 
 ## Cliente da API
 
@@ -73,3 +74,16 @@ npm run android:open     # abre no Android Studio; Run ▶
 - HTTP sem TLS só no build de **debug** e só para `localhost` (`android/app/src/debug/`). O release só fala HTTPS.
 - Depois de mudar o código web, rode `npm run android:dev` de novo: o app nativo usa uma cópia do build.
 - Depurar: `chrome://inspect` no Chrome do computador mostra console e rede do app.
+
+## Publicação (Firebase Hosting)
+
+Site: https://meu-cofrinho-app.web.app (projeto Firebase `meu-cofrinho-app`).
+
+```bash
+npm install -g firebase-tools   # uma vez
+firebase login                  # uma vez (ou firebase login --reauth se expirar)
+npm run deploy:web
+```
+
+- Configuração em `firebase.json`: toda rota cai no `index.html`; arquivos com hash no nome ficam em cache por 1 ano, o resto revalida a cada acesso.
+- A API de produção ainda não está publicada: o site abre, mas o login responde "Sem conexão com o servidor". A URL fica em `src/environments/environment.ts`.

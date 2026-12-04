@@ -17,7 +17,9 @@ export function problemMessage(error: unknown): string {
   if (!(error instanceof HttpErrorResponse)) {
     return 'Algo deu errado. Tente de novo.';
   }
-  if (error.status === 0) {
+  // 0: o navegador não alcançou o servidor. 504: o mesmo, respondido pelo service worker do PWA
+  // (ele devolve 504 quando a rede falha) ou por um proxy na frente da API.
+  if (error.status === 0 || error.status === 504) {
     return 'Sem conexão com o servidor. Verifique sua internet.';
   }
   const detail = (parseBody(error.error) as { detail?: unknown } | null)?.detail;

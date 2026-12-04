@@ -17,6 +17,8 @@ describe('problemMessage', () => {
 
   it('should explain when the server cannot be reached', () => {
     expect(problemMessage(new HttpErrorResponse({ status: 0 }))).toContain('Sem conexão');
+    // Service worker do PWA sem rede.
+    expect(problemMessage(new HttpErrorResponse({ status: 504, error: '' }))).toContain('Sem conexão');
   });
 
   it('should look inside errors wrapped by resource()', () => {

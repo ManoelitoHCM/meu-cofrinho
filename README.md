@@ -40,6 +40,8 @@ npm start                     # http://localhost:4200
 
 Com o backend rodando, crie uma conta em `/cadastro` ou entre em `/login`. A sessão sobrevive a recarregar a página (o refresh token fica no navegador; no app Android, cifrado com chave do Keystore).
 
+Versão web publicada (só o front por enquanto; a API ainda não): https://meu-cofrinho-app.web.app
+
 Detalhes em [frontend/README.md](frontend/README.md).
 
 ## Testes

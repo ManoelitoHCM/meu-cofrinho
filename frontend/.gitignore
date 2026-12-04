@@ -47,3 +47,7 @@ Thumbs.db
 # Angular cache
 /.angular/cache
 .angular/
+
+# Firebase Hosting (cache do deploy e log de erro do CLI)
+/.firebase
+firebase-debug.log
