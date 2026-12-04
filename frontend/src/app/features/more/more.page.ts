@@ -2,13 +2,48 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonTitle, IonToolbar } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { logOutOutline, pricetagsOutline, repeatOutline } from 'ionicons/icons';
+import { checkmark, logOutOutline, pricetagsOutline, repeatOutline } from 'ionicons/icons';
 
 import { AuthService } from '../../core/auth/auth.service';
+import { ACCENTS, ThemeService } from '../../core/ui/theme.service';
 
 @Component({
   selector: 'app-more',
   imports: [RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem, IonLabel, IonIcon],
+  styles: `
+    .appearance {
+      width: 100%;
+      padding: 12px 0 16px;
+    }
+    .appearance h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+    .swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .swatch {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: var(--swatch);
+      color: #fff;
+      font-size: 22px;
+      cursor: pointer;
+    }
+    /* Anel em volta da cor escolhida, com um respiro da cor do fundo. */
+    .swatch.selected {
+      box-shadow:
+        0 0 0 3px var(--app-surface),
+        0 0 0 5px var(--swatch);
+    }
+  `,
   template: `
     <ion-header>
       <ion-toolbar>
@@ -40,6 +75,32 @@ import { AuthService } from '../../core/auth/auth.service';
       </ion-list>
 
       <ion-list inset>
+        <ion-item lines="none">
+          <div class="appearance">
+            <h2>Cor do app</h2>
+            <div class="swatches" role="radiogroup" aria-label="Cor do app">
+              @for (accent of accents; track accent.id) {
+                <button
+                  type="button"
+                  class="swatch"
+                  role="radio"
+                  [class.selected]="theme.accent() === accent.id"
+                  [attr.aria-checked]="theme.accent() === accent.id"
+                  [attr.aria-label]="accent.label"
+                  [style.--swatch]="accent.color"
+                  (click)="theme.setAccent(accent.id)"
+                >
+                  @if (theme.accent() === accent.id) {
+                    <ion-icon name="checkmark" aria-hidden="true" />
+                  }
+                </button>
+              }
+            </div>
+          </div>
+        </ion-item>
+      </ion-list>
+
+      <ion-list inset>
         <ion-item button detail="false" (click)="auth.logout()">
           <ion-icon slot="start" name="log-out-outline" color="danger" aria-hidden="true" />
           <ion-label color="danger">Sair</ion-label>
@@ -50,8 +111,10 @@ import { AuthService } from '../../core/auth/auth.service';
 })
 export class MorePage {
   protected readonly auth = inject(AuthService);
+  protected readonly theme = inject(ThemeService);
+  protected readonly accents = ACCENTS;
 
   constructor() {
-    addIcons({ logOutOutline, pricetagsOutline, repeatOutline });
+    addIcons({ checkmark, logOutOutline, pricetagsOutline, repeatOutline });
   }
 }

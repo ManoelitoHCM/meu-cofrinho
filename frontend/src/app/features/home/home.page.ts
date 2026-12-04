@@ -77,7 +77,7 @@ import { InvoiceService } from '../invoices/invoice.service';
       border-radius: var(--app-radius);
       color: #fff;
       background: linear-gradient(135deg, var(--app-hero-start), var(--app-hero-end));
-      box-shadow: 0 8px 24px rgba(20, 106, 69, 0.25);
+      box-shadow: 0 8px 24px rgba(var(--ion-color-primary-rgb), 0.25);
     }
     .hero span {
       font-size: 0.85rem;

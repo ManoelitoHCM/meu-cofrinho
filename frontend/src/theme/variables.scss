@@ -1,94 +1,104 @@
 // Cores do Meu Cofrinho. O Ionic monta botões, abas e badges a partir destas variáveis.
 // Cada cor precisa das versões rgb, contrast, shade (mais escura) e tint (mais clara).
+@use 'sass:color';
+@use 'sass:map';
+
+// ---------- Cores de destaque que a pessoa escolhe (Mais › Aparência) ----------
+//
+// light / dark: a cor principal no tema claro e no escuro (no escuro, mais clara, para não apagar).
+// series: cor das "contas fora do cartão" na projeção, que precisa contrastar com a principal.
+// A lista de ids precisa bater com ACCENTS em core/ui/theme.service.ts.
+$accents: (
+  'blue': (light: #1f6fd1, dark: #5b9bf0, series: #e8892b),
+  'green': (light: #1f8a5b, dark: #3cb67f, series: #3f7bd9),
+  'purple': (light: #6a45d1, dark: #9d85ee, series: #e8892b),
+  'teal': (light: #0e7c7e, dark: #3cc1c3, series: #d1478a),
+  'orange': (light: #c2541b, dark: #f08a4b, series: #3f7bd9),
+  'pink': (light: #b83a76, dark: #e57aa9, series: #1f9e8f),
+);
+$default-accent: 'blue';
+
+@function rgb-list($c) {
+  @return color.channel($c, 'red', $space: rgb), color.channel($c, 'green', $space: rgb),
+    color.channel($c, 'blue', $space: rgb);
+}
+
+// Escreve as variáveis de uma cor do Ionic (--ion-color-<name>...), como o gerador de cores deles.
+@mixin ion-color($name, $base, $contrast) {
+  --ion-color-#{$name}: #{$base};
+  --ion-color-#{$name}-rgb: #{rgb-list($base)};
+  --ion-color-#{$name}-contrast: #{$contrast};
+  --ion-color-#{$name}-contrast-rgb: #{rgb-list($contrast)};
+  --ion-color-#{$name}-shade: #{color.mix(#000, $base, 12%)};
+  --ion-color-#{$name}-tint: #{color.mix(#fff, $base, 10%)};
+}
+
+@mixin accent-light($accent) {
+  $base: map.get($accent, light);
+  @include ion-color(primary, $base, #fff);
+  @include ion-color(tertiary, map.get($accent, series), #fff);
+  // Bloco de destaque do Início: degradê da cor principal para uma versão mais escura.
+  --app-hero-start: #{$base};
+  --app-hero-end: #{color.mix(#000, $base, 25%)};
+}
+
+@mixin accent-dark($accent) {
+  @include ion-color(primary, map.get($accent, dark), #0b1220);
+  @include ion-color(tertiary, color.mix(#fff, map.get($accent, series), 20%), #000);
+  --app-hero-start: #{color.mix(#000, map.get($accent, light), 15%)};
+  --app-hero-end: #{color.mix(#000, map.get($accent, light), 45%)};
+}
+
+// ---------- Tema claro ----------
 :root {
   --ion-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-  --ion-color-primary: #1f8a5b;
-  --ion-color-primary-rgb: 31, 138, 91;
-  --ion-color-primary-contrast: #ffffff;
-  --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #1b7950;
-  --ion-color-primary-tint: #35966b;
+  @include accent-light(map.get($accents, $default-accent));
 
-  // Verde da barra de teto "dentro do limite": o mesmo da marca, para não ter dois verdes.
-  --ion-color-success: #1f8a5b;
-  --ion-color-success-rgb: 31, 138, 91;
-  --ion-color-success-contrast: #ffffff;
-  --ion-color-success-contrast-rgb: 255, 255, 255;
-  --ion-color-success-shade: #1b7950;
-  --ion-color-success-tint: #35966b;
+  // "Dentro do teto" é sempre verde, seja qual for a cor escolhida: aqui a cor tem significado.
+  @include ion-color(success, #1f8a5b, #fff);
+  // "Estourou o teto".
+  @include ion-color(danger, #d64545, #fff);
+  // "Perto do teto".
+  @include ion-color(warning, #e0a526, #000);
 
-  // Contas fixas fora do cartão (projeção): azul, para contrastar com o verde dos cartões.
-  --ion-color-tertiary: #3f7bd9;
-  --ion-color-tertiary-rgb: 63, 123, 217;
-  --ion-color-tertiary-contrast: #ffffff;
-  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
-  --ion-color-tertiary-shade: #376cbf;
-  --ion-color-tertiary-tint: #5288dd;
-
-  // Usada para "estourou o teto".
-  --ion-color-danger: #d64545;
-  --ion-color-danger-rgb: 214, 69, 69;
-  --ion-color-danger-contrast: #ffffff;
-  --ion-color-danger-contrast-rgb: 255, 255, 255;
-  --ion-color-danger-shade: #bc3d3d;
-  --ion-color-danger-tint: #da5858;
-
-  // Usada para "perto do teto".
-  --ion-color-warning: #e0a526;
-  --ion-color-warning-rgb: 224, 165, 38;
-  --ion-color-warning-contrast: #000000;
-  --ion-color-warning-contrast-rgb: 0, 0, 0;
-  --ion-color-warning-shade: #c59121;
-  --ion-color-warning-tint: #e3ae3c;
-
-  // Tokens do app (não são do Ionic). Fundo das telas levemente esverdeado; cards, listas e
+  // Tokens do app (não são do Ionic). Fundo das telas levemente acinzentado; cards, listas e
   // cabeçalho em superfície branca por cima dele, como nos apps de banco.
-  --app-background: #f2f5f3;
+  --app-background: #f2f4f6;
   --app-surface: #ffffff;
   --app-border: rgba(0, 0, 0, 0.06);
-  --app-shadow: 0 1px 2px rgba(16, 40, 28, 0.06), 0 2px 8px rgba(16, 40, 28, 0.04);
+  --app-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 2px 8px rgba(16, 24, 40, 0.04);
   --app-radius: 16px;
-  --app-hero-start: #1f8a5b;
-  --app-hero-end: #146a45;
 }
 
-// Tema escuro: segue o sistema (palettes/dark.system.css, no angular.json). Aqui só os ajustes do app.
+@each $id, $accent in $accents {
+  :root[data-accent='#{$id}'] {
+    @include accent-light($accent);
+  }
+}
+
+// ---------- Tema escuro ----------
+// Segue o sistema (palettes/dark.system.css, no angular.json). Aqui só os ajustes do app.
 @media (prefers-color-scheme: dark) {
   :root {
-    // Verde mais claro: o original fica apagado sobre fundo escuro.
-    --ion-color-primary: #3cb67f;
-    --ion-color-primary-rgb: 60, 182, 127;
-    --ion-color-primary-contrast: #06150e;
-    --ion-color-primary-contrast-rgb: 6, 21, 14;
-    --ion-color-primary-shade: #35a070;
-    --ion-color-primary-tint: #50bd8c;
+    @include accent-dark(map.get($accents, $default-accent));
+    @include ion-color(success, #3cb67f, #06150e);
 
-    --ion-color-success: #3cb67f;
-    --ion-color-success-rgb: 60, 182, 127;
-    --ion-color-success-contrast: #06150e;
-    --ion-color-success-contrast-rgb: 6, 21, 14;
-    --ion-color-success-shade: #35a070;
-    --ion-color-success-tint: #50bd8c;
-
-    --ion-color-tertiary: #6b9ce8;
-    --ion-color-tertiary-rgb: 107, 156, 232;
-    --ion-color-tertiary-contrast: #000000;
-    --ion-color-tertiary-contrast-rgb: 0, 0, 0;
-    --ion-color-tertiary-shade: #5e89cc;
-    --ion-color-tertiary-tint: #7aa6ea;
-
-    --app-background: #0e1311;
-    --app-surface: #1a201d;
+    --app-background: #0f1214;
+    --app-surface: #1a1e21;
     --app-border: rgba(255, 255, 255, 0.06);
     --app-shadow: none;
-    --app-hero-start: #1d6e4a;
-    --app-hero-end: #124a32;
 
     // Itens e cards usam a superfície do app, não o cinza padrão do Ionic.
     --ion-item-background: var(--app-surface);
     --ion-card-background: var(--app-surface);
     --ion-toolbar-background: var(--app-background);
     --ion-tab-bar-background: var(--app-surface);
+  }
+
+  @each $id, $accent in $accents {
+    :root[data-accent='#{$id}'] {
+      @include accent-dark($accent);
+    }
   }
 }

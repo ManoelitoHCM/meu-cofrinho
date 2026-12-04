@@ -29,6 +29,7 @@ import { AuthService } from './core/auth/auth.service';
 import { LocalTokenStorage, TokenStorage } from './core/auth/token-storage';
 import { AppUpdateService } from './core/pwa/app-update.service';
 import { ConnectionService } from './core/pwa/connection.service';
+import { ThemeService } from './core/ui/theme.service';
 
 // Datas e números no formato brasileiro (R$ 1.234,56) em todos os pipes.
 registerLocaleData(localePt);
@@ -49,6 +50,8 @@ export const appConfig: ApplicationConfig = {
     provideApiConfiguration(environment.apiUrl),
     // Web: localStorage. No celular (etapa 18) só esta linha muda.
     { provide: TokenStorage, useClass: LocalTokenStorage },
+    // Cor escolhida pela pessoa (Mais › Aparência), antes da primeira tela para não piscar a cor padrão.
+    provideAppInitializer(() => inject(ThemeService).restore()),
     // Antes da primeira tela: se há refresh token salvo, reabre a sessão (o guard já decide certo).
     provideAppInitializer(() => inject(AuthService).restoreSession()),
     // PWA: o service worker guarda os arquivos do app para abrir rápido e sem internet.
