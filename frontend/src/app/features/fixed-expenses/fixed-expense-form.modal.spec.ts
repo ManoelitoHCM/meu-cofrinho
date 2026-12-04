@@ -4,7 +4,7 @@ import { FixedExpenseFormValue, fixedExpenseRules, toFixedExpenseRequest } from 
 
 const base: FixedExpenseFormValue = {
   name: ' Internet ',
-  amount: '120.00',
+  amount: '120,00',
   frequency: 'MONTHLY',
   dueDay: '10',
   dueMonth: 3,

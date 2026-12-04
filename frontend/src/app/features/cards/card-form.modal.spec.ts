@@ -5,7 +5,7 @@ describe('toCardRequest', () => {
     const request = toCardRequest({
       name: '  Nubank ',
       brand: 'MASTERCARD',
-      creditLimit: '5000.50',
+      creditLimit: '5.000,50',
       monthlyBudget: 1500,
       closingDay: '3',
       dueDay: 10,

@@ -34,6 +34,8 @@ import {
 } from '../../core/api/generated/models';
 import { addMonths, currentMonth } from '../../core/ui/dates';
 import { FeedbackService } from '../../core/ui/feedback.service';
+import { formatMoney, minMoney, parseMoney } from '../../core/ui/money';
+import { MoneyMaskDirective } from '../../core/ui/money-mask.directive';
 import { StatementMonthPipe } from '../../core/ui/statement-month.pipe';
 import { MONTH_NAMES } from './fixed-expense-schedule';
 import { FixedExpenseService } from './fixed-expense.service';
@@ -55,7 +57,7 @@ export interface FixedExpenseFormValue {
 export function toFixedExpenseRequest(value: FixedExpenseFormValue): FixedExpenseRequest {
   return {
     name: value.name.trim(),
-    amount: Number(value.amount),
+    amount: parseMoney(value.amount) ?? 0,
     frequency: value.frequency,
     dueDay: Number(value.dueDay),
     // Mês de vencimento só faz sentido para conta anual; a API ignora nas mensais.
@@ -87,6 +89,7 @@ export function fixedExpenseRules(group: AbstractControl): ValidationErrors | nu
 @Component({
   selector: 'app-fixed-expense-form',
   imports: [
+    MoneyMaskDirective,
     ReactiveFormsModule,
     StatementMonthPipe,
     IonHeader,
@@ -155,12 +158,10 @@ export function fixedExpenseRules(group: AbstractControl): ValidationErrors | nu
         />
         <ion-input
           formControlName="amount"
+          appMoneyMask
           label="Valor (R$)"
           labelPlacement="stacked"
           fill="outline"
-          type="number"
-          inputmode="decimal"
-          step="0.01"
           helperText="Conta que varia (luz, água): use a média."
           errorText="Maior que zero."
         />
@@ -272,7 +273,7 @@ export class FixedExpenseFormModal implements OnInit {
   protected readonly form = this.fb.group(
     {
       name: ['', [Validators.required, Validators.maxLength(50)]],
-      amount: this.fb.control<number | string | null>(null, [Validators.required, Validators.min(0.01)]),
+      amount: this.fb.control<number | string | null>(null, [Validators.required, minMoney(0.01)]),
       frequency: this.fb.control<Frequency>('MONTHLY'),
       dueDay: this.fb.control<number | string | null>(null, [
         Validators.required,
@@ -315,7 +316,7 @@ export class FixedExpenseFormModal implements OnInit {
     if (expense) {
       this.form.setValue({
         name: expense.name,
-        amount: expense.amount.toFixed(2),
+        amount: formatMoney(expense.amount),
         frequency: expense.frequency,
         dueDay: expense.dueDay,
         dueMonth: expense.dueMonth ?? null,

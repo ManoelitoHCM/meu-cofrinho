@@ -30,6 +30,8 @@ import {
 } from '../../core/api/generated/models';
 import { today } from '../../core/ui/dates';
 import { FeedbackService } from '../../core/ui/feedback.service';
+import { formatMoney, minMoney, parseMoney } from '../../core/ui/money';
+import { MoneyMaskDirective } from '../../core/ui/money-mask.directive';
 import { StatementMonthPipe } from '../../core/ui/statement-month.pipe';
 import { previewInstallments } from './installments';
 import { PurchaseService } from './purchase.service';
@@ -48,7 +50,7 @@ export interface PurchaseFormValue {
 export function toPurchaseRequest(value: PurchaseFormValue): PurchaseRequest {
   return {
     description: value.description.trim(),
-    totalAmount: Number(value.totalAmount),
+    totalAmount: parseMoney(value.totalAmount) ?? 0,
     installmentCount: value.installmentCount,
     purchaseDate: value.purchaseDate,
     cardId: value.cardId!,
@@ -63,6 +65,7 @@ export function toPurchaseRequest(value: PurchaseFormValue): PurchaseRequest {
 @Component({
   selector: 'app-purchase-form',
   imports: [
+    MoneyMaskDirective,
     ReactiveFormsModule,
     CurrencyPipe,
     StatementMonthPipe,
@@ -134,12 +137,10 @@ export function toPurchaseRequest(value: PurchaseFormValue): PurchaseRequest {
         <div class="row">
           <ion-input
             formControlName="totalAmount"
+            appMoneyMask
             label="Valor total (R$)"
             labelPlacement="stacked"
             fill="outline"
-            type="number"
-            inputmode="decimal"
-            step="0.01"
             errorText="Maior que zero."
           />
           <ion-select
@@ -242,7 +243,7 @@ export class PurchaseFormModal implements OnInit {
   protected readonly busy = signal(false);
   protected readonly form = this.fb.group({
     description: ['', [Validators.required, Validators.maxLength(100)]],
-    totalAmount: this.fb.control<number | string | null>(null, [Validators.required, Validators.min(0.01)]),
+    totalAmount: this.fb.control<number | string | null>(null, [Validators.required, minMoney(0.01)]),
     installmentCount: [1, Validators.required],
     purchaseDate: [today(), Validators.required],
     cardId: this.fb.control<string | null>(null, Validators.required),
@@ -255,7 +256,7 @@ export class PurchaseFormModal implements OnInit {
   protected readonly preview = computed(() => {
     const { totalAmount, installmentCount, purchaseDate, cardId } = this.formValue();
     const card = this.cards().find((c) => c.id === cardId);
-    const total = Number(totalAmount);
+    const total = parseMoney(totalAmount) ?? 0;
     if (!card || !purchaseDate || !(total > 0) || !installmentCount) {
       return null;
     }
@@ -267,7 +268,7 @@ export class PurchaseFormModal implements OnInit {
     if (purchase) {
       this.form.setValue({
         description: purchase.description,
-        totalAmount: purchase.totalAmount.toFixed(2),
+        totalAmount: formatMoney(purchase.totalAmount),
         installmentCount: purchase.installmentCount,
         purchaseDate: purchase.purchaseDate,
         cardId: purchase.cardId,

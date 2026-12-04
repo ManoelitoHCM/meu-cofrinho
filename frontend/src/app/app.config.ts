@@ -24,9 +24,11 @@ import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { provideApiConfiguration } from './core/api/generated/api-configuration';
+import { timeoutInterceptor } from './core/api/timeout.interceptor';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { AuthService } from './core/auth/auth.service';
 import { LocalTokenStorage, TokenStorage } from './core/auth/token-storage';
+import { BackButtonService } from './core/native/back-button';
 import { AppUpdateService } from './core/pwa/app-update.service';
 import { ConnectionService } from './core/pwa/connection.service';
 import { ThemeService } from './core/ui/theme.service';
@@ -45,7 +47,7 @@ export const appConfig: ApplicationConfig = {
     { provide: DEFAULT_CURRENCY_CODE, useValue: 'BRL' },
     // withComponentInputBinding: parâmetros da rota (:cardId) chegam direto nos input() da tela.
     provideRouter(routes, withPreloading(PreloadAllModules), withComponentInputBinding()),
-    provideHttpClient(withInterceptors([authInterceptor])),
+    provideHttpClient(withInterceptors([timeoutInterceptor, authInterceptor])),
     // URL da API para o cliente gerado (npm run api:update).
     provideApiConfiguration(environment.apiUrl),
     // Web: localStorage. No celular (etapa 18) só esta linha muda.
@@ -64,6 +66,7 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => {
       inject(AppUpdateService).watch();
       inject(ConnectionService).watch();
+      inject(BackButtonService).watch();
     }),
   ],
 };

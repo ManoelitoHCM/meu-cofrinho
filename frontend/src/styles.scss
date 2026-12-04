@@ -117,6 +117,9 @@ ion-badge {
 :root ion-textarea.textarea-fill-outline {
   --background: var(--app-surface);
   --border-radius: 12px;
+  // Borda do campo em foco/válido na cor escolhida (o padrão do Ionic é o verde de "success").
+  --highlight-color-focused: var(--ion-color-primary);
+  --highlight-color-valid: var(--ion-color-primary);
 }
 
 ion-segment {

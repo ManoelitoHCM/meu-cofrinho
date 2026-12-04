@@ -17,6 +17,8 @@ import {
 
 import { CardRequest, CardResponse } from '../../core/api/generated/models';
 import { FeedbackService } from '../../core/ui/feedback.service';
+import { formatMoney, minMoney, parseMoney } from '../../core/ui/money';
+import { MoneyMaskDirective } from '../../core/ui/money-mask.directive';
 import { CARD_BRANDS, CardBrand } from './card-brand';
 import { CardService } from './card.service';
 
@@ -31,16 +33,16 @@ export interface CardFormValue {
 }
 
 /**
- * Converte o formulário no corpo da API. O ion-input type="number" pode devolver texto,
- * por isso o Number(); teto vazio vira null (cartão sem teto).
+ * Converte o formulário no corpo da API. Valores vêm com máscara ("1.234,56"), por isso o parseMoney();
+ * o ion-input type="number" dos dias pode devolver texto, por isso o Number(). Teto vazio: cartão sem teto.
  */
 export function toCardRequest(value: CardFormValue): CardRequest {
   const budget = value.monthlyBudget;
   return {
     name: value.name.trim(),
     brand: value.brand!,
-    creditLimit: Number(value.creditLimit),
-    monthlyBudget: budget === null || budget === '' ? undefined : Number(budget),
+    creditLimit: parseMoney(value.creditLimit) ?? 0,
+    monthlyBudget: parseMoney(budget) ?? undefined,
     closingDay: Number(value.closingDay),
     dueDay: Number(value.dueDay),
   };
@@ -51,6 +53,7 @@ export function toCardRequest(value: CardFormValue): CardRequest {
   selector: 'app-card-form',
   imports: [
     ReactiveFormsModule,
+    MoneyMaskDirective,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -114,22 +117,18 @@ export function toCardRequest(value: CardFormValue): CardRequest {
         </ion-select>
         <ion-input
           formControlName="creditLimit"
+          appMoneyMask
           label="Limite (R$)"
           labelPlacement="stacked"
           fill="outline"
-          type="number"
-          inputmode="decimal"
-          step="0.01"
           errorText="Informe um limite maior que zero."
         />
         <ion-input
           formControlName="monthlyBudget"
+          appMoneyMask
           label="Teto mensal (R$)"
           labelPlacement="stacked"
           fill="outline"
-          type="number"
-          inputmode="decimal"
-          step="0.01"
           helperText="Opcional. Quanto você quer gastar por fatura."
           errorText="O teto precisa ser maior que zero."
         />
@@ -186,8 +185,8 @@ export class CardFormModal implements OnInit {
   protected readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(50)]],
     brand: this.fb.control<CardBrand | null>(null, Validators.required),
-    creditLimit: this.fb.control<number | string | null>(null, [Validators.required, Validators.min(0.01)]),
-    monthlyBudget: this.fb.control<number | string | null>(null, Validators.min(0.01)),
+    creditLimit: this.fb.control<number | string | null>(null, [Validators.required, minMoney(0.01)]),
+    monthlyBudget: this.fb.control<number | string | null>(null, minMoney(0.01)),
     closingDay: this.fb.control<number | string | null>(null, this.day),
     dueDay: this.fb.control<number | string | null>(null, this.day),
   });
@@ -200,8 +199,8 @@ export class CardFormModal implements OnInit {
         name: card.name,
         brand: card.brand,
         // Valores com 2 casas (5000.50), como a pessoa digitaria.
-        creditLimit: card.creditLimit.toFixed(2),
-        monthlyBudget: card.monthlyBudget?.toFixed(2) ?? null,
+        creditLimit: formatMoney(card.creditLimit),
+        monthlyBudget: card.monthlyBudget ? formatMoney(card.monthlyBudget) : null,
         closingDay: card.closingDay,
         dueDay: card.dueDay,
       });

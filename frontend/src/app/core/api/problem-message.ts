@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { TimeoutError } from 'rxjs';
 
 /**
  * Transforma um erro HTTP numa frase para o usuário.
@@ -8,6 +9,10 @@ export function problemMessage(error: unknown): string {
   // O resource() embrulha erros que não são Error (caso do HttpErrorResponse): o original fica em cause.
   if (error instanceof Error && error.cause !== undefined) {
     return problemMessage(error.cause);
+  }
+  // Chamada encerrada pelo timeoutInterceptor.
+  if (error instanceof TimeoutError) {
+    return 'O servidor demorou para responder. Tente de novo.';
   }
   if (!(error instanceof HttpErrorResponse)) {
     return 'Algo deu errado. Tente de novo.';
