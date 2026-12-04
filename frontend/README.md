@@ -55,16 +55,21 @@ os arquivos do app, então ele abre rápido e até sem internet; os dados sempre
 
 ## App Android (Capacitor)
 
-Pré-requisito: [Android Studio](https://developer.android.com/studio) (traz o SDK e o emulador).
+Pré-requisito: [Android Studio](https://developer.android.com/studio) (traz o SDK, o `adb` e o emulador).
 
 ```bash
-npm run android:dev    # build com a API em http://10.0.2.2:8080 + cap sync
-npm run android:open   # abre no Android Studio; Run ▶ no emulador
+# backend rodando (mvn spring-boot:run) e emulador ou celular ligado
+npm run android:dev      # build com a API em http://localhost:8080, cap sync e adb reverse
+npm run android:open     # abre no Android Studio; Run ▶
 ```
 
-- `10.0.2.2` é o `localhost` do computador visto de dentro do emulador. Backend rodando com `mvn spring-boot:run`.
-- **Celular físico** (mesma rede Wi-Fi): troque a URL em `src/environments/environment.android.ts`
-  pelo IP do computador (ex.: `http://192.168.0.10:8080`) e rode `npm run android:dev` de novo.
-- HTTP sem TLS só funciona no build de **debug** (`android/app/src/debug/`) e com `CAP_DEV=true`
-  (que o `android:dev` já passa). O release só fala HTTPS.
+- O app chama `http://localhost:8080`; o `adb reverse` leva essa porta do aparelho até o computador.
+  Depois de reiniciar o emulador ou reconectar o celular: `npm run android:reverse`.
+- **Não use o IP da rede** (`10.0.2.2`, `192.168...`): no Android 17 isso exige a permissão
+  `ACCESS_LOCAL_NETWORK` e a chamada fica pendurada sem erro (D-099).
+- **Celular sem cabo:** depuração por Wi-Fi (Android 11+). Em *Opções do desenvolvedor › Depuração por Wi-Fi ›
+  Parear dispositivo com código*, rode `adb pair IP:PORTA` com o código e depois `adb connect IP:PORTA`
+  (a porta da tela principal da depuração por Wi-Fi, não a do pareamento).
+- HTTP sem TLS só no build de **debug** e só para `localhost` (`android/app/src/debug/`). O release só fala HTTPS.
 - Depois de mudar o código web, rode `npm run android:dev` de novo: o app nativo usa uma cópia do build.
+- Depurar: `chrome://inspect` no Chrome do computador mostra console e rede do app.

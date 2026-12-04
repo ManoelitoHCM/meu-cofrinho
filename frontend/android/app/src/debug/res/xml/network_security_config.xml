@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Debug: libera HTTP sem TLS para falar com a API local (emulador em 10.0.2.2 ou o IP do
-  computador na rede, no celular físico). No release vale o padrão do Android: só HTTPS.
+  Debug: libera HTTP sem TLS só para a API local, que chega pelo `adb reverse` em localhost:8080.
+  No release vale o padrão do Android: só HTTPS.
 -->
 <network-security-config>
-    <base-config cleartextTrafficPermitted="true" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
 </network-security-config>
