@@ -23,6 +23,8 @@ import { ACCENTS, ThemeService } from '../../core/ui/theme.service';
       display: flex;
       flex-wrap: wrap;
       gap: 14px;
+      /* Espaço para o anel da cor escolhida (5px), que senão é cortado pela borda do item. */
+      padding: 5px;
     }
     .swatch {
       display: grid;
