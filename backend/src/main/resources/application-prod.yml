@@ -13,6 +13,11 @@ app:
       # Lista separada por vírgula, ex.: https://meu-cofrinho-app.web.app,https://localhost,capacitor://localhost
       allowed-origins: ${CORS_ALLOWED_ORIGINS}
 
+# Atrás do Caddy: confia nos cabeçalhos X-Forwarded-* que ele manda (protocolo https, IP real do cliente).
+# O Tomcat só aceita esses cabeçalhos vindos de IPs internos, como o da rede do Docker.
+server:
+  forward-headers-strategy: native
+
 # Documentação da API só em desenvolvimento.
 springdoc:
   api-docs:

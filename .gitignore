@@ -12,3 +12,6 @@ target/
 # Ambiente local
 .env
 *.log
+
+# Deploy: segredos e endereço da VM ficam fora do Git
+deploy/deploy.local

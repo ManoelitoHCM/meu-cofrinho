@@ -1,0 +1,6 @@
+# HTTPS automático: o Caddy pede e renova sozinho o certificado (Let's Encrypt) do domínio no .env,
+# e redireciona HTTP para HTTPS.
+{$API_DOMAIN} {
+	encode gzip
+	reverse_proxy api:8080
+}

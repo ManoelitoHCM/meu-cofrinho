@@ -1,0 +1,62 @@
+# Produção (VM da Oracle): API + PostgreSQL + Caddy (HTTPS).
+# Segredos no deploy/.env da VM, fora do Git (modelo em .env.example).
+# Subir ou atualizar: docker compose up -d --build   (o deploy.sh faz isso)
+name: meucofrinho
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: meucofrinho
+      POSTGRES_USER: meucofrinho
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina no .env}
+      TZ: America/Sao_Paulo
+    # Sem "ports": o banco só é visível para os outros contêineres, nunca para a internet.
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U meucofrinho -d meucofrinho"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ../backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DATABASE_URL: jdbc:postgresql://postgres:5432/meucofrinho
+      DATABASE_USERNAME: meucofrinho
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?defina no .env}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?defina no .env}
+      TZ: America/Sao_Paulo
+      # Heap até 75% do limite do contêiner.
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75
+    mem_limit: 1g
+    # Também sem "ports": só o Caddy chega na API.
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?defina no .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  pgdata:
+  # Certificados do Let's Encrypt: se sumirem, o Caddy pede de novo (e há limite de pedidos por semana).
+  caddy_data:
+  caddy_config:
