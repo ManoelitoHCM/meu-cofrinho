@@ -166,6 +166,7 @@ az containerapp revision restart -g rg-meucofrinho -n meucofrinho-api \
 | `MFA_ENCRYPTION_KEY` e o banco vazaram juntos | Desligue as duas etapas de todos (`DELETE FROM mfa_recovery_codes; DELETE FROM mfa_settings;`), troque a chave (`mfa-encryption-key`), reinicie e peça para cada pessoa ativar de novo. |
 | Muitas tentativas de login de um IP | Já há limite por IP e por e-mail. Se persistir: `az containerapp ingress access-restriction set -g rg-meucofrinho -n meucofrinho-api --rule-name bloqueio-1 --ip-address <IP>/32 --action Deny`. |
 | Gasto inesperado | Veja em Gerenciamento de Custos o que gastou. Para tirar a API do ar na hora: `az containerapp ingress disable -g rg-meucofrinho -n meucofrinho-api` (volta com `ingress enable --type external --target-port 8080`). |
+| CI falha no "Login no Azure" com `AADSTS700213` | O *subject* do token não bate com a credencial federada. O erro mostra o *subject* recebido; rode `infra/azure-setup.sh` de novo (atualiza a credencial) ou corrija `GITHUB_OIDC_SUBJECT` no script (D-147). |
 | Alguém relatou uma falha | Ver `SECURITY.md` na raiz. |
 
 Revogar todos os refresh tokens (em "Acessar o banco"):

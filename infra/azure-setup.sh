@@ -18,7 +18,9 @@ LOG_WORKSPACE="log-meucofrinho"
 CONTAINER_ENV="cae-meucofrinho"
 APP_NAME="meucofrinho-api"
 DEPLOY_IDENTITY="id-meucofrinho-github"
-GITHUB_REPO="ManoelitoHCM/meu-cofrinho"
+# Como o repositório aparece no token do GitHub Actions: nome@id da conta e do repositório (D-147).
+# Os ids vêm de https://api.github.com/repos/ManoelitoHCM/meu-cofrinho (campos owner.id e id).
+GITHUB_OIDC_SUBJECT="repo:ManoelitoHCM@107510463/meu-cofrinho@1482546285:environment:production"
 DB_NAME="meucofrinho"
 DB_OWNER="meucofrinho"   # dono das tabelas: só o Flyway usa (o usuário do dia a dia é o meucofrinho_app)
 CORS_ALLOWED_ORIGINS="https://meu-cofrinho-app.web.app,https://meu-cofrinho-app.firebaseapp.com,https://localhost,capacitor://localhost"
@@ -149,12 +151,11 @@ quietly az identity show -g "$RESOURCE_GROUP" -n "$DEPLOY_IDENTITY" ||
 CLIENT_ID=$(az identity show -g "$RESOURCE_GROUP" -n "$DEPLOY_IDENTITY" --query clientId -o tsv)
 PRINCIPAL_ID=$(az identity show -g "$RESOURCE_GROUP" -n "$DEPLOY_IDENTITY" --query principalId -o tsv)
 # Só jobs do ambiente "production" deste repositório conseguem entrar com ela.
-quietly az identity federated-credential show -g "$RESOURCE_GROUP" --identity-name "$DEPLOY_IDENTITY" \
-  -n github-production ||
-  az identity federated-credential create -g "$RESOURCE_GROUP" --identity-name "$DEPLOY_IDENTITY" \
-    -n github-production --issuer https://token.actions.githubusercontent.com \
-    --subject "repo:$GITHUB_REPO:environment:production" --audiences api://AzureADTokenExchange \
-    --only-show-errors >/dev/null
+# O "create" também atualiza a credencial, se ela já existir.
+az identity federated-credential create -g "$RESOURCE_GROUP" --identity-name "$DEPLOY_IDENTITY" \
+  -n github-production --issuer https://token.actions.githubusercontent.com \
+  --subject "$GITHUB_OIDC_SUBJECT" --audiences api://AzureADTokenExchange \
+  --only-show-errors >/dev/null
 # Pode alterar só o Container App: nem o banco, nem o resto da assinatura.
 if [ -z "$(az role assignment list --assignee "$PRINCIPAL_ID" --scope "$APP_ID" --role Contributor --query '[0].id' -o tsv)" ]; then
   az role assignment create --assignee-object-id "$PRINCIPAL_ID" --assignee-principal-type ServicePrincipal \
