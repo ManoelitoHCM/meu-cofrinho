@@ -131,9 +131,12 @@ jobs:
         if: vars.AZURE_CLIENT_ID != ''
         run: curl -fsS --retry 12 --retry-delay 10 --retry-all-errors "${{ steps.deploy.outputs.url }}/actuator/health"
 
+  # Só roda depois que a publicação do site for configurada (infra/README.md, "Publicação do site"):
+  # e-mail de contato definido, segredo FIREBASE_SERVICE_ACCOUNT e a variável FIREBASE_DEPLOY_ENABLED=true.
   deploy-web:
     needs: [changes, frontend]
     if: >-
+      vars.FIREBASE_DEPLOY_ENABLED == 'true' &&
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && needs.changes.outputs.frontend == 'true'))
     runs-on: ubuntu-latest

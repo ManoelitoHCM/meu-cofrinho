@@ -17,10 +17,12 @@ Tudo fica no grupo de recursos `rg-meucofrinho`, na região Brasil Sul (`brazils
 
 - **Container Apps:** cota grátis todo mês (180 mil vCPU-segundos, 360 mil GiB-segundos e 2 milhões de
   chamadas). A API dorme sem uso (zero réplicas) e só gasta enquanto acordada.
-- **PostgreSQL B1ms com 32 GB:** grátis por 12 meses na conta nova; depois, cerca de US$ 15 por mês.
+- **PostgreSQL B1ms com 32 GB:** está entre os serviços grátis por 12 meses; depois, cerca de US$ 15 a 20 por mês.
 - **Log Analytics:** os primeiros 5 GB por mês são grátis; a API gera bem menos que isso.
-- **Conta gratuita:** depois de 30 dias, o Azure pede para converter a conta em pagamento conforme o uso.
-  Sem a conversão, os recursos são desativados. Convertida, a cota grátis continua e só se paga o que passar dela.
+- **Assinatura Azure for Students** (a usada hoje): US$ 100 de crédito por ano, sem cartão; o que não for grátis
+  sai do crédito. Se o crédito acabar, os recursos param até a renovação anual ou a troca para pagamento
+  conforme o uso. Ela só permite criar recursos em cinco regiões; a Brasil Sul é uma delas.
+  Confira em Gerenciamento de Custos, alguns dias depois da instalação, se o banco está mesmo saindo de graça.
 - **Alerta de gasto (faça uma vez):** portal › Gerenciamento de Custos › Orçamentos › Adicionar, com valor de
   US$ 5 por mês e alerta por e-mail em 80% e 100%.
 - **Não ponha monitor de disponibilidade chamando a API a cada poucos minutos** (UptimeRobot e similares):
@@ -28,7 +30,7 @@ Tudo fica no grupo de recursos `rg-meucofrinho`, na região Brasil Sul (`brazils
 
 ## Primeira instalação
 
-1. **Conta:** crie a conta gratuita em https://azure.microsoft.com/free (conta pessoal, não a do trabalho).
+1. **Conta:** assinatura pessoal (hoje, Azure for Students), nunca a do trabalho.
 2. **Login** no Git Bash: `az login` (abre o navegador).
 3. **Imagem:** faça push na `main`. O job `deploy-api` do CI publica a imagem
    `ghcr.io/manoelitohcm/meu-cofrinho-api:<commit>` e, enquanto o passo 6 não for feito, para por aí.
@@ -58,13 +60,17 @@ Tudo fica no grupo de recursos `rg-meucofrinho`, na região Brasil Sul (`brazils
 
 ## Publicação do site (Firebase Hosting)
 
-O job `deploy-web` publica o site com uma conta de serviço do Google que só mexe no Hosting. Uma vez:
+O job `deploy-web` publica o site com uma conta de serviço do Google que só mexe no Hosting. Ele fica
+desligado até o passo 5. Uma vez:
 
 1. Em https://console.cloud.google.com/iam-admin/serviceaccounts?project=meu-cofrinho-app, crie a conta de
    serviço `github-deploy` com o papel **Administrador do Firebase Hosting**.
 2. Na conta criada: Chaves › Adicionar chave › JSON. O arquivo baixa no computador.
 3. No GitHub: Settings › Environments › `production` › Add environment secret: nome
    `FIREBASE_SERVICE_ACCOUNT`, valor = conteúdo do JSON. **Apague o arquivo baixado.**
+4. Troque `[EMAIL DE CONTATO]` em `frontend/src/app/core/contact.ts` e no `SECURITY.md` (sem isso o
+   `check:release` barra a publicação).
+5. Ligue a publicação: Settings › Secrets and variables › Actions › Variables › `FIREBASE_DEPLOY_ENABLED` = `true`.
 
 Se a chave vazar: apague-a no mesmo lugar do passo 2, crie outra e troque o segredo.
 
