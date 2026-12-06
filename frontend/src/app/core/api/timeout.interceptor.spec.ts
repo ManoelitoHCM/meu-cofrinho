@@ -30,6 +30,15 @@ describe('timeoutInterceptor', () => {
     expect(problemMessage(await result)).toBe('O servidor demorou para responder. Tente de novo.');
   });
 
+  it('should wait for the API waking up (about 30 s)', async () => {
+    const call = firstValueFrom(TestBed.inject(HttpClient).get('http://api.test/actuator/health'));
+
+    vi.advanceTimersByTime(31_000);
+    TestBed.inject(HttpTestingController).expectOne('http://api.test/actuator/health').flush({ status: 'UP' });
+
+    await expect(call).resolves.toEqual({ status: 'UP' });
+  });
+
   it('should not touch calls to other domains', () => {
     void firstValueFrom(TestBed.inject(HttpClient).get('https://outro.site/arquivo')).catch(() => null);
 
