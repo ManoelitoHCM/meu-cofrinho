@@ -12,6 +12,7 @@ GitHub Container Registry: uma imagem da API por commit (ghcr.io/manoelitohcm/me
 ```
 
 Tudo fica no grupo de recursos `rg-meucofrinho`, na região Brasil Sul (`brazilsouth`).
+API: https://meucofrinho-api.wittyflower-631239f5.brazilsouth.azurecontainerapps.io (banco: `psql-meucofrinho-fb77f9fb`).
 
 ## Custos
 
@@ -50,12 +51,7 @@ Tudo fica no grupo de recursos `rg-meucofrinho`, na região Brasil Sul (`brazils
    ```bash
    az containerapp secret show -g rg-meucofrinho -n meucofrinho-api --secret-name mfa-encryption-key --query value -o tsv
    ```
-8. **Proteção contra exclusão** do banco (um clique errado no portal não apaga os dados):
-   ```bash
-   az lock create --name nao-apagar --lock-type CanNotDelete -g rg-meucofrinho \
-     --resource-type Microsoft.DBforPostgreSQL/flexibleServers --resource $(az postgres flexible-server list -g rg-meucofrinho --query [0].name -o tsv)
-   ```
-9. **Front:** troque o `apiUrl` em `frontend/src/environments/environment.ts` e o `connect-src` da CSP em
+8. **Front:** troque o `apiUrl` em `frontend/src/environments/environment.ts` e o `connect-src` da CSP em
    `frontend/firebase.json` pelo endereço da API e faça push. O `check:release` confere os dois.
 
 ## Publicação do site (Firebase Hosting)
@@ -112,6 +108,11 @@ az postgres flexible-server restore -g rg-meucofrinho --name psql-meucofrinho-re
 Para usar o restaurado: troque o host na `DATABASE_URL` do Container App (portal › meucofrinho-api ›
 Contêineres › Variáveis de ambiente, ou `az containerapp update --set-env-vars`). Usuários e senhas vêm
 junto com a restauração. Confira o app e só então apague o servidor antigo.
+
+**Servidor apagado por engano:** o Azure deixa recuperar em até 5 dias, pelo portal (o servidor apagado
+aparece no Log de atividades do grupo de recursos; ver "restaurar servidor descartado" na documentação).
+Não há trava contra exclusão no servidor porque ela também impediria apagar as regras de firewall
+temporárias de "Acessar o banco".
 
 **Teste de restauração** (uma vez por mês, uns minutos): restaure, conte as linhas de algumas tabelas
 (ver "Acessar o banco") e apague o servidor restaurado (`az postgres flexible-server delete`). Enquanto ele
