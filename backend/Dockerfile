@@ -2,7 +2,7 @@
 # Imagem da API em produção, em duas fases: compila com Maven e roda só com o JRE
 # (imagem final menor e sem código-fonte nem Maven dentro).
 
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.10.0-eclipse-temurin-27 AS build
 WORKDIR /build
 COPY pom.xml .
 COPY src src
