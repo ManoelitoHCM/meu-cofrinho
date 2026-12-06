@@ -8,6 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "start:pwa": "ng build --configuration production,local && npx --yes serve --single --listen 4200 www/browser",
     "android:dev": "ng build --configuration production,android && cap sync android && node scripts/adb-reverse.mjs",
+    "android:prod": "ng build && cap sync android",
     "android:reverse": "node scripts/adb-reverse.mjs",
     "android:open": "cap open android",
     "check:release": "node scripts/check-release.mjs",

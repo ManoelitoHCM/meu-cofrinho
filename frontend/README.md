@@ -19,6 +19,7 @@ npm start            # http://localhost:4200 (precisa do backend em http://local
 | `npm run start:pwa` | build de produção apontando para a API local, servido em http://localhost:4200 com service worker (para testar o PWA) |
 | `npm run api:update` | baixa o contrato OpenAPI do backend local e gera o cliente TypeScript |
 | `npm run android:dev` | build para o app Android (API local) e copia para o projeto nativo em `android/` |
+| `npm run android:prod` | o mesmo, com a API de produção (Azure): app para usar de verdade, sem o computador |
 | `npm run android:open` | abre o projeto Android no Android Studio |
 | `npm run check:release` | confere o que não pode ir ao ar (e-mail de contato ainda marcador, CSP sem a URL da API) |
 | `npm run deploy:web` | conferência acima, build de produção e publicação no Firebase Hosting (normalmente quem publica é o CI) |
@@ -76,6 +77,17 @@ npm run android:open     # abre no Android Studio; Run ▶
 - HTTP sem TLS só no build de **debug** e só para `localhost` (`android/app/src/debug/`). O release só fala HTTPS.
 - Depois de mudar o código web, rode `npm run android:dev` de novo: o app nativo usa uma cópia do build.
 - Depurar: `chrome://inspect` no Chrome do computador mostra console e rede do app.
+
+**App com a API de produção** (para usar no celular sem o computador ligado):
+
+```bash
+npm run android:prod                                   # build de produção (API do Azure) e cap sync
+cd android && ./gradlew assembleDebug                  # APK em app/build/outputs/apk/debug/
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+O APK ainda é o de debug (assinado com a chave de desenvolvimento); o de release, para a Play Store, é a etapa 19.
+Para voltar a desenvolver com a API local, rode `npm run android:dev` e instale de novo.
 
 ## Publicação (Firebase Hosting)
 
