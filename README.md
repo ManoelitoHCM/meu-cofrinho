@@ -7,10 +7,12 @@ App de controle de gastos no cartão de crédito: teto mensal, compras parcelada
 ```
 backend/    API REST (Java 21, Spring Boot, PostgreSQL, Flyway)
 frontend/   App Ionic + Angular (web e Android)
-deploy/     Produção: Docker Compose, Caddy (HTTPS), scripts de deploy, backup e restauração
+infra/      Produção no Azure: script que cria a infraestrutura e manual de operação
 ```
 
-Operação em produção (deploy, rollback, backup, incidentes): [deploy/README.md](deploy/README.md).
+Produção: a API roda no Azure Container Apps com PostgreSQL do Azure, e o site no Firebase Hosting. O CI/CD
+(`.github/workflows/ci.yml`) testa tudo e, na `main`, publica a parte que mudou.
+Operação (instalação, rollback, backup, incidentes): [infra/README.md](infra/README.md).
 Como relatar uma falha de segurança: [SECURITY.md](SECURITY.md).
 
 ## Pré-requisitos
@@ -60,7 +62,7 @@ mvn verify                    # precisa do Docker rodando (Testcontainers)
 | Perfil | Quando | Banco |
 | --- | --- | --- |
 | `dev` (padrão) | máquina local | Postgres do `docker-compose.yml` |
-| `prod` | servidor | variáveis `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `FLYWAY_USERNAME`, `FLYWAY_PASSWORD`, `JWT_SECRET`, `MFA_ENCRYPTION_KEY` e `CORS_ALLOWED_ORIGINS` (ver `deploy/.env.example`) |
+| `prod` | servidor | variáveis `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `FLYWAY_USERNAME`, `FLYWAY_PASSWORD`, `JWT_SECRET`, `MFA_ENCRYPTION_KEY` e `CORS_ALLOWED_ORIGINS` (o `infra/azure-setup.sh` configura todas) |
 
 A API não sobe com configuração insegura: `JWT_SECRET` com menos de 32 bytes, `MFA_ENCRYPTION_KEY` com tamanho
 diferente de 32 bytes ou `*` no `CORS_ALLOWED_ORIGINS`.

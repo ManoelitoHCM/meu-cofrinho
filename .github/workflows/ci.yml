@@ -1,15 +1,47 @@
-name: CI
+name: CI/CD
 
+# Testes em todo push e pull request. Na main, publica o que mudou:
+# a API no Azure Container Apps e o site no Firebase Hosting (D-136 a D-143).
 on:
   push:
     branches: [main]
   pull_request:
+  # Publica as duas partes à mão (Actions › CI/CD › Run workflow), mesmo sem mudança.
+  workflow_dispatch:
 
-# Menor privilégio: o token do CI só lê o repositório (não publica, não comenta, não mexe em nada).
+# Menor privilégio: o token do CI só lê o repositório. Os jobs de publicação pedem só o que usam.
 permissions:
   contents: read
 
+env:
+  AZURE_RESOURCE_GROUP: rg-meucofrinho
+  AZURE_CONTAINER_APP: meucofrinho-api
+  FIREBASE_PROJECT: meu-cofrinho-app
+
 jobs:
+  # Descobre se o push mexeu na API, no site ou nos dois.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.diff.outputs.backend }}
+      frontend: ${{ steps.diff.outputs.frontend }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # Num push, compara com o que a main tinha antes. Disparo manual (ou commit anterior desconhecido): tudo.
+          if [ "$GITHUB_EVENT_NAME" = push ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            files=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
+          else
+            files=$'backend/\nfrontend/'
+          fi
+          echo "backend=$(grep -q '^backend/' <<< "$files" && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "frontend=$(grep -q '^frontend/' <<< "$files" && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
   backend:
     runs-on: ubuntu-latest
     defaults:
@@ -24,6 +56,7 @@ jobs:
           cache: maven
       - name: Build e testes
         run: mvn -B verify
+
   frontend:
     runs-on: ubuntu-latest
     defaults:
@@ -45,3 +78,92 @@ jobs:
         run: npm test -- --watch=false
       - name: Build
         run: npm run build
+
+  deploy-api:
+    needs: [changes, backend]
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && needs.changes.outputs.backend == 'true'))
+    runs-on: ubuntu-latest
+    # O login no Azure só aceita jobs deste ambiente (credencial federada, D-138).
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    # Uma publicação por vez; a seguinte espera a anterior terminar.
+    concurrency:
+      group: deploy-api
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write   # publicar a imagem no GitHub Container Registry
+      id-token: write   # login no Azure sem senha (OIDC)
+    steps:
+      - uses: actions/checkout@v4
+      - name: Imagem Docker no GitHub Container Registry
+        id: image
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # O registro exige nome em minúsculas; a tag é o commit, para saber sempre o que está no ar.
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/meu-cofrinho-api:$GITHUB_SHA"
+          docker build --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t "$image" backend
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$image"
+          echo "name=$image" >> "$GITHUB_OUTPUT"
+      # Até a infraestrutura existir (infra/azure-setup.sh) e as variáveis AZURE_* serem criadas no GitHub,
+      # o job só publica a imagem.
+      - name: Login no Azure
+        if: vars.AZURE_CLIENT_ID != ''
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Nova versão no Container Apps
+        id: deploy
+        if: vars.AZURE_CLIENT_ID != ''
+        run: |
+          fqdn=$(az containerapp update -g "$AZURE_RESOURCE_GROUP" -n "$AZURE_CONTAINER_APP" \
+            --image "${{ steps.image.outputs.name }}" --query properties.configuration.ingress.fqdn -o tsv)
+          echo "url=https://$fqdn" >> "$GITHUB_OUTPUT"
+      # A API dorme quando ninguém usa: a primeira chamada pode levar uns segundos para acordá-la.
+      - name: Conferir se a API subiu
+        if: vars.AZURE_CLIENT_ID != ''
+        run: curl -fsS --retry 12 --retry-delay 10 --retry-all-errors "${{ steps.deploy.outputs.url }}/actuator/health"
+
+  deploy-web:
+    needs: [changes, frontend]
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && needs.changes.outputs.frontend == 'true'))
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://meu-cofrinho-app.web.app
+    concurrency:
+      group: deploy-web
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar dependências
+        run: npm ci
+      # Barra a publicação se o e-mail de contato ainda for o marcador ou se a CSP não liberar a API (D-131).
+      - name: Conferência antes de publicar
+        run: npm run check:release
+      - name: Build de produção
+        run: npm run build
+      - name: Publicar no Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ env.FIREBASE_PROJECT }}
+          channelId: live
+          entryPoint: frontend

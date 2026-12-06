@@ -19,4 +19,4 @@ ser corrigida.
 - Banco acessado por um usuário sem permissão para mudar tabelas; segredos fora do Git.
 - Dependências verificadas no CI (`npm audit`) e atualizadas pelo Dependabot.
 
-Os detalhes de operação (backup, restauração e resposta a incidentes) estão em `deploy/README.md`.
+Os detalhes de operação (backup, restauração e resposta a incidentes) estão em `infra/README.md`.

@@ -25,8 +25,9 @@ import jakarta.servlet.http.HttpServletResponse;
  * É um interceptor do Spring MVC, e não um filtro, para a exceção chegar ao GlobalExceptionHandler
  * e virar o 429 no formato ProblemDetail de sempre.
  *
- * O IP vem de getRemoteAddr(). Atrás do Caddy, o Tomcat já troca esse valor pelo IP real do cliente
- * (server.forward-headers-strategy=native, no perfil prod). Em memória, como o LoginAttemptLimiter.
+ * O IP vem de getRemoteAddr(). Atrás do proxy do Azure Container Apps, o Tomcat já troca esse valor pelo IP
+ * real do cliente (server.forward-headers-strategy=native, no perfil prod). Em memória, como o
+ * LoginAttemptLimiter: por isso a API roda com no máximo uma réplica.
  */
 @Component
 class AuthRateLimitInterceptor implements HandlerInterceptor {

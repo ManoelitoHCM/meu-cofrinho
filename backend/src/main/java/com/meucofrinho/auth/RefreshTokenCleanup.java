@@ -1,6 +1,7 @@
 package com.meucofrinho.auth;
 
 import java.time.Clock;
+import java.util.concurrent.TimeUnit;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -9,8 +10,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Apaga, toda madrugada, os refresh tokens já vencidos. Sem isso a tabela cresce para sempre.
- * Tokens revogados mas ainda dentro da validade ficam: são eles que permitem detectar reuso.
+ * Apaga os refresh tokens já vencidos: um minuto depois que a API sobe e, daí em diante, a cada 24 horas.
+ * Sem isso a tabela cresce para sempre. Tokens revogados mas ainda dentro da validade ficam: são eles que
+ * permitem detectar reuso. Não usa horário fixo porque, no Azure, a API dorme quando ninguém usa (D-140)
+ * e uma limpeza marcada para a madrugada quase nunca a encontraria acordada.
  */
 @Component
 class RefreshTokenCleanup {
@@ -25,7 +28,7 @@ class RefreshTokenCleanup {
         this.clock = clock;
     }
 
-    @Scheduled(cron = "0 30 3 * * *", zone = "America/Sao_Paulo")
+    @Scheduled(initialDelay = 1, fixedDelay = 24 * 60, timeUnit = TimeUnit.MINUTES)
     @Transactional
     void deleteExpired() {
         int deleted = repository.deleteAllExpiredBefore(clock.instant());

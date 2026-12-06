@@ -60,8 +60,8 @@ import { legalBackHref } from './legal-back';
 
         <h2>Com quem os dados ficam</h2>
         <p>
-          Só com os serviços que fazem o app funcionar: o servidor da API e o banco de dados ficam na Oracle Cloud,
-          e o site é entregue pelo Firebase Hosting, do Google. Esses provedores podem manter servidores fora do Brasil.
+          Só com os serviços que fazem o app funcionar: o servidor da API e o banco de dados ficam no Microsoft Azure
+          (região Brasil Sul, em São Paulo), e o site é entregue pelo Firebase Hosting, do Google. Esses provedores podem manter servidores fora do Brasil.
           Eles só guardam e transmitem os dados; não podem usá-los para outros fins.
         </p>
 

@@ -21,7 +21,7 @@ npm start            # http://localhost:4200 (precisa do backend em http://local
 | `npm run android:dev` | build para o app Android (API local) e copia para o projeto nativo em `android/` |
 | `npm run android:open` | abre o projeto Android no Android Studio |
 | `npm run check:release` | confere o que não pode ir ao ar (e-mail de contato ainda marcador, CSP sem a URL da API) |
-| `npm run deploy:web` | conferência acima, build de produção e publicação no Firebase Hosting |
+| `npm run deploy:web` | conferência acima, build de produção e publicação no Firebase Hosting (normalmente quem publica é o CI) |
 
 ## Cliente da API
 
@@ -80,6 +80,12 @@ npm run android:open     # abre no Android Studio; Run ▶
 ## Publicação (Firebase Hosting)
 
 Site: https://meu-cofrinho-app.web.app (projeto Firebase `meu-cofrinho-app`).
+
+**Automática:** todo push na `main` que mexe em `frontend/` publica o site depois dos testes (job `deploy-web` do
+`.github/workflows/ci.yml`, com a mesma conferência do `check:release`). A configuração de uma vez está em
+`infra/README.md`, seção "Publicação do site".
+
+À mão, se precisar:
 
 ```bash
 npm install -g firebase-tools   # uma vez

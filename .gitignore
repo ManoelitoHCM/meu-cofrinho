@@ -13,9 +13,6 @@ target/
 .env
 *.log
 
-# Deploy: segredos e endereço da VM ficam fora do Git
-deploy/deploy.local
-
 # Android: chave de assinatura do app e as senhas dela (etapa 19). Nunca no Git.
 *.jks
 *.keystore
