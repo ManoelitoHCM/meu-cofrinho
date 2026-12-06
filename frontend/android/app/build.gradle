@@ -7,14 +7,28 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Versão do app: vem do "version" do package.json (npm version patch|minor|major), única fonte.
+// versionCode precisa crescer a cada envio para a Play Store: 1.2.3 vira 10203.
+def appVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json')).version
+def (major, minor, patch) = appVersion.tokenize('.').collect { it.replaceAll(/\D.*/, '') as int }
+def appVersionCode = major * 10000 + minor * 100 + patch
+
+// Chave de envio (upload key) da Play Store. Fica fora do Git: android/keystore.properties aponta
+// para o arquivo .jks e guarda as senhas. Modelo em android/keystore.properties.example.
+def keystorePropertiesFile = rootProject.file('keystore.properties')
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+
 android {
     namespace = "br.com.meucofrinho.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "br.com.meucofrinho.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode appVersionCode
+        versionName appVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,8 +36,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (keystorePropertiesFile.exists()) {
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
@@ -42,6 +67,14 @@ dependencies {
 }
 
 apply from: 'capacitor.build.gradle'
+
+// Build de release sem a chave daria um .aab sem assinatura, que a Play Store recusa: melhor parar já.
+gradle.taskGraph.whenReady { graph ->
+    def wantsRelease = graph.allTasks.any { it.name.toLowerCase().contains('release') && it.project == project }
+    if (wantsRelease && !keystorePropertiesFile.exists()) {
+        throw new GradleException('Falta android/keystore.properties com a chave de envio. Veja frontend/PLAY_STORE.md.')
+    }
+}
 
 try {
     def servicesJSON = file('google-services.json')

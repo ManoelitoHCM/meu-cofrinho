@@ -51,3 +51,6 @@ Thumbs.db
 # Firebase Hosting (cache do deploy e log de erro do CLI)
 /.firebase
 firebase-debug.log
+
+# Builds de release do Android (npm run android:release): .aab e .apk assinados
+/release

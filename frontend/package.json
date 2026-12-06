@@ -1,6 +1,6 @@
 {
   "name": "meu-cofrinho-frontend",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -11,6 +11,8 @@
     "android:prod": "ng build && cap sync android",
     "android:reverse": "node scripts/adb-reverse.mjs",
     "android:open": "cap open android",
+    "android:release": "node scripts/android-release.mjs",
+    "android:assets": "npx --yes @capacitor/assets@4 generate --android --assetPath resources --iconBackgroundColor \"#1f8a5b\" --iconBackgroundColorDark \"#1f8a5b\" --splashBackgroundColor \"#ffffff\" --splashBackgroundColorDark \"#121212\"",
     "check:release": "node scripts/check-release.mjs",
     "deploy:web": "npm run check:release && ng build && firebase deploy --only hosting",
     "test": "ng test",
