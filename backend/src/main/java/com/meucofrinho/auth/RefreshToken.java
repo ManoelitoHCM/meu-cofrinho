@@ -52,6 +52,10 @@ class RefreshToken {
         return userId;
     }
 
+    Instant getExpiresAt() {
+        return expiresAt;
+    }
+
     boolean isRevoked() {
         return revokedAt != null;
     }

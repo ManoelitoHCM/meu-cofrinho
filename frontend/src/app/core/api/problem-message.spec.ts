@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
-import { problemMessage } from './problem-message';
+import { problemMessage, problemType } from './problem-message';
 
 describe('problemMessage', () => {
   it('should use the detail sent by the API', () => {
@@ -29,5 +29,21 @@ describe('problemMessage', () => {
 
   it('should fall back to a generic message', () => {
     expect(problemMessage(new Error('boom'))).toBe('Algo deu errado. Tente de novo.');
+  });
+});
+
+describe('problemType', () => {
+  const type = 'urn:meu-cofrinho:problem:mfa-required';
+
+  it('should read the type from an object or text body, also inside resource() errors', () => {
+    expect(problemType(new HttpErrorResponse({ status: 401, error: { type } }))).toBe(type);
+    expect(problemType(new HttpErrorResponse({ status: 401, error: JSON.stringify({ type }) }))).toBe(type);
+    expect(problemType(new Error('wrapped', { cause: new HttpErrorResponse({ status: 401, error: { type } }) }))).toBe(type);
+  });
+
+  it('should return null when there is no type', () => {
+    expect(problemType(new HttpErrorResponse({ status: 0 }))).toBeNull();
+    expect(problemType(new HttpErrorResponse({ status: 500, error: 'Internal Server Error' }))).toBeNull();
+    expect(problemType(new Error('boom'))).toBeNull();
   });
 });

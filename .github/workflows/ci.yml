@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+# Menor privilégio: o token do CI só lê o repositório (não publica, não comenta, não mexe em nada).
+permissions:
+  contents: read
+
 jobs:
   backend:
     runs-on: ubuntu-latest
@@ -34,6 +38,9 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Instalar dependências
         run: npm ci
+      # Falha se alguma dependência que vai para o app publicado tiver vulnerabilidade alta ou crítica.
+      - name: Auditoria das dependências
+        run: npm audit --omit=dev --audit-level=high
       - name: Testes
         run: npm test -- --watch=false
       - name: Build

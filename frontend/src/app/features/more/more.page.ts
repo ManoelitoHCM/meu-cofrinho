@@ -2,9 +2,19 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonTitle, IonToolbar } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { checkmark, logOutOutline, pricetagsOutline, repeatOutline } from 'ionicons/icons';
+import {
+  checkmark,
+  documentTextOutline,
+  helpCircleOutline,
+  lockClosedOutline,
+  logOutOutline,
+  pricetagsOutline,
+  repeatOutline,
+  shieldCheckmarkOutline,
+} from 'ionicons/icons';
 
 import { AuthService } from '../../core/auth/auth.service';
+import { CONTACT_EMAIL } from '../../core/contact';
 import { ACCENTS, ThemeService } from '../../core/ui/theme.service';
 
 @Component({
@@ -103,6 +113,28 @@ import { ACCENTS, ThemeService } from '../../core/ui/theme.service';
       </ion-list>
 
       <ion-list inset>
+        <ion-item button routerLink="/mais/conta">
+          <ion-icon slot="start" name="shield-checkmark-outline" color="primary" aria-hidden="true" />
+          <ion-label>Conta e segurança</ion-label>
+        </ion-item>
+        <ion-item button detail="false" [href]="'mailto:' + contactEmail">
+          <ion-icon slot="start" name="help-circle-outline" color="primary" aria-hidden="true" />
+          <ion-label>
+            Ajuda e contato
+            <p>{{ contactEmail }}</p>
+          </ion-label>
+        </ion-item>
+        <ion-item button routerLink="/privacidade">
+          <ion-icon slot="start" name="lock-closed-outline" color="primary" aria-hidden="true" />
+          <ion-label>Política de privacidade</ion-label>
+        </ion-item>
+        <ion-item button routerLink="/termos">
+          <ion-icon slot="start" name="document-text-outline" color="primary" aria-hidden="true" />
+          <ion-label>Termos de uso</ion-label>
+        </ion-item>
+      </ion-list>
+
+      <ion-list inset>
         <ion-item button detail="false" (click)="auth.logout()">
           <ion-icon slot="start" name="log-out-outline" color="danger" aria-hidden="true" />
           <ion-label color="danger">Sair</ion-label>
@@ -115,8 +147,18 @@ export class MorePage {
   protected readonly auth = inject(AuthService);
   protected readonly theme = inject(ThemeService);
   protected readonly accents = ACCENTS;
+  protected readonly contactEmail = CONTACT_EMAIL;
 
   constructor() {
-    addIcons({ checkmark, logOutOutline, pricetagsOutline, repeatOutline });
+    addIcons({
+      checkmark,
+      documentTextOutline,
+      helpCircleOutline,
+      lockClosedOutline,
+      logOutOutline,
+      pricetagsOutline,
+      repeatOutline,
+      shieldCheckmarkOutline,
+    });
   }
 }

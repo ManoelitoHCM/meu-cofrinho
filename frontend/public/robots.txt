@@ -1,0 +1,10 @@
+# As telas do app exigem login: não há o que indexar nelas.
+User-agent: *
+Disallow: /inicio
+Disallow: /compras
+Disallow: /projecao
+Disallow: /cartoes
+Disallow: /mais
+Allow: /
+
+Sitemap: https://meu-cofrinho-app.web.app/sitemap.xml

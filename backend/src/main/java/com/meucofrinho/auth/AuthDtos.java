@@ -3,6 +3,7 @@ package com.meucofrinho.auth;
 import java.util.Set;
 
 import com.meucofrinho.category.DefaultCategory;
+import com.meucofrinho.shared.MaxUtf8Bytes;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -15,13 +16,14 @@ final class AuthDtos {
     }
 
     /**
-     * Senha até 72 caracteres: o bcrypt ignora o que passa disso.
+     * Senha de 8 a 72 caracteres e no máximo 72 bytes: o bcrypt recusa o que passa disso,
+     * e letra acentuada ocupa 2 bytes. Sem o @MaxUtf8Bytes, "ç" repetido 40 vezes dava erro 500.
      * categories: as sugeridas que a pessoa marcou (GET /categories/defaults). Opcional.
      */
     record RegisterRequest(
             @NotBlank @Size(max = 100) String name,
             @NotBlank @Email @Size(max = 255) String email,
-            @NotBlank @Size(min = 8, max = 72) String password,
+            @NotBlank @Size(min = 8, max = 72) @MaxUtf8Bytes(72) String password,
             Set<DefaultCategory> categories) {
 
         RegisterRequest {
@@ -29,9 +31,15 @@ final class AuthDtos {
         }
     }
 
+    /**
+     * code: só para contas com verificação em duas etapas. O primeiro login vai sem ele; se a API
+     * responder que falta o código, o app pede e manda de novo, agora com o código.
+     * Aceita o código de 6 dígitos do app autenticador ou um código de recuperação.
+     */
     record LoginRequest(
             @NotBlank @Email String email,
-            @NotBlank String password) {
+            @NotBlank String password,
+            @Size(max = 20) String code) {
     }
 
     record RefreshRequest(@NotBlank String refreshToken) {

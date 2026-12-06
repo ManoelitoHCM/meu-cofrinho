@@ -27,6 +27,21 @@ export function problemMessage(error: unknown): string {
 }
 
 /**
+ * O "type" do ProblemDetail: identifica o tipo do erro sem depender do texto da mensagem
+ * (ex.: o login pedindo o código do MFA). null quando não é um erro da API.
+ */
+export function problemType(error: unknown): string | null {
+  if (error instanceof Error && error.cause !== undefined) {
+    return problemType(error.cause);
+  }
+  if (!(error instanceof HttpErrorResponse)) {
+    return null;
+  }
+  const type = (parseBody(error.error) as { type?: unknown } | null)?.type;
+  return typeof type === 'string' ? type : null;
+}
+
+/**
  * Chamadas sem corpo de resposta (DELETE, logout) são feitas com responseType 'text',
  * e aí o ProblemDetail de um erro chega como texto JSON, não como objeto.
  */

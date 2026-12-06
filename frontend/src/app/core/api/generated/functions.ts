@@ -51,6 +51,14 @@ export type { AuthLogout$Params as AuthLogout$Params } from './fn/auth/auth-logo
 export { authLogout as authLogout } from './fn/auth/auth-logout';
 export type { AuthLogin$Params as AuthLogin$Params } from './fn/auth/auth-login';
 export { authLogin as authLogin } from './fn/auth/auth-login';
+export type { MfaSetup$Params as MfaSetup$Params } from './fn/mfa/mfa-setup';
+export { mfaSetup as mfaSetup } from './fn/mfa/mfa-setup';
+export type { MfaEnable$Params as MfaEnable$Params } from './fn/mfa/mfa-enable';
+export { mfaEnable as mfaEnable } from './fn/mfa/mfa-enable';
+export type { MfaStatus$Params as MfaStatus$Params } from './fn/mfa/mfa-status';
+export { mfaStatus as mfaStatus } from './fn/mfa/mfa-status';
+export type { MfaDisable$Params as MfaDisable$Params } from './fn/mfa/mfa-disable';
+export { mfaDisable as mfaDisable } from './fn/mfa/mfa-disable';
 export type { UserMe$Params as UserMe$Params } from './fn/user/user-me';
 export { userMe as userMe } from './fn/user/user-me';
 export type { InvoiceProjection$Params as InvoiceProjection$Params } from './fn/invoice/invoice-projection';
@@ -59,3 +67,5 @@ export type { InvoiceOfMonth$Params as InvoiceOfMonth$Params } from './fn/invoic
 export { invoiceOfMonth as invoiceOfMonth } from './fn/invoice/invoice-of-month';
 export type { InvoiceCurrent$Params as InvoiceCurrent$Params } from './fn/invoice/invoice-current';
 export { invoiceCurrent as invoiceCurrent } from './fn/invoice/invoice-current';
+export type { AccountDelete$Params as AccountDelete$Params } from './fn/account/account-delete';
+export { accountDelete as accountDelete } from './fn/account/account-delete';

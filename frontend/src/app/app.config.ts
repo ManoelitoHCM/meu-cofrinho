@@ -13,6 +13,7 @@ import {
 import {
   PreloadAllModules,
   RouteReuseStrategy,
+  TitleStrategy,
   provideRouter,
   withComponentInputBinding,
   withPreloading,
@@ -32,6 +33,7 @@ import { BackButtonService } from './core/native/back-button';
 import { SecureTokenStorage } from './core/native/secure-token-storage';
 import { AppUpdateService } from './core/pwa/app-update.service';
 import { ConnectionService } from './core/pwa/connection.service';
+import { PageTitleStrategy } from './core/ui/page-title.strategy';
 import { ThemeService } from './core/ui/theme.service';
 
 // Datas e números no formato brasileiro (R$ 1.234,56) em todos os pipes.
@@ -48,6 +50,8 @@ export const appConfig: ApplicationConfig = {
     { provide: DEFAULT_CURRENCY_CODE, useValue: 'BRL' },
     // withComponentInputBinding: parâmetros da rota (:cardId) chegam direto nos input() da tela.
     provideRouter(routes, withPreloading(PreloadAllModules), withComponentInputBinding()),
+    // Título da aba por tela: "Compras · Meu Cofrinho" (title de cada rota em app.routes.ts).
+    { provide: TitleStrategy, useClass: PageTitleStrategy },
     provideHttpClient(withInterceptors([timeoutInterceptor, authInterceptor])),
     // URL da API para o cliente gerado (npm run api:update).
     provideApiConfiguration(environment.apiUrl),

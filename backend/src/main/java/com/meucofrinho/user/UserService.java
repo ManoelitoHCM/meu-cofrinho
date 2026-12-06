@@ -63,6 +63,21 @@ public class UserService {
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado."));
     }
 
+    /** Confere a senha de quem já está logado (ex.: antes de excluir a conta). */
+    @Transactional(readOnly = true)
+    public boolean checkPassword(UUID id, String rawPassword) {
+        return passwordEncoder.matches(rawPassword, getById(id).getPasswordHash());
+    }
+
+    /**
+     * Apaga o usuário. O banco apaga junto tudo o que é dele: as tabelas que apontam para users
+     * têm ON DELETE CASCADE. Os outros módulos não precisam ser avisados.
+     */
+    @Transactional
+    public void delete(UUID id) {
+        userRepository.deleteById(id);
+    }
+
     private static String normalizeEmail(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
     }

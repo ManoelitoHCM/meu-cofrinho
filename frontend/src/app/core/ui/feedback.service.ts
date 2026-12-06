@@ -26,6 +26,11 @@ export class FeedbackService {
     await this.toast(problemMessage(error), 'danger', 4000);
   }
 
+  /** Aviso de falha com texto próprio, quando o erro não veio da API. */
+  async warn(message: string): Promise<void> {
+    await this.toast(message, 'danger', 4000);
+  }
+
   async confirm(options: ConfirmOptions): Promise<boolean> {
     const alert = await this.alerts.create({
       header: options.header,
@@ -42,6 +47,37 @@ export class FeedbackService {
     await alert.present();
     const { role } = await alert.onDidDismiss();
     return role === 'confirm';
+  }
+
+  /**
+   * Pede a senha de novo antes de uma ação sem volta (excluir a conta, desligar o MFA).
+   * Devolve a senha digitada, ou null se a pessoa cancelou ou deixou em branco.
+   */
+  async askPassword(options: ConfirmOptions): Promise<string | null> {
+    const alert = await this.alerts.create({
+      header: options.header,
+      message: options.message,
+      inputs: [
+        {
+          name: 'password',
+          type: 'password',
+          placeholder: 'Sua senha',
+          attributes: { autocomplete: 'current-password', 'aria-label': 'Sua senha' },
+        },
+      ],
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: options.confirmText,
+          role: 'confirm',
+          cssClass: options.destructive ? 'alert-button-danger' : undefined,
+        },
+      ],
+    });
+    await alert.present();
+    const { role, data } = await alert.onDidDismiss<{ values?: { password?: string } }>();
+    const password = data?.values?.password ?? '';
+    return role === 'confirm' && password ? password : null;
   }
 
   private async toast(message: string, color: 'success' | 'danger', duration: number): Promise<void> {

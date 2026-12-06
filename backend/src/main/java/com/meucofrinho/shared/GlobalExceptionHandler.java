@@ -46,6 +46,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.UNAUTHORIZED, "Não autorizado", ex.getMessage());
     }
 
+    @ExceptionHandler(ForbiddenException.class)
+    ProblemDetail handleForbidden(ForbiddenException ex) {
+        return problem(HttpStatus.FORBIDDEN, "Não permitido", ex.getMessage());
+    }
+
     @ExceptionHandler(TooManyRequestsException.class)
     ProblemDetail handleTooManyRequests(TooManyRequestsException ex) {
         return problem(HttpStatus.TOO_MANY_REQUESTS, "Muitas tentativas", ex.getMessage());
@@ -111,11 +116,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 "Não é possível ordenar por '" + ex.getPropertyName() + "'.");
     }
 
-    /** O Spring Data às vezes embrulha o erro de ordenação nesta exceção. */
+    /**
+     * O Spring Data às vezes embrulha o erro de ordenação nesta exceção. Um sort com caracteres
+     * fora de nome de campo (ex.: ?sort=name;DROP TABLE cards) chega aqui sem causa, só com a mensagem
+     * "Sort expression ...". Não há injeção (o Spring Data recusa antes de montar o SQL), mas sem este
+     * tratamento a resposta era 500. Achado pelo SecurityAttacksIntegrationTest.
+     */
     @ExceptionHandler(InvalidDataAccessApiUsageException.class)
     ProblemDetail handleInvalidDataAccess(InvalidDataAccessApiUsageException ex) {
         if (ex.getCause() instanceof PropertyReferenceException cause) {
             return handleInvalidSort(cause);
+        }
+        if (ex.getMessage() != null && ex.getMessage().startsWith("Sort expression")) {
+            return problem(HttpStatus.BAD_REQUEST, "Ordenação inválida", "Não é possível ordenar por esse campo.");
         }
         return handleUnexpected(ex);
     }

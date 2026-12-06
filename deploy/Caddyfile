@@ -1,6 +1,23 @@
 # HTTPS automático: o Caddy pede e renova sozinho o certificado (Let's Encrypt) do domínio no .env,
-# e redireciona HTTP para HTTPS.
+# e redireciona HTTP para HTTPS. O HSTS (navegador só usar HTTPS) vem da própria API (Spring Security).
 {$API_DOMAIN} {
+	# Log de acesso (IP, rota, status, tempo) em JSON na saída do contêiner: docker compose logs caddy.
+	# O Caddy esconde o cabeçalho Authorization nesses logs.
+	log
+
 	encode gzip
+
+	# Corpo de requisição de no máximo 1 MB: nenhuma chamada da API chega perto disso,
+	# e um corpo gigante não ocupa a memória da API.
+	request_body {
+		max_size 1MB
+	}
+
+	header {
+		# Não anuncia o servidor web (uma pista a menos para quem procura falhas conhecidas).
+		-Server
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+
 	reverse_proxy api:8080
 }

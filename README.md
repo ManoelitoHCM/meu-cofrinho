@@ -7,7 +7,11 @@ App de controle de gastos no cartão de crédito: teto mensal, compras parcelada
 ```
 backend/    API REST (Java 21, Spring Boot, PostgreSQL, Flyway)
 frontend/   App Ionic + Angular (web e Android)
+deploy/     Produção: Docker Compose, Caddy (HTTPS), scripts de deploy, backup e restauração
 ```
+
+Operação em produção (deploy, rollback, backup, incidentes): [deploy/README.md](deploy/README.md).
+Como relatar uma falha de segurança: [SECURITY.md](SECURITY.md).
 
 ## Pré-requisitos
 
@@ -56,17 +60,28 @@ mvn verify                    # precisa do Docker rodando (Testcontainers)
 | Perfil | Quando | Banco |
 | --- | --- | --- |
 | `dev` (padrão) | máquina local | Postgres do `docker-compose.yml` |
-| `prod` | servidor | variáveis `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `JWT_SECRET` e `CORS_ALLOWED_ORIGINS` |
+| `prod` | servidor | variáveis `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `FLYWAY_USERNAME`, `FLYWAY_PASSWORD`, `JWT_SECRET`, `MFA_ENCRYPTION_KEY` e `CORS_ALLOWED_ORIGINS` (ver `deploy/.env.example`) |
+
+A API não sobe com configuração insegura: `JWT_SECRET` com menos de 32 bytes, `MFA_ENCRYPTION_KEY` com tamanho
+diferente de 32 bytes ou `*` no `CORS_ALLOWED_ORIGINS`.
 
 ## Autenticação
 
 | Método | Rota | Descrição |
 | --- | --- | --- |
 | POST | `/api/v1/auth/register` | Cria a conta e devolve os tokens |
-| POST | `/api/v1/auth/login` | Devolve access token (15 min) e refresh token (30 dias) |
-| POST | `/api/v1/auth/refresh` | Troca o refresh token por um par novo (o antigo deixa de valer) |
+| POST | `/api/v1/auth/login` | Devolve access token (15 min) e refresh token. Com duas etapas ligadas, sem o campo `code` responde 401 do tipo `urn:meu-cofrinho:problem:mfa-required` |
+| POST | `/api/v1/auth/refresh` | Troca o refresh token por um par novo (o antigo deixa de valer). A sessão dura no máximo 30 dias desde o login |
 | POST | `/api/v1/auth/logout` | Revoga o refresh token |
 | GET | `/api/v1/users/me` | Dados do usuário logado (`Authorization: Bearer <access token>`) |
+| DELETE | `/api/v1/account` | Exclui a conta e todos os dados (corpo: `{"password": "..."}`) |
+| GET | `/api/v1/account/mfa` | Situação da verificação em duas etapas |
+| POST | `/api/v1/account/mfa/setup` | Gera a chave para o app autenticador (ainda não liga) |
+| POST | `/api/v1/account/mfa/enable` | Liga com o primeiro código e devolve 10 códigos de recuperação |
+| DELETE | `/api/v1/account/mfa` | Desliga (corpo: `{"password": "..."}`) |
+
+Login e cadastro aceitam até 20 chamadas a cada 15 minutos por IP; o login trava o e-mail depois de 5 erros seguidos.
+Ações sem volta pedem a senha de novo e respondem 403 se ela estiver errada.
 
 ## Recursos
 
@@ -84,7 +99,7 @@ Todas as rotas exigem `Authorization: Bearer <access token>` e só enxergam os d
 Listagens aceitam `?page=0&size=20&sort=name,asc` (máximo de 100 itens por página).
 Compras aceitam também `?cardId=` e o header opcional `Idempotency-Key` no POST.
 
-Gerar um `JWT_SECRET` para produção (32 bytes em Base64):
+Gerar `JWT_SECRET` e `MFA_ENCRYPTION_KEY` para produção (32 bytes em Base64, um diferente para cada):
 
 ```bash
 openssl rand -base64 32

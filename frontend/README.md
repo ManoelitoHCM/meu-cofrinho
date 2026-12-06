@@ -20,7 +20,8 @@ npm start            # http://localhost:4200 (precisa do backend em http://local
 | `npm run api:update` | baixa o contrato OpenAPI do backend local e gera o cliente TypeScript |
 | `npm run android:dev` | build para o app Android (API local) e copia para o projeto nativo em `android/` |
 | `npm run android:open` | abre o projeto Android no Android Studio |
-| `npm run deploy:web` | build de produção e publicação no Firebase Hosting |
+| `npm run check:release` | confere o que não pode ir ao ar (e-mail de contato ainda marcador, CSP sem a URL da API) |
+| `npm run deploy:web` | conferência acima, build de produção e publicação no Firebase Hosting |
 
 ## Cliente da API
 
@@ -39,7 +40,8 @@ Nunca edite os arquivos gerados: rode o comando de novo quando a API mudar.
 src/app/
   core/        serviços globais: cliente da API, autenticação, PWA e componentes de UI reutilizáveis
   layout/      navegação por abas
-  features/    uma pasta por assunto (home, purchases, cards, categories, invoices, projection, fixed-expenses, more, auth)
+  features/    uma pasta por assunto (home, purchases, cards, categories, invoices, projection, fixed-expenses,
+               more, auth, account, legal, not-found)
 resources/         ícone do app em SVG (fonte dos PNGs de public/icons)
 src/environments/  URL da API por ambiente
 src/theme/         cores do app
@@ -86,4 +88,9 @@ npm run deploy:web
 ```
 
 - Configuração em `firebase.json`: toda rota cai no `index.html`; arquivos com hash no nome ficam em cache por 1 ano, o resto revalida a cada acesso.
+- **CSP** (`Content-Security-Policy` no `firebase.json`): só scripts do próprio site, e chamadas só para o site e para a API.
+  Ao trocar a URL da API no `environment.ts`, troque também o `connect-src`; o `deploy:web` barra a publicação se esquecer.
+  O build de produção não embute CSS crítico (`inlineCritical: false`), porque isso gera um script inline que a CSP bloqueia.
+- **Antes da primeira publicação com conteúdo novo:** troque `[EMAIL DE CONTATO]` em `src/app/core/contact.ts` e no `SECURITY.md`.
+- SEO e compartilhamento: `src/index.html` (descrição e Open Graph), `public/robots.txt`, `public/sitemap.xml` e `public/og-image.png` (1200 x 630).
 - A API de produção ainda não está publicada: o site abre, mas o login responde "Sem conexão com o servidor". A URL fica em `src/environments/environment.ts`.

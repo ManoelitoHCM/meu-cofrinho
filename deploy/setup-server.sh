@@ -16,6 +16,11 @@ if ! swapon --show | grep -q /swapfile; then
   echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 fi
 
+echo "== rclone (cópia do backup para fora da VM; configurar com: rclone config)"
+if ! command -v rclone >/dev/null; then
+  sudo apt-get update -qq && sudo apt-get install -y -qq rclone
+fi
+
 echo "== Docker (script oficial; já traz o docker compose)"
 if ! command -v docker >/dev/null; then
   curl -fsSL https://get.docker.com | sudo sh
@@ -27,8 +32,9 @@ if [ ! -d ~/meu-cofrinho ]; then
   git clone https://github.com/ManoelitoHCM/meu-cofrinho.git ~/meu-cofrinho
 fi
 
-echo "== Backup diário às 03:30"
-( crontab -l 2>/dev/null | grep -v backup.sh || true
-  echo "30 3 * * * $HOME/meu-cofrinho/deploy/backup.sh >> $HOME/backups.log 2>&1" ) | crontab -
+echo "== Backup diário às 03:30 e teste de restauração todo dia 1º às 04:30"
+( crontab -l 2>/dev/null | grep -v -e backup.sh -e restore-test.sh || true
+  echo "30 3 * * * $HOME/meu-cofrinho/deploy/backup.sh >> $HOME/backups.log 2>&1"
+  echo "30 4 1 * * $HOME/meu-cofrinho/deploy/restore-test.sh >> $HOME/backups.log 2>&1" ) | crontab -
 
 echo "Pronto. Saia e entre de novo no SSH para o grupo docker valer."

@@ -2,6 +2,9 @@ package com.meucofrinho.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.sql.Timestamp;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 
@@ -12,6 +15,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
@@ -31,6 +35,9 @@ class AuthIntegrationTest {
 
     @Autowired
     MockMvcTester mvc;
+
+    @Autowired
+    JdbcTemplate jdbc;
 
     @Test
     void shouldRegisterAndAccessProtectedEndpoint() throws Exception {
@@ -69,6 +76,30 @@ class AuthIntegrationTest {
                 .hasStatus(400)
                 .bodyJson()
                 .extractingPath("$.errors.password").isNotNull();
+    }
+
+    /**
+     * 40 "ç" são 40 caracteres (passa no @Size), mas 80 bytes: o bcrypt recusa mais de 72.
+     * Antes do @MaxUtf8Bytes isso virava erro 500; agora é 400 apontando o campo.
+     */
+    @Test
+    void shouldRejectPasswordLongerThan72Bytes() {
+        assertThat(post("/api/v1/auth/register",
+                "{\"name\":\"Ana\",\"email\":\"%s\",\"password\":\"%s\"}".formatted(uniqueEmail(), "ç".repeat(40))))
+                .hasStatus(400)
+                .bodyJson()
+                .extractingPath("$.errors.password").isNotNull();
+    }
+
+    @Test
+    void shouldAcceptAccentedPasswordWithin72Bytes() throws Exception {
+        String email = uniqueEmail();
+        String password = "ação".repeat(9); // 36 caracteres, 54 bytes
+
+        assertThat(post("/api/v1/auth/register",
+                "{\"name\":\"Ana\",\"email\":\"%s\",\"password\":\"%s\"}".formatted(email, password)))
+                .hasStatus(201);
+        assertThat(login(email, password)).hasStatusOk();
     }
 
     @Test
@@ -138,6 +169,19 @@ class AuthIntegrationTest {
 
         assertThat(secondRefresh).isNotEqualTo(firstRefresh);
         assertThat(refresh(secondRefresh)).hasStatusOk();
+    }
+
+    /** Renovar troca o token, mas não estica a sessão: o novo vence junto com o do login. */
+    @Test
+    void shouldKeepSessionExpiryWhenRotating() throws Exception {
+        String firstRefresh = read(register(uniqueEmail()), "$.refreshToken");
+        String secondRefresh = read(refresh(firstRefresh), "$.refreshToken");
+        String thirdRefresh = read(refresh(secondRefresh), "$.refreshToken");
+
+        Instant loginExpiry = expiryOf(firstRefresh);
+        assertThat(loginExpiry).isAfter(Instant.now().plus(Duration.ofDays(29)));
+        assertThat(expiryOf(secondRefresh)).isEqualTo(loginExpiry);
+        assertThat(expiryOf(thirdRefresh)).isEqualTo(loginExpiry);
     }
 
     @Test
@@ -216,6 +260,11 @@ class AuthIntegrationTest {
 
     private MvcTestResult post(String uri, String json) {
         return mvc.post().uri(uri).contentType(MediaType.APPLICATION_JSON).content(json).exchange();
+    }
+
+    private Instant expiryOf(String refreshToken) {
+        return jdbc.queryForObject("select expires_at from refresh_tokens where token_hash = ?",
+                Timestamp.class, Hashes.sha256Hex(refreshToken)).toInstant();
     }
 
     private static String refreshBody(String refreshToken) {

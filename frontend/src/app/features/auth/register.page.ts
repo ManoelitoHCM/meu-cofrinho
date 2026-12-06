@@ -18,6 +18,7 @@ import { checkmark } from 'ionicons/icons';
 import { DefaultCategoryResponse, RegisterRequest } from '../../core/api/generated/models';
 import { problemMessage } from '../../core/api/problem-message';
 import { AuthService } from '../../core/auth/auth.service';
+import { maxUtf8Bytes } from '../../core/ui/validators';
 import { CategoryService } from '../categories/category.service';
 
 type DefaultCategoryKey = DefaultCategoryResponse['key'];
@@ -99,6 +100,14 @@ export function toRegisterRequest(
       border-radius: 50%;
       background: var(--dot);
     }
+    .consent {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--ion-color-medium);
+    }
+    .consent a {
+      color: var(--ion-color-primary);
+    }
     .actions {
       display: flex;
       gap: 16px;
@@ -148,7 +157,7 @@ export function toRegisterRequest(
             type="password"
             autocomplete="new-password"
             helperText="Mínimo de 8 caracteres."
-            errorText="A senha precisa ter de 8 a 72 caracteres."
+            errorText="A senha precisa ter de 8 a 72 caracteres (acentos e emojis contam mais)."
           >
             <ion-input-password-toggle slot="end" />
           </ion-input>
@@ -188,6 +197,11 @@ export function toRegisterRequest(
             <ion-text color="danger"><p role="alert">{{ message }}</p></ion-text>
           }
 
+          <p class="consent">
+            Ao criar a conta, você concorda com os <a routerLink="/termos">Termos de uso</a> e com a
+            <a routerLink="/privacidade">Política de privacidade</a>.
+          </p>
+
           <ion-button type="submit" expand="block" [disabled]="submitting()">
             @if (submitting()) {
               <ion-spinner name="crescent" />
@@ -210,7 +224,7 @@ export class RegisterPage {
   protected readonly form = inject(NonNullableFormBuilder).group({
     name: ['', [Validators.required, Validators.maxLength(100)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(255)]],
-    password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(72)]],
+    password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(72), maxUtf8Bytes(72)]],
   });
   protected readonly suggestions = resource({ loader: () => this.categories.defaults() });
   /** Começa vazio: a pessoa escolhe o que faz sentido para ela. */

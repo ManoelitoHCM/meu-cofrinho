@@ -1,6 +1,10 @@
 package com.meucofrinho.auth;
 
+import java.net.URI;
+
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,6 +24,12 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/v1/auth")
 @SecurityRequirements
 class AuthController {
+
+    /**
+     * "type" do ProblemDetail (RFC 9457) que diz ao app: a senha está certa, falta o código do MFA.
+     * O app compara o type, nunca o texto da mensagem, que pode mudar.
+     */
+    static final URI MFA_REQUIRED_TYPE = URI.create("urn:meu-cofrinho:problem:mfa-required");
 
     private final AuthService authService;
 
@@ -47,5 +57,14 @@ class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void logout(@Valid @RequestBody RefreshRequest request) {
         authService.logout(request.refreshToken());
+    }
+
+    /** Tratado aqui, e não no GlobalExceptionHandler, porque só o login lança e o type é do módulo auth. */
+    @ExceptionHandler(MfaRequiredException.class)
+    ProblemDetail handleMfaRequired(MfaRequiredException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
+        problem.setType(MFA_REQUIRED_TYPE);
+        problem.setTitle("Verificação em duas etapas");
+        return problem;
     }
 }

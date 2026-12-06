@@ -11,4 +11,11 @@ import jakarta.validation.constraints.NotEmpty;
 @Validated
 @ConfigurationProperties(prefix = "app.security.cors")
 public record CorsProperties(@NotEmpty List<String> allowedOrigins) {
+
+    /** "*" liberaria qualquer site para chamar a API: a lista tem de nomear cada origem. */
+    public CorsProperties {
+        if (allowedOrigins != null && allowedOrigins.contains("*")) {
+            throw new IllegalArgumentException("app.security.cors.allowed-origins não aceita \"*\": liste cada origem.");
+        }
+    }
 }

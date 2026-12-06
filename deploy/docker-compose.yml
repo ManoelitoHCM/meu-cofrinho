@@ -1,20 +1,36 @@
 # Produção (VM da Oracle): API + PostgreSQL + Caddy (HTTPS).
 # Segredos no deploy/.env da VM, fora do Git (modelo em .env.example).
 # Subir ou atualizar: docker compose up -d --build   (o deploy.sh faz isso)
+# Manual de operação (deploy, rollback, backup, recuperação): deploy/README.md
 name: meucofrinho
+
+# Logs de cada contêiner com rotação: no máximo 5 arquivos de 10 MB. Sem isso, o log do Docker
+# cresce até encher o disco da VM. Ver: docker compose logs -f api
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
 
 services:
   postgres:
     image: postgres:17
     restart: unless-stopped
+    logging: *logging
+    security_opt:
+      - no-new-privileges:true
     environment:
       POSTGRES_DB: meucofrinho
+      # Dono das tabelas: só as migrações (Flyway) e os backups usam.
       POSTGRES_USER: meucofrinho
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina no .env}
+      # Senha do usuário da API (meucofrinho_app), criado pelo postgres/10-app-role.sh.
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?defina no .env}
       TZ: America/Sao_Paulo
     # Sem "ports": o banco só é visível para os outros contêineres, nunca para a internet.
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./postgres/10-app-role.sh:/docker-entrypoint-initdb.d/10-app-role.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U meucofrinho -d meucofrinho"]
       interval: 5s
@@ -24,27 +40,53 @@ services:
   api:
     build: ../backend
     restart: unless-stopped
+    logging: *logging
     depends_on:
       postgres:
         condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: prod
       DATABASE_URL: jdbc:postgresql://postgres:5432/meucofrinho
-      DATABASE_USERNAME: meucofrinho
-      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      # No dia a dia, a API usa o usuário que só lê e grava dados.
+      DATABASE_USERNAME: meucofrinho_app
+      DATABASE_PASSWORD: ${APP_DB_PASSWORD}
+      # As migrações, na subida, rodam com o dono das tabelas.
+      FLYWAY_USERNAME: meucofrinho
+      FLYWAY_PASSWORD: ${POSTGRES_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?defina no .env}
+      MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:?defina no .env}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?defina no .env}
       TZ: America/Sao_Paulo
       # Heap até 75% do limite do contêiner.
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75
     mem_limit: 1g
+    # Menor privilégio também no contêiner: usuário sem root (Dockerfile), sistema de arquivos
+    # só de leitura (só /tmp gravável), sem nenhuma capability do Linux e sem como ganhar privilégio.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # "healthy" só quando o Spring respondeu UP (banco conectado e migrações aplicadas).
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health | grep -q UP"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
     # Também sem "ports": só o Caddy chega na API.
 
   caddy:
     image: caddy:2
     restart: unless-stopped
+    logging: *logging
+    security_opt:
+      - no-new-privileges:true
     depends_on:
-      - api
+      api:
+        condition: service_healthy
     ports:
       - "80:80"
       - "443:443"

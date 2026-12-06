@@ -42,6 +42,9 @@ class ApiDocumentationAndCorsTest {
         docs.extractingPath("$.paths['/api/v1/cards'].post.operationId").isEqualTo("cardCreate");
         docs.extractingPath("$.paths['/api/v1/purchases'].post.operationId").isEqualTo("purchaseCreate");
         docs.extractingPath("$.paths['/api/v1/auth/login'].post.operationId").isEqualTo("authLogin");
+        docs.extractingPath("$.paths['/api/v1/account'].delete.operationId").isEqualTo("accountDelete");
+        docs.extractingPath("$.paths['/api/v1/account/mfa/setup'].post.operationId").isEqualTo("mfaSetup");
+        docs.extractingPath("$.paths['/api/v1/account/mfa'].delete.requestBody").isNotNull();
         docs.extractingPath("$.paths['/api/v1/cards'].post.responses['201'].content['application/json']").isNotNull();
         docs.extractingPath("$.paths['/api/v1/cards'].get.parameters[*].name").asArray().contains("page", "size", "sort");
     }

@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.ComponentScan.Filter;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
@@ -26,8 +28,11 @@ import jakarta.validation.constraints.Size;
  * controllers = ... limita o teste a esse controller (sem ele, subiria também AuthController e
  * UserController, que precisam de beans que este teste não carrega).
  * addFilters = false desliga o Spring Security: aqui o foco é só o formato dos erros.
+ * excludeFilters tira os beans web do módulo auth (o interceptor de limite por IP e a configuração
+ * dele), que a fatia web carregaria e que dependem de configuração e do Clock.
  */
-@WebMvcTest(controllers = GlobalExceptionHandlerTest.FakeController.class)
+@WebMvcTest(controllers = GlobalExceptionHandlerTest.FakeController.class,
+        excludeFilters = @Filter(type = FilterType.REGEX, pattern = "com\\.meucofrinho\\.auth\\..*"))
 @AutoConfigureMockMvc(addFilters = false)
 @Import(GlobalExceptionHandlerTest.FakeController.class)
 class GlobalExceptionHandlerTest {

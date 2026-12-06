@@ -3,7 +3,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { Api } from '../api/generated/api';
-import { authLogin, authLogout, authRefresh, authRegister, userMe } from '../api/generated/functions';
+import { accountDelete, authLogin, authLogout, authRefresh, authRegister, userMe } from '../api/generated/functions';
 import { LoginRequest, RegisterRequest, TokenResponse, UserResponse } from '../api/generated/models';
 import { TokenStorage } from './token-storage';
 
@@ -47,6 +47,16 @@ export class AuthService {
     }
     await this.clearSession();
     await this.router.navigateByUrl('/login');
+  }
+
+  /**
+   * Exclui a conta e todos os dados (a API pede a senha de novo). Se a API recusar (senha errada),
+   * lança o erro e a sessão continua; se aceitar, encerra a sessão aqui e volta para o login.
+   */
+  async deleteAccount(password: string): Promise<void> {
+    await this.api.invoke(accountDelete, { body: { password } });
+    await this.clearSession();
+    await this.router.navigateByUrl('/login', { replaceUrl: true });
   }
 
   /** Roda antes da primeira tela (provideAppInitializer). Nunca lança: no pior caso, cai no login. */

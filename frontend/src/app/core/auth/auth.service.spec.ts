@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 
 import { provideApiConfiguration } from '../api/generated/api-configuration';
 import { AuthService } from './auth.service';
@@ -25,7 +25,8 @@ describe('AuthService', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideRouter([]),
+        // Rota vazia de login: logout e exclusão da conta navegam para ela.
+        provideRouter([{ path: 'login', children: [] }]),
         provideApiConfiguration(API),
         { provide: TokenStorage, useClass: InMemoryTokenStorage },
       ],
@@ -92,6 +93,37 @@ describe('AuthService', () => {
     http.expectOne(`${API}/api/v1/auth/refresh`).error(new ProgressEvent('error'));
 
     expect(await result).toBe(false);
+    expect(storage.token).toBe('refresh-1');
+  });
+
+  it('should end the session after the account is deleted', async () => {
+    const login = auth.login({ email: 'ana@email.com', password: 'segredo123' });
+    http.expectOne(`${API}/api/v1/auth/login`).flush(tokens(1));
+    await settle();
+    http.expectOne(`${API}/api/v1/users/me`).flush(user);
+    await login;
+
+    const deletion = auth.deleteAccount('segredo123');
+    const request = http.expectOne(`${API}/api/v1/account`);
+    expect(request.request.method).toBe('DELETE');
+    expect(request.request.body).toEqual({ password: 'segredo123' });
+    request.flush(null, { status: 204, statusText: 'No Content' });
+    await deletion;
+
+    expect(auth.isAuthenticated()).toBe(false);
+    expect(storage.token).toBeNull();
+    expect(TestBed.inject(Router).url).toBe('/login');
+  });
+
+  it('should keep the session when the API refuses to delete the account (wrong password)', async () => {
+    storage.token = 'refresh-1';
+
+    const deletion = auth.deleteAccount('errada');
+    http
+      .expectOne(`${API}/api/v1/account`)
+      .flush(JSON.stringify({ detail: 'Senha incorreta.' }), { status: 403, statusText: 'Forbidden' });
+
+    await expect(deletion).rejects.toBeDefined();
     expect(storage.token).toBe('refresh-1');
   });
 

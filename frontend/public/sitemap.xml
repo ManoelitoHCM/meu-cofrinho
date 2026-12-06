@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Só as páginas públicas. As telas do app ficam atrás do login. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://meu-cofrinho-app.web.app/cadastro</loc></url>
+  <url><loc>https://meu-cofrinho-app.web.app/login</loc></url>
+  <url><loc>https://meu-cofrinho-app.web.app/privacidade</loc></url>
+  <url><loc>https://meu-cofrinho-app.web.app/termos</loc></url>
+</urlset>

@@ -1,0 +1,30 @@
+// Texto longo de leitura (privacidade e termos): coluna estreita, boa no celular e no desktop.
+.legal {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 8px 4px 32px;
+  line-height: 1.55;
+}
+
+.updated {
+  color: var(--ion-color-medium);
+  font-size: 0.85rem;
+}
+
+h2 {
+  margin: 28px 0 8px;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+ul {
+  padding-inline-start: 20px;
+}
+
+li + li {
+  margin-top: 4px;
+}
+
+a {
+  color: var(--ion-color-primary);
+}
