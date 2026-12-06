@@ -8,10 +8,6 @@ import {
   IonContent,
   IonHeader,
   IonIcon,
-  IonItem,
-  IonLabel,
-  IonList,
-  IonNote,
   IonSkeletonText,
   IonText,
   IonTitle,
@@ -25,6 +21,7 @@ import { BudgetBarComponent } from '../../core/ui/budget-bar.component';
 import { addMonths } from '../../core/ui/dates';
 import { StatementMonthPipe } from '../../core/ui/statement-month.pipe';
 import { CategoryService } from '../categories/category.service';
+import { InvoiceItemsComponent } from './invoice-items.component';
 import { INVOICE_STATUS } from './invoice-labels';
 import { InvoiceService } from './invoice.service';
 
@@ -39,6 +36,7 @@ import { InvoiceService } from './invoice.service';
     DatePipe,
     StatementMonthPipe,
     BudgetBarComponent,
+    InvoiceItemsComponent,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -47,10 +45,6 @@ import { InvoiceService } from './invoice.service';
     IonButton,
     IonIcon,
     IonContent,
-    IonList,
-    IonItem,
-    IonLabel,
-    IonNote,
     IonBadge,
     IonSkeletonText,
     IonText,
@@ -68,10 +62,6 @@ import { InvoiceService } from './invoice.service';
     }
     .months strong::first-letter {
       text-transform: uppercase;
-    }
-    ion-note {
-      font-size: 0.95rem;
-      color: var(--ion-text-color, #000);
     }
     .summary {
       margin: 0 16px 8px;
@@ -130,27 +120,7 @@ import { InvoiceService } from './invoice.service';
         @if (current.items.length === 0) {
           <div class="empty-state"><p>Nada nesta fatura.</p></div>
         } @else {
-          <ion-list inset>
-            @for (item of current.items; track item.type + item.sourceId) {
-              <ion-item>
-                <ion-label>
-                  <h2>{{ item.description }}</h2>
-                  <p>
-                    {{ item.date | date: 'dd/MM' }}
-                    @if (item.categoryId && categoryNames().get(item.categoryId); as category) {
-                      · {{ category }}
-                    }
-                    @if (item.type === 'FIXED_EXPENSE') {
-                      · conta fixa
-                    } @else if (item.installmentCount && item.installmentCount > 1) {
-                      · parcela {{ item.installmentNumber }}/{{ item.installmentCount }}
-                    }
-                  </p>
-                </ion-label>
-                <ion-note slot="end" class="money">{{ item.amount | currency }}</ion-note>
-              </ion-item>
-            }
-          </ion-list>
+          <app-invoice-items [items]="current.items" [categoryNames]="categoryNames()" />
         }
       } @else if (invoice.error()) {
         <div class="ion-padding ion-text-center">

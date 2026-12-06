@@ -58,6 +58,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/projection/projection.page').then((m) => m.ProjectionPage),
       },
       {
+        path: 'projecao/:month',
+        title: 'Mês da projeção',
+        loadComponent: () =>
+          import('./features/projection/projection-month.page').then((m) => m.ProjectionMonthPage),
+      },
+      {
         path: 'cartoes',
         title: 'Cartões',
         loadComponent: () => import('./features/cards/cards.page').then((m) => m.CardsPage),

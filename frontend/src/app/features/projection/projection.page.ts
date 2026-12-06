@@ -1,15 +1,12 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, Injector, computed, inject, resource } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
-  IonAccordion,
-  IonAccordionGroup,
   IonButton,
   IonContent,
   IonHeader,
   IonItem,
-  IonLabel,
   IonList,
-  IonNote,
   IonRefresher,
   IonRefresherContent,
   IonSkeletonText,
@@ -21,7 +18,6 @@ import {
 
 import { Month } from '../../core/api/generated/models';
 import { problemMessage } from '../../core/api/problem-message';
-import { BudgetBarComponent } from '../../core/ui/budget-bar.component';
 import { reloadAndWait } from '../../core/ui/reload';
 import { StatementMonthPipe } from '../../core/ui/statement-month.pipe';
 import { InvoiceService } from '../invoices/invoice.service';
@@ -29,26 +25,22 @@ import { InvoiceService } from '../invoices/invoice.service';
 /**
  * Próximos 12 meses: quanto já está comprometido em cada um (parcelas + contas fixas).
  * Barras em CSS, sem biblioteca de gráfico: horizontais leem bem no celular.
- * Tocar num mês mostra o total por cartão e o uso do teto.
+ * Tocar num mês abre a tela do mês (/projecao/2027-03) com as compras e contas de cada cartão.
  */
 @Component({
   selector: 'app-projection',
   imports: [
     CurrencyPipe,
+    RouterLink,
     StatementMonthPipe,
-    BudgetBarComponent,
     IonHeader,
     IonToolbar,
     IonTitle,
     IonContent,
     IonRefresher,
     IonRefresherContent,
-    IonAccordionGroup,
-    IonAccordion,
     IonItem,
-    IonLabel,
     IonList,
-    IonNote,
     IonButton,
     IonSkeletonText,
     IonText,
@@ -70,7 +62,7 @@ import { InvoiceService } from '../invoices/invoice.service';
       border-radius: 2px;
       background: var(--swatch);
     }
-    ion-accordion-group {
+    .month-list {
       margin: 8px 16px 16px;
       border-radius: var(--app-radius);
       box-shadow: var(--app-shadow);
@@ -116,9 +108,6 @@ import { InvoiceService } from '../invoices/invoice.service';
       width: 2px;
       background: var(--ion-color-dark);
     }
-    .details {
-      padding: 0 16px 16px;
-    }
   `,
   template: `
     <ion-header>
@@ -139,51 +128,29 @@ import { InvoiceService } from '../invoices/invoice.service';
           <span style="--swatch: var(--ion-color-dark)">Teto</span>
         </div>
 
-        <ion-accordion-group>
+        <ion-list class="month-list" lines="full">
           @for (month of data.months; track month.statementMonth) {
-            <ion-accordion [value]="month.statementMonth">
-              <ion-item slot="header">
-                <div class="month">
-                  <div class="month-header">
-                    <strong>{{ month.statementMonth | statementMonth: 'short' }}</strong>
-                    <span class="money" [class.over]="month.budget?.overBudget">{{ month.total | currency }}</span>
-                  </div>
-                  <div class="track">
-                    <div
-                      class="cards"
-                      [class.over]="month.budget?.overBudget"
-                      [style.width.%]="percent(month.cardsTotal)"
-                    ></div>
-                    <div class="others" [style.width.%]="percent(month.otherFixedExpenses)"></div>
-                    @if (month.budget) {
-                      <div class="budget-mark" [style.left.%]="percent(month.budget.budget)"></div>
-                    }
-                  </div>
+            <ion-item button detail [routerLink]="['/projecao', month.statementMonth]">
+              <div class="month">
+                <div class="month-header">
+                  <strong>{{ month.statementMonth | statementMonth: 'short' }}</strong>
+                  <span class="money" [class.over]="month.budget?.overBudget">{{ month.total | currency }}</span>
                 </div>
-              </ion-item>
-              <div slot="content" class="details">
-                <ion-list lines="inset">
-                  @for (card of month.cards; track card.cardId) {
-                    <ion-item>
-                      <ion-label>{{ card.cardName }}</ion-label>
-                      <ion-note slot="end" class="money">{{ card.total | currency }}</ion-note>
-                    </ion-item>
+                <div class="track">
+                  <div
+                    class="cards"
+                    [class.over]="month.budget?.overBudget"
+                    [style.width.%]="percent(month.cardsTotal)"
+                  ></div>
+                  <div class="others" [style.width.%]="percent(month.otherFixedExpenses)"></div>
+                  @if (month.budget) {
+                    <div class="budget-mark" [style.left.%]="percent(month.budget.budget)"></div>
                   }
-                  @if (month.otherFixedExpenses > 0) {
-                    <ion-item>
-                      <ion-label>Contas fora do cartão</ion-label>
-                      <ion-note slot="end" class="money">{{ month.otherFixedExpenses | currency }}</ion-note>
-                    </ion-item>
-                  }
-                </ion-list>
-                @if (month.budget; as budget) {
-                  <p>Teto dos cartões</p>
-                  <app-budget-bar [budget]="budget" />
-                }
+                </div>
               </div>
-            </ion-accordion>
+            </ion-item>
           }
-        </ion-accordion-group>
+        </ion-list>
       } @else if (projection.error()) {
         <div class="ion-padding ion-text-center">
           <ion-text color="danger"><p>{{ errorMessage() }}</p></ion-text>
