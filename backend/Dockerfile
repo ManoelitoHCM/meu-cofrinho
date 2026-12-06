@@ -10,7 +10,7 @@ COPY src src
 # O cache do ~/.m2 evita baixar todas as dependências a cada deploy.
 RUN --mount=type=cache,target=/root/.m2 mvn -q -B package -DskipTests
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 # Não roda como root dentro do contêiner.
 RUN useradd --system --no-create-home app
 WORKDIR /app
