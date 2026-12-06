@@ -64,8 +64,8 @@ desligado até o passo 5. Uma vez:
 2. Na conta criada: Chaves › Adicionar chave › JSON. O arquivo baixa no computador.
 3. No GitHub: Settings › Environments › `production` › Add environment secret: nome
    `FIREBASE_SERVICE_ACCOUNT`, valor = conteúdo do JSON. **Apague o arquivo baixado.**
-4. Troque `[EMAIL DE CONTATO]` em `frontend/src/app/core/contact.ts` e no `SECURITY.md` (sem isso o
-   `check:release` barra a publicação).
+4. Confira o e-mail de contato em `frontend/src/app/core/contact.ts` e no `SECURITY.md` (com o marcador
+   `[EMAIL DE CONTATO]`, o `check:release` barra a publicação).
 5. Ligue a publicação: Settings › Secrets and variables › Actions › Variables › `FIREBASE_DEPLOY_ENABLED` = `true`.
 
 Se a chave vazar: apague-a no mesmo lugar do passo 2, crie outra e troque o segredo.

@@ -97,6 +97,6 @@ npm run deploy:web
 - **CSP** (`Content-Security-Policy` no `firebase.json`): só scripts do próprio site, e chamadas só para o site e para a API.
   Ao trocar a URL da API no `environment.ts`, troque também o `connect-src`; o `deploy:web` barra a publicação se esquecer.
   O build de produção não embute CSS crítico (`inlineCritical: false`), porque isso gera um script inline que a CSP bloqueia.
-- **Antes da primeira publicação com conteúdo novo:** troque `[EMAIL DE CONTATO]` em `src/app/core/contact.ts` e no `SECURITY.md`.
+- **E-mail de contato:** `src/app/core/contact.ts` e `SECURITY.md`. O `check:release` barra a publicação se voltar a ser o marcador `[EMAIL DE CONTATO]`.
 - SEO e compartilhamento: `src/index.html` (descrição e Open Graph), `public/robots.txt`, `public/sitemap.xml` e `public/og-image.png` (1200 x 630).
-- A API de produção ainda não está publicada: o site abre, mas o login responde "Sem conexão com o servidor". A URL fica em `src/environments/environment.ts`.
+- A URL da API de produção (Azure, `infra/README.md`) fica em `src/environments/environment.ts`.
