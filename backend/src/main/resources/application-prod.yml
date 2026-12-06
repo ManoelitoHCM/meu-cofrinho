@@ -23,8 +23,12 @@ app:
 
 # Atrás do proxy do Azure Container Apps: confia nos cabeçalhos X-Forwarded-* que ele manda (protocolo https,
 # IP real do cliente). O Tomcat só aceita esses cabeçalhos vindos de IPs internos, como o do proxy.
+# No Spring Boot 4.2, substitui o antigo server.forward-headers-strategy: native (D-148).
 server:
-  forward-headers-strategy: native
+  request:
+    header:
+      forwarded:
+        strategy: web-server
 
 # Documentação da API só em desenvolvimento.
 springdoc:
