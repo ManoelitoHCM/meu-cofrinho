@@ -267,7 +267,7 @@ import { formatInviteCode, isInviteCodeComplete } from './invite-code';
                 @if (busy()) {
                   <ion-spinner name="crescent" />
                 } @else {
-                  Entrar no casal
+                  Compartilhar
                 }
               </ion-button>
             </div>
