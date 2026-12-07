@@ -1,0 +1,401 @@
+# API do Meu Cofrinho
+
+API REST em JSON, versionada em `/api/v1`. Este documento explica as regras gerais e cada rota. A fonte da verdade
+é o contrato OpenAPI 3.1 que a própria API gera:
+
+- **Contrato:** [`frontend/openapi/api-docs.json`](../frontend/openapi/api-docs.json), atualizado com
+  `npm run api:update` (o front gera o cliente TypeScript a partir dele).
+- **Swagger UI:** http://localhost:8080/swagger-ui.html, só no perfil `dev` (desligado em produção).
+- **Exemplos prontos para rodar:** [`http/meu-cofrinho.http`](http/meu-cofrinho.http) (cliente HTTP do IntelliJ ou
+  extensão REST Client do VS Code), na ordem de uso.
+
+## Sumário
+
+- [Convenções](#convenções)
+- [Erros](#erros)
+- [Limites](#limites)
+- [Autenticação](#autenticação)
+- [Conta e verificação em duas etapas](#conta-e-verificação-em-duas-etapas)
+- [Cartões](#cartões)
+- [Categorias](#categorias)
+- [Compras](#compras)
+- [Faturas e projeção](#faturas-e-projeção)
+- [Contas fixas](#contas-fixas)
+- [Renda e planejamento](#renda-e-planejamento)
+- [Metas de viagem](#metas-de-viagem)
+- [Casal](#casal)
+
+## Convenções
+
+| Assunto | Regra |
+| --- | --- |
+| Endereço | Local: `http://localhost:8080`. Todas as rotas começam com `/api/v1` |
+| Autenticação | `Authorization: Bearer <accessToken>` em todas as rotas, menos as de `/auth` e `GET /categories/defaults` |
+| Dados de outra pessoa | Cada um só vê o que é seu. Um id de outra conta responde **404**, como se não existisse |
+| Dinheiro | Número em reais com até 2 casas: `1234.56`. Sem separador de milhar |
+| Datas | `AAAA-MM-DD` (`2026-12-07`). Meses de fatura e de planejamento: `AAAA-MM` (`2027-03`). Instantes em ISO-8601 UTC |
+| Criação | `201 Created`, com o recurso no corpo e o endereço dele no header `Location` |
+| Exclusão | `204 No Content`, sem corpo |
+| Listagens | `?page=0&size=20&sort=campo,asc`. Máximo de 100 por página. Cada listagem tem uma ordem padrão (indicada abaixo) |
+
+Resposta de uma listagem:
+
+```json
+{
+  "content": [ ... ],
+  "page": 0,
+  "size": 20,
+  "totalElements": 42,
+  "totalPages": 3
+}
+```
+
+## Erros
+
+Todo erro vem no formato **Problem Details** ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)), com
+`Content-Type: application/problem+json` e a mensagem em português, pronta para mostrar a quem usa o app:
+
+```json
+{
+  "type": "about:blank",
+  "title": "Regra de negócio violada",
+  "status": 422,
+  "detail": "A data da viagem já passou.",
+  "instance": "/api/v1/travel-goals"
+}
+```
+
+| Status | Quando |
+| --- | --- |
+| 400 | Dados inválidos. Vem com `errors`, o motivo de cada campo: `{"errors": {"name": "...", "dueDay": "..."}}`. Também para ordenação por campo que não existe |
+| 401 | Sem token, token vencido, e-mail ou senha errados, refresh token inválido. No login com duas etapas ligadas e sem `code`, o `type` é `urn:meu-cofrinho:problem:mfa-required` |
+| 403 | Senha errada numa ação que pede a senha de novo (excluir conta, desligar duas etapas). Nunca 401, porque para o app 401 quer dizer "sessão vencida" |
+| 404 | Recurso não existe ou é de outra pessoa |
+| 409 | Conflito com o estado atual (ex.: já está vinculado a alguém no casal) |
+| 411 / 413 | Corpo sem tamanho informado / corpo maior que 1 MB |
+| 422 | Regra de negócio (ex.: renda anual sem o mês em que entra) |
+| 429 | Muitas tentativas (login, cadastro, código do casal) |
+| 500 | Erro inesperado. A mensagem é genérica; o detalhe fica só no log |
+
+## Limites
+
+| O quê | Limite |
+| --- | --- |
+| Login e cadastro | 20 chamadas a cada 15 minutos por IP |
+| Login com senha errada | 5 erros seguidos travam o e-mail por 15 minutos |
+| Código do casal errado | 5 erros travam a pessoa por 15 minutos |
+| Corpo da requisição | 1 MB |
+| Senha | De 8 a 72 bytes (o limite do bcrypt) |
+
+## Autenticação
+
+O access token (JWT) vale **15 minutos**. O refresh token troca por um par novo e **deixa de valer** no mesmo
+instante. A sessão dura no máximo **30 dias** desde o login, por mais que seja renovada. Se um refresh token já
+trocado aparecer de novo (sinal de roubo), todas as sessões da pessoa são encerradas.
+
+| Método | Rota | Corpo | Resposta |
+| --- | --- | --- | --- |
+| POST | `/auth/register` | `RegisterRequest` | 201 `TokenResponse` |
+| POST | `/auth/login` | `LoginRequest` | 200 `TokenResponse` |
+| POST | `/auth/refresh` | `{"refreshToken": "..."}` | 200 `TokenResponse` |
+| POST | `/auth/logout` | `{"refreshToken": "..."}` | 204 (token inexistente ou já revogado também é 204) |
+
+**RegisterRequest**
+
+| Campo | Tipo | Obrigatório | Regras |
+| --- | --- | --- | --- |
+| `name` | texto | sim | até 100 caracteres |
+| `email` | texto | sim | e-mail válido, até 255 |
+| `password` | texto | sim | de 8 a 72 bytes |
+| `categories` | lista | não | chaves de `GET /categories/defaults` para já criar essas categorias |
+
+**LoginRequest:** `email`, `password` e, com duas etapas ligadas, `code` (os 6 dígitos do app autenticador ou um
+código de recuperação).
+
+**TokenResponse**
+
+```json
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiJ9...",
+  "refreshToken": "q1Vb...",
+  "tokenType": "Bearer",
+  "expiresIn": 900
+}
+```
+
+## Conta e verificação em duas etapas
+
+| Método | Rota | Corpo | Resposta |
+| --- | --- | --- | --- |
+| GET | `/users/me` | | 200 `{id, name, email}` |
+| DELETE | `/account` | `{"password": "..."}` | 204. Apaga a conta e todos os dados. Senha errada: 403 |
+| GET | `/account/mfa` | | 200 `{enabled, recoveryCodesLeft}` |
+| POST | `/account/mfa/setup` | | 200 `{secret, otpauthUri}`. Gera a chave para o app autenticador; ainda não liga |
+| POST | `/account/mfa/enable` | `{"code": "123456"}` | 200 `{recoveryCodes: [...]}`. Liga com o primeiro código e devolve 10 códigos de recuperação, mostrados uma vez só |
+| DELETE | `/account/mfa` | `{"password": "..."}` | 204. Desliga. Senha errada: 403 |
+
+## Cartões
+
+| Método | Rota | Resposta |
+| --- | --- | --- |
+| POST | `/cards` | 201 `CardResponse` |
+| GET | `/cards` | 200 página de `CardResponse`, por `name` |
+| GET | `/cards/{id}` | 200 `CardResponse` |
+| PUT | `/cards/{id}` | 200 `CardResponse` |
+| DELETE | `/cards/{id}` | 204. Com compras ou contas fixas no cartão: 409 |
+
+**CardRequest**
+
+| Campo | Tipo | Obrigatório | Regras |
+| --- | --- | --- | --- |
+| `name` | texto | sim | até 50 |
+| `brand` | `VISA`, `MASTERCARD`, `ELO`, `AMERICAN_EXPRESS`, `HIPERCARD`, `OTHER` | sim | |
+| `creditLimit` | dinheiro | sim | maior que zero |
+| `monthlyBudget` | dinheiro | não | o teto que a pessoa quer gastar por mês nesse cartão; não passa do limite |
+| `dueDay` | inteiro | sim | dia do vencimento, de 1 a 31 |
+| `closingDaysBeforeDue` | inteiro | sim | de 1 a 15: a fatura fecha esse número de dias antes do vencimento |
+
+A resposta repete os campos e acrescenta o `id`. Mudar o vencimento ou o fechamento recalcula em que fatura cai
+cada parcela.
+
+## Categorias
+
+| Método | Rota | Resposta |
+| --- | --- | --- |
+| GET | `/categories/defaults` | 200 `[{key, name, color}]`. **Pública:** a tela de cadastro usa para sugerir categorias |
+| POST | `/categories` | 201 `CategoryResponse` |
+| GET | `/categories` | 200 página de `CategoryResponse`, por `name` |
+| GET | `/categories/{id}` | 200 `CategoryResponse` |
+| PUT | `/categories/{id}` | 200 `CategoryResponse` |
+| DELETE | `/categories/{id}` | 204. As compras e contas dela ficam sem categoria |
+
+**CategoryRequest:** `name` (obrigatório, até 50) e `color` (opcional, `#RRGGBB`).
+
+## Compras
+
+| Método | Rota | Resposta |
+| --- | --- | --- |
+| POST | `/purchases` | 201 `PurchaseResponse`, com as parcelas |
+| GET | `/purchases` | 200 página de `PurchaseSummaryResponse`, mais recentes primeiro |
+| GET | `/purchases/{id}` | 200 `PurchaseResponse` |
+| PUT | `/purchases/{id}` | 200 `PurchaseResponse` (as parcelas são recalculadas) |
+| DELETE | `/purchases/{id}` | 204 |
+
+**PurchaseRequest**
+
+| Campo | Tipo | Obrigatório | Regras |
+| --- | --- | --- | --- |
+| `cardId` | uuid | sim | cartão da própria pessoa |
+| `categoryId` | uuid | não | |
+| `description` | texto | sim | até 100 |
+| `totalAmount` | dinheiro | sim | maior que zero |
+| `installmentCount` | inteiro | sim | de 1 a 24 |
+| `purchaseDate` | data | sim | |
+
+O valor é dividido em centavos inteiros e a sobra vai para a última parcela (R$ 100,00 em 3x: 33,33 + 33,33 +
+33,34). A primeira fatura depende da data da compra e do fechamento do cartão.
+
+```json
+{
+  "id": "6f1c...",
+  "cardId": "a2b9...",
+  "categoryId": null,
+  "description": "Geladeira",
+  "totalAmount": 100.00,
+  "installmentCount": 3,
+  "purchaseDate": "2026-12-07",
+  "installments": [
+    { "number": 1, "amount": 33.33, "statementMonth": "2027-01" },
+    { "number": 2, "amount": 33.33, "statementMonth": "2027-02" },
+    { "number": 3, "amount": 33.34, "statementMonth": "2027-03" }
+  ]
+}
+```
+
+**Listagem:**
+
+- **Filtros:** `?cardId=` e `?categoryId=`, que podem ir juntos, ou `?withoutCategory=true` no lugar da categoria (os dois juntos: 422).
+- **Ordenação:** só `purchaseDate`, `totalAmount` ou `description`, com `,asc` ou `,desc`. O desempate é sempre
+  pelo `id`, para a rolagem infinita não repetir nem pular compras.
+- **Cada item** traz ainda `installmentAmount` (valor da parcela) e `firstStatementMonth` (mês da primeira fatura).
+
+**Idempotency-Key (opcional, só no POST):** o app gera um valor único por tentativa (um UUID, até 100 caracteres) e o
+repete se precisar reenviar. A compra é criada uma vez só, e o reenvio devolve a mesma compra.
+
+## Faturas e projeção
+
+| Método | Rota | Resposta |
+| --- | --- | --- |
+| GET | `/cards/{cardId}/invoices/current` | 200 `InvoiceResponse`: a fatura que está recebendo as compras de hoje |
+| GET | `/cards/{cardId}/invoices/{statementMonth}` | 200 `InvoiceResponse` de um mês (`2027-03`) |
+| GET | `/invoices/current/categories` | 200 total por categoria das faturas vigentes de todos os cartões |
+| GET | `/invoices/projection?months=12` | 200 as próximas faturas somadas por mês, de 1 a 24 meses (padrão 12) |
+
+**InvoiceResponse:**
+
+- **Identificação e datas:** `cardId`, `cardName`, `statementMonth`, `closingDate`, `dueDate`.
+- **`status`:** `CLOSED` (já fechou), `OPEN` (recebendo compras) ou `FUTURE` (só parcelas de compras já feitas).
+- **`total`** da fatura.
+- **`budget`:** a situação do teto, `{budget, remaining, usagePercent, overBudget}`. Vem `null` sem teto.
+- **`limit`:** `{creditLimit, used, available}`.
+- **`items`:** cada lançamento (`PURCHASE` ou `FIXED_EXPENSE`), com o número da parcela.
+
+**Projeção:** para cada mês, `total`, `cardsTotal`, as contas pagas fora do cartão (`otherFixedExpenses`), o teto somado
+(`budget`) e o total de cada cartão (`cards`).
+
+## Contas fixas
+
+| Método | Rota | Resposta |
+| --- | --- | --- |
+| POST | `/fixed-expenses` | 201 `FixedExpenseResponse` |
+| GET | `/fixed-expenses` | 200 página de `FixedExpenseResponse`, por `name` |
+| GET | `/fixed-expenses/{id}` | 200 `FixedExpenseResponse` |
+| PUT | `/fixed-expenses/{id}` | 200 `FixedExpenseResponse` |
+| DELETE | `/fixed-expenses/{id}` | 204 |
+
+**FixedExpenseRequest**
+
+| Campo | Tipo | Obrigatório | Regras |
+| --- | --- | --- | --- |
+| `name` | texto | sim | até 50 |
+| `amount` | dinheiro | sim | maior que zero |
+| `dueDay` | inteiro | sim | de 1 a 31 |
+| `frequency` | `MONTHLY` ou `YEARLY` | sim | |
+| `dueMonth` | inteiro | só em `YEARLY` | de 1 a 12 |
+| `startMonth` | `AAAA-MM` | sim | |
+| `endMonth` | `AAAA-MM` | não | sem ele, não acaba |
+| `cardId` | uuid | não | com cartão, entra na fatura dele; sem cartão, é paga fora (boleto, débito) |
+| `categoryId` | uuid | não | |
+
+## Renda e planejamento
+
+| Método | Rota | Resposta |
+| --- | --- | --- |
+| POST | `/incomes` | 201 `IncomeResponse` |
+| GET | `/incomes` | 200 página de `IncomeResponse`, por `name` |
+| GET | `/incomes/{id}` | 200 `IncomeResponse` |
+| PUT | `/incomes/{id}` | 200 `IncomeResponse` |
+| DELETE | `/incomes/{id}` | 204 |
+| GET | `/incomes/estimate?type=GROSS_SALARY&salary=6000.00` | 200 `IncomeEstimate`: a conta do salário bruto, de uma parcela do 13º ou das férias |
+| GET | `/planning?months=12` | 200 `PlanningResponse`: a sobra de cada mês, de 1 a 24 meses (padrão 12) |
+| PUT | `/planning/savings-goal` | 200 `SavingsGoalResponse`: cria ou troca a meta de guardar |
+| DELETE | `/planning/savings-goal` | 204 (sem meta também é 204) |
+
+**IncomeRequest**
+
+| Campo | Tipo | Obrigatório | Regras |
+| --- | --- | --- | --- |
+| `name` | texto | sim | até 50 |
+| `amount` | dinheiro | sim | maior que zero: o valor líquido em `NET`; nos outros tipos, o salário bruto mensal |
+| `type` | ver abaixo | não (padrão `NET`) | precisa combinar com a frequência |
+| `frequency` | `MONTHLY` ou `YEARLY` | sim | |
+| `paymentMonth` | inteiro | só em `YEARLY` | de 1 a 12 (ex.: 12 para a 2ª parcela do 13º) |
+| `startMonth` | `AAAA-MM` | sim | |
+| `endMonth` | `AAAA-MM` | não | não pode ser antes do início |
+| `vacationDays` | inteiro | só em `VACATION` | de 5 a 30 |
+| `soldVacationDays` | inteiro | não (padrão 0) | de 0 a 10, só em `VACATION`; com `vacationDays`, no máximo 30 |
+
+| `type` | Frequência | O que entra no mês |
+| --- | --- | --- |
+| `NET` | qualquer | o próprio `amount` (PJ, autônomo, ou quem já sabe o líquido) |
+| `GROSS_SALARY` | `MONTHLY` | o salário menos INSS e IR |
+| `THIRTEENTH_FIRST` | `YEARLY` | metade do salário, sem desconto |
+| `THIRTEENTH_SECOND` | `YEARLY` | a outra metade, menos o INSS e o IR do 13º inteiro |
+| `THIRTEENTH_SINGLE` | `YEARLY` | o 13º inteiro menos INSS e IR |
+| `VACATION` | `YEARLY` | o que as férias somam ao mês: terço, abono dos dias vendidos, INSS e IR a mais (ou a menos) |
+
+Tipo que não combina com a frequência, ou dias de férias inválidos: 422.
+
+A resposta acrescenta `netAmount` (o que entra de fato, e é ele que conta na sobra) e devolve `vacationDays` e
+`soldVacationDays` nas férias (`null` nos outros tipos).
+
+**IncomeEstimate:** `GET /incomes/estimate` recebe `type` (menos `NET`, que dá 422), `salary` (maior que zero) e, nas
+férias, `vacationDays` e `soldVacationDays`. Usa as tabelas de 2026: INSS progressivo, IR com o desconto simplificado
+quando vale mais (só no mensal; o 13º tem tributação exclusiva) e a redução da Lei 15.270/2025. É uma estimativa, sem
+dependentes nem outros descontos.
+
+```json
+{ "grossAmount": 3000.00, "inss": 641.51, "incomeTax": 385.10, "netAmount": 1973.39,
+  "vacationBonus": null, "vacationAllowance": null }
+```
+
+Nas férias (`type=VACATION&salary=6000.00&vacationDays=20&soldVacationDays=10`), `vacationBonus` é o terço dos dias de
+descanso e `vacationAllowance`, o abono dos dias vendidos (com o terço deles). `inss` e `incomeTax` são a diferença
+para um mês normal: o IR pode sair negativo, porque as férias têm o imposto calculado à parte.
+
+```json
+{ "grossAmount": 4000.00, "inss": 186.67, "incomeTax": -262.65, "netAmount": 4075.98,
+  "vacationBonus": 1333.33, "vacationAllowance": 2666.67 }
+```
+
+**SavingsGoalRequest:** `mode` (`AMOUNT` em reais ou `PERCENT` da renda do mês) e `value` (maior que zero; até 100
+no `PERCENT`).
+
+**PlanningResponse:**
+
+- **`savingsGoal`:** a meta de guardar, ou `null` sem meta.
+- **`months`:** para cada mês:
+  - `income`: a renda líquida;
+  - `committed`: o que está comprometido (faturas que fecham no mês e contas fora do cartão);
+  - `savingsTarget`: quanto guardar;
+  - `leftover = income − committed`;
+  - `freeToSpend = leftover − savingsTarget`.
+
+## Metas de viagem
+
+| Método | Rota | Resposta |
+| --- | --- | --- |
+| POST | `/travel-goals` | 201 `TravelGoalResponse` |
+| GET | `/travel-goals` | 200 página de `TravelGoalResponse`, por `travelDate` e `name` |
+| GET | `/travel-goals/{id}` | 200 `TravelGoalResponse` |
+| PUT | `/travel-goals/{id}` | 200 `TravelGoalResponse` |
+| DELETE | `/travel-goals/{id}` | 204, com os aportes |
+| POST | `/travel-goals/{goalId}/deposits` | 201 `{id, amount, depositDate}` |
+| GET | `/travel-goals/{goalId}/deposits` | 200 página de aportes, mais recentes primeiro |
+| DELETE | `/travel-goals/{goalId}/deposits/{id}` | 204 |
+
+**TravelGoalRequest:** `name` (até 50), `targetAmount` (maior que zero) e `travelDate` (não pode ter passado; na
+edição, só se a data mudar). **TravelDepositRequest:** `amount` (maior que zero) e `depositDate` (não pode ser
+futura).
+
+**TravelGoalResponse:** além dos campos enviados, traz:
+
+- **Valores:** `saved` (soma dos aportes), `remaining` e `savedThisMonth`.
+- **`monthlyAmount`:** o que falta dividido pelos meses até o mês anterior ao da viagem, arredondado para cima.
+- **`monthsLeft`.**
+- **`status`:** `ACTIVE`, `REACHED` (juntou tudo) ou `EXPIRED` (a data passou).
+
+## Casal
+
+Nenhuma rota recebe o id do parceiro: ele vem do vínculo de quem está logado. A única coisa compartilhável é o
+**total gasto do mês**, e cada um decide se mostra o seu (começa desligado).
+
+| Método | Rota | Corpo | Resposta |
+| --- | --- | --- | --- |
+| GET | `/couple` | | 200 `CoupleResponse` |
+| POST | `/couple/invite` | | 201 `{code, expiresAt}`: código de uso único, válido por 24 horas. Gerar outro troca o anterior. 409 se já tiver parceiro |
+| DELETE | `/couple/invite` | | 204: cancela o convite em aberto |
+| POST | `/couple/join` | `{"code": "ABCD-EFGH"}` | 200 `CoupleResponse`. Aceita minúsculas e sem traço. Código errado, vencido ou já usado: 422. Depois de 5 erros: 429 |
+| PUT | `/couple/sharing` | `{"shareMonthlyTotal": true}` | 200 `CoupleResponse`. 409 sem vínculo |
+| DELETE | `/couple` | | 204: desfaz o vínculo para os dois |
+
+**CoupleResponse**
+
+```json
+{
+  "linked": true,
+  "partnerName": "Ana",
+  "sharingMonthlyTotal": true,
+  "partnerSharingMonthlyTotal": false,
+  "inviteExpiresAt": null,
+  "month": {
+    "month": "2026-12",
+    "myTotal": 1200.00,
+    "partnerTotal": null,
+    "coupleTotal": null
+  }
+}
+```
+
+`partnerTotal` só vem quando o parceiro compartilha, e `coupleTotal` só quando os dois totais estão à vista. Sem
+vínculo, `linked` é `false`, `month` é `null` e `inviteExpiresAt` mostra até quando vale o convite em aberto.

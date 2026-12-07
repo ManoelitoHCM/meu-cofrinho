@@ -1,112 +1,134 @@
 # Meu Cofrinho
 
-App de controle de gastos no cartão de crédito: teto mensal, compras parceladas, projeção de 12 faturas, planejamento da sobra de cada mês metas de viagem e o total do mês compartilhado com o parceiro.
+[![CI/CD](https://github.com/ManoelitoHCM/meu-cofrinho/actions/workflows/ci.yml/badge.svg)](https://github.com/ManoelitoHCM/meu-cofrinho/actions/workflows/ci.yml)
 
-## Estrutura
+Controle de gastos no cartão de crédito para quem parcela. Você lança a compra uma vez e o app mostra onde cada
+parcela cai, quanto da fatura já está comprometido nos próximos meses e quanto sobra do salário depois de tudo.
+
+**Site:** https://meu-cofrinho-app.web.app · **Android:** em preparação para a Play Store
+
+## O que o app faz
+
+- **Cartões:**
+  - Limite, teto mensal de gastos, dia do vencimento e quantos dias antes dele a fatura fecha.
+  - A fatura do mês com cada lançamento, o limite usado e quanto falta para o teto.
+- **Compras parceladas:**
+  - Até 24 vezes, com a prévia das parcelas antes de salvar.
+  - Filtro por cartão e categoria, ordenação por data, valor ou nome, e o total por categoria.
+- **Projeção:** as próximas 12 faturas somadas mês a mês, com as contas fixas. Tocar num mês abre os lançamentos dele.
+- **Contas fixas:** mensais ou anuais, no cartão ou pagas fora dele (boleto, débito).
+- **Planejamento:**
+  - Renda líquida, ou o salário bruto de CLT, com INSS e IR descontados pelas tabelas de 2026.
+  - 13º por parcela (1ª, 2ª ou única) e férias com o terço e o abono dos dias vendidos, calculados pelo salário bruto.
+  - Meta de guardar, a sobra de cada mês e um simulador de juros compostos.
+- **Metas de viagem:** valor, data e aportes, com a parcela do mês comparada com o que sobra no planejamento.
+- **Casal:** vínculo por código de convite. Cada um decide se mostra o próprio total gasto no mês, e nada além disso é compartilhado.
+- **Conta:**
+  - Verificação em duas etapas (app autenticador) e exclusão da conta com todos os dados.
+  - Funciona como PWA e como app Android.
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    android["App Android<br/>(Capacitor)"] -- "HTTPS + JWT" --> api
+    web["Site<br/>(Firebase Hosting)"] -- "HTTPS + JWT" --> api
+    api["API Spring Boot<br/>(Azure Container Apps)"] --> db[("PostgreSQL 17<br/>(Azure)")]
+    ci["GitHub Actions"] -- "imagem no GHCR" --> api
+    ci -- "build do site" --> web
+```
+
+O backend é um **monólito modular**: um pacote por domínio (`card`, `purchase`, `invoice`, `planning`, `travel`,
+`couple`...), com as fronteiras entre eles verificadas por teste (Spring Modulith). As compras usam Ports & Adapters,
+porque concentram a regra mais delicada (parcelas e ciclo da fatura); o resto segue o caminho simples
+controller → service → repository.
+
+| Camada | Tecnologias |
+| --- | --- |
+| Backend | Java 21, Spring Boot 4, Spring Security (JWT), Spring Data JPA, Spring Modulith, Flyway, PostgreSQL 17, springdoc (OpenAPI) |
+| Frontend | Angular 22 (standalone, zoneless, signals, `resource()`), Ionic 9, Capacitor 9, cliente da API gerado do OpenAPI |
+| Testes | JUnit 5, Testcontainers (PostgreSQL de verdade), MockMvcTester, Vitest, Playwright para checagem no navegador |
+| Infra | Docker, Azure Container Apps, Azure Database for PostgreSQL, Firebase Hosting, GitHub Actions (login no Azure por OIDC, sem senha guardada), Dependabot |
+
+## Destaques técnicos
+
+- **Dinheiro sempre em `BigDecimal`**, com uma regra só de arredondamento. As parcelas são divididas em centavos inteiros e a sobra vai para a última.
+- **O tempo vem de um `Clock` injetado** (fuso de São Paulo): as regras de fatura e de projeção são testadas em qualquer data.
+- **Contrato primeiro:**
+  - A API gera o OpenAPI e o front gera dele o cliente TypeScript.
+  - Mudou um campo, o compilador do front acusa.
+- **Segurança:**
+  - Access token de 15 minutos e refresh token girado a cada uso, com detecção de reuso. A sessão dura no máximo 30 dias.
+  - Verificação em duas etapas com segredo cifrado (AES-GCM).
+  - Limites de tentativa por e-mail e por IP. Toda consulta é filtrada pelo dono, e o id de outra pessoa dá 404.
+  - Testes de ataque: token forjado, vencido ou adulterado, SQL injection, mass assignment e vazamento de dados internos.
+  - Cada recurso tem testes de acesso aos dados de outra conta.
+  - CSP sem script inline no site. No Android, o refresh token é cifrado com chave do Keystore.
+- **Banco versionado** com Flyway e regras de integridade no próprio banco: o vínculo do casal, por exemplo, só existe com as duas linhas, garantidas por uma chave estrangeira adiada.
+- **Publicação contínua:**
+  - Todo push roda os testes.
+  - Na `main`, só a parte que mudou é publicada: a API como imagem no GHCR e o site no Firebase.
+
+## Documentação
+
+| Documento | Conteúdo |
+| --- | --- |
+| [backend/API.md](backend/API.md) | Todas as rotas da API, formatos, erros e limites |
+| [frontend/README.md](frontend/README.md) | Scripts do front, cliente gerado, PWA, Android e publicação do site |
+| [frontend/PLAY_STORE.md](frontend/PLAY_STORE.md) | Passo a passo da publicação na Play Store |
+| [infra/README.md](infra/README.md) | Produção no Azure: instalação, custos, rollback, backup e incidentes |
+| [SECURITY.md](SECURITY.md) | Como relatar uma falha de segurança |
+
+## Como rodar
+
+**Pré-requisitos:** JDK 21, Maven 3.9+, Docker (banco local e testes) e Node 22+.
+
+```bash
+docker compose up -d                 # PostgreSQL local
+
+cd backend
+mvn spring-boot:run                  # API em http://localhost:8080
+
+cd frontend
+npm install
+npm start                            # app em http://localhost:4200
+```
+
+Crie uma conta em http://localhost:4200/cadastro. Com a API rodando:
+
+- **Swagger:** http://localhost:8080/swagger-ui.html (só em desenvolvimento).
+- **Saúde da API:** http://localhost:8080/actuator/health.
+- **Requisições de exemplo:** [`backend/http/meu-cofrinho.http`](backend/http/meu-cofrinho.http).
+
+### Testes
+
+```bash
+cd backend && mvn verify                     # unitários e integração (precisa do Docker)
+cd frontend && npm test -- --watch=false     # Vitest
+```
+
+### Estrutura
 
 ```
 backend/    API REST (Java 21, Spring Boot, PostgreSQL, Flyway)
-frontend/   App Ionic + Angular (web e Android)
-infra/      Produção no Azure: script que cria a infraestrutura e manual de operação
+frontend/   App Ionic + Angular: web (PWA) e Android (Capacitor)
+infra/      Script que cria a produção no Azure e o manual de operação
+.github/    CI/CD e Dependabot
 ```
 
-Produção: a API roda no Azure Container Apps com PostgreSQL do Azure, e o site no Firebase Hosting. O CI/CD
-(`.github/workflows/ci.yml`) testa tudo e, na `main`, publica a parte que mudou.
-Operação (instalação, rollback, backup, incidentes): [infra/README.md](infra/README.md).
-Como relatar uma falha de segurança: [SECURITY.md](SECURITY.md).
+## Configuração de produção
 
-## Pré-requisitos
+O perfil `prod` lê tudo de variáveis de ambiente (o [`infra/azure-setup.sh`](infra/azure-setup.sh) configura todas):
 
-- JDK 21
-- Maven 3.9+
-- Docker Desktop (banco local e testes de integração)
-- Node 22+ (frontend)
+- **Banco:** `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`.
+- **Migrações:** `FLYWAY_USERNAME` e `FLYWAY_PASSWORD`, um usuário separado, só para elas.
+- **Chaves:** `JWT_SECRET` e `MFA_ENCRYPTION_KEY`, 32 bytes em Base64 cada: `openssl rand -base64 32`.
+- **CORS:** `CORS_ALLOWED_ORIGINS`.
 
-## Rodando o backend
+A API se recusa a subir com configuração fraca: chave curta ou `*` no CORS.
 
-```bash
-docker compose up -d          # sobe o Postgres local
-cd backend
-mvn spring-boot:run           # API em http://localhost:8080
-```
+## Autor
 
-Checagem de saúde: http://localhost:8080/actuator/health
+Feito por **Manoelito Holanda** ([@ManoelitoHCM](https://github.com/ManoelitoHCM)).
 
-Documentação interativa (só no perfil `dev`): http://localhost:8080/swagger-ui.html
-
-Requisições de exemplo, na ordem de uso: `backend/http/meu-cofrinho.http` (cliente HTTP do IntelliJ ou extensão REST Client do VS Code).
-
-## Rodando o frontend
-
-```bash
-cd frontend
-npm install
-npm start                     # http://localhost:4200
-```
-
-Com o backend rodando, crie uma conta em `/cadastro` ou entre em `/login`. A sessão sobrevive a recarregar a página (o refresh token fica no navegador; no app Android, cifrado com chave do Keystore).
-
-Versão web publicada (só o front por enquanto; a API ainda não): https://meu-cofrinho-app.web.app
-
-Detalhes em [frontend/README.md](frontend/README.md).
-
-## Testes
-
-```bash
-cd backend
-mvn verify                    # precisa do Docker rodando (Testcontainers)
-```
-
-## Perfis
-
-| Perfil | Quando | Banco |
-| --- | --- | --- |
-| `dev` (padrão) | máquina local | Postgres do `docker-compose.yml` |
-| `prod` | servidor | variáveis `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `FLYWAY_USERNAME`, `FLYWAY_PASSWORD`, `JWT_SECRET`, `MFA_ENCRYPTION_KEY` e `CORS_ALLOWED_ORIGINS` (o `infra/azure-setup.sh` configura todas) |
-
-A API não sobe com configuração insegura: `JWT_SECRET` com menos de 32 bytes, `MFA_ENCRYPTION_KEY` com tamanho
-diferente de 32 bytes ou `*` no `CORS_ALLOWED_ORIGINS`.
-
-## Autenticação
-
-| Método | Rota | Descrição |
-| --- | --- | --- |
-| POST | `/api/v1/auth/register` | Cria a conta e devolve os tokens |
-| POST | `/api/v1/auth/login` | Devolve access token (15 min) e refresh token. Com duas etapas ligadas, sem o campo `code` responde 401 do tipo `urn:meu-cofrinho:problem:mfa-required` |
-| POST | `/api/v1/auth/refresh` | Troca o refresh token por um par novo (o antigo deixa de valer). A sessão dura no máximo 30 dias desde o login |
-| POST | `/api/v1/auth/logout` | Revoga o refresh token |
-| GET | `/api/v1/users/me` | Dados do usuário logado (`Authorization: Bearer <access token>`) |
-| DELETE | `/api/v1/account` | Exclui a conta e todos os dados (corpo: `{"password": "..."}`) |
-| GET | `/api/v1/account/mfa` | Situação da verificação em duas etapas |
-| POST | `/api/v1/account/mfa/setup` | Gera a chave para o app autenticador (ainda não liga) |
-| POST | `/api/v1/account/mfa/enable` | Liga com o primeiro código e devolve 10 códigos de recuperação |
-| DELETE | `/api/v1/account/mfa` | Desliga (corpo: `{"password": "..."}`) |
-
-Login e cadastro aceitam até 20 chamadas a cada 15 minutos por IP; o login trava o e-mail depois de 5 erros seguidos.
-Ações sem volta pedem a senha de novo e respondem 403 se ela estiver errada.
-
-## Recursos
-
-Todas as rotas exigem `Authorization: Bearer <access token>` e só enxergam os dados do usuário logado.
-
-| Recurso | Rotas |
-| --- | --- |
-| Cartões | `POST/GET /api/v1/cards`, `GET/PUT/DELETE /api/v1/cards/{id}` |
-| Categorias | `POST/GET /api/v1/categories`, `GET/PUT/DELETE /api/v1/categories/{id}` |
-| Compras | `POST/GET /api/v1/purchases`, `GET/PUT/DELETE /api/v1/purchases/{id}` |
-| Contas fixas | `POST/GET /api/v1/fixed-expenses`, `GET/PUT/DELETE /api/v1/fixed-expenses/{id}` |
-| Faturas | `GET /api/v1/cards/{cardId}/invoices/current`, `GET /api/v1/cards/{cardId}/invoices/{2027-03}`, `GET /api/v1/invoices/current/categories` |
-| Projeção | `GET /api/v1/invoices/projection?months=12` |
-| Renda | `POST/GET /api/v1/incomes`, `GET/PUT/DELETE /api/v1/incomes/{id}` |
-| Planejamento | `GET /api/v1/planning?months=12`, `PUT/DELETE /api/v1/planning/savings-goal` |
-| Metas de viagem | `POST/GET /api/v1/travel-goals`, `GET/PUT/DELETE /api/v1/travel-goals/{id}`, `POST/GET /api/v1/travel-goals/{id}/deposits`, `DELETE /api/v1/travel-goals/{id}/deposits/{depositId}` |
-| Casal | `GET/DELETE /api/v1/couple`, `POST/DELETE /api/v1/couple/invite`, `POST /api/v1/couple/join`, `PUT /api/v1/couple/sharing` |
-
-Listagens aceitam `?page=0&size=20&sort=name,asc` (máximo de 100 itens por página).
-Compras aceitam também `?cardId=`, `?categoryId=` ou `?withoutCategory=true`, ordenação só por `purchaseDate`, `totalAmount` ou `description` (com desempate pelo `id`) e o header opcional `Idempotency-Key` no POST.
-
-Gerar `JWT_SECRET` e `MFA_ENCRYPTION_KEY` para produção (32 bytes em Base64, um diferente para cada):
-
-```bash
-openssl rand -base64 32
-```
+O código está aberto para consulta. Todos os direitos reservados: não há licença de uso.
