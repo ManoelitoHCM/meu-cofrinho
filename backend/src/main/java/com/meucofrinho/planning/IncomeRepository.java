@@ -15,4 +15,6 @@ interface IncomeRepository extends JpaRepository<Income, UUID> {
     List<Income> findAllByUserId(UUID userId);
 
     Optional<Income> findByIdAndUserId(UUID id, UUID userId);
+
+    long countByUserId(UUID userId);
 }

@@ -84,7 +84,8 @@ if quietly az postgres flexible-server show -g "$RESOURCE_GROUP" -n "$DB_SERVER"
       --admin-password "$DB_OWNER_PASSWORD" --only-show-errors >/dev/null
   fi
 else
-  # --public-access 0.0.0.0: aceita conexões só de dentro do Azure (o Container App), sempre com TLS e senha.
+  # --public-access 0.0.0.0: aceita conexões de qualquer serviço do Azure, inclusive de outras assinaturas,
+  # e não só do nosso Container App. O que protege é a senha forte e o TLS (ver "Rede do banco" no infra/README.md).
   az postgres flexible-server create -g "$RESOURCE_GROUP" -n "$DB_SERVER" -l "$LOCATION" \
     --tier Burstable --sku-name Standard_B1ms --storage-size 32 --version 17 \
     --admin-user "$DB_OWNER" --admin-password "$DB_OWNER_PASSWORD" \

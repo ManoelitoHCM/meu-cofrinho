@@ -1494,6 +1494,16 @@
           "Mfa"
         ],
         "operationId": "mfaSetup",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordConfirmationRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -2819,6 +2829,18 @@
           "password"
         ]
       },
+      "PasswordConfirmationRequest": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "password"
+        ]
+      },
       "MfaSetupResponse": {
         "type": "object",
         "properties": {
@@ -3612,18 +3634,6 @@
         "required": [
           "enabled",
           "recoveryCodesLeft"
-        ]
-      },
-      "PasswordConfirmationRequest": {
-        "type": "object",
-        "properties": {
-          "password": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        "required": [
-          "password"
         ]
       }
     },

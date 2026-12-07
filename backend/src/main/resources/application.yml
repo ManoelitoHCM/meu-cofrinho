@@ -38,6 +38,10 @@ app:
     rate-limit:
       max-requests: 20
       window: 15m
+    # Rotas com login: no máximo 300 chamadas por usuário a cada minuto. Só um script em loop chega perto.
+    user-rate-limit:
+      max-requests: 300
+      window: 1m
     mfa:
       # Nome que aparece no app autenticador.
       issuer: Meu Cofrinho

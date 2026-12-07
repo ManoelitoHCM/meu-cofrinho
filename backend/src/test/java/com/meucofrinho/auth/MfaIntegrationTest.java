@@ -38,6 +38,8 @@ class MfaIntegrationTest {
 
     private String email;
     private String authorization;
+    /** Refresh token da sessão aberta no cadastro: a mesma do access token acima. */
+    private String refreshToken;
     /** Segredo Base32 do último setup do teste. */
     private String setupSecret;
 
@@ -47,6 +49,40 @@ class MfaIntegrationTest {
         MvcTestResult registration = post("/api/v1/auth/register",
                 "{\"name\":\"Ana\",\"email\":\"%s\",\"password\":\"%s\"}".formatted(email, PASSWORD), null);
         authorization = "Bearer " + read(registration, "$.accessToken");
+        refreshToken = read(registration, "$.refreshToken");
+    }
+
+    /** Sem a senha, quem roubou um access token não liga o MFA com o app dele (D-173). */
+    @Test
+    void shouldRequirePasswordForSetup() {
+        assertThat(post("/api/v1/account/mfa/setup", "", authorization)).hasStatus(400);
+        assertThat(setup("senha-errada-123"))
+                .hasStatus(403)
+                .bodyJson().extractingPath("$.detail").isEqualTo("Senha incorreta.");
+        assertThat(mvc.get().uri("/api/v1/account/mfa").header(HttpHeaders.AUTHORIZATION, authorization))
+                .bodyJson().isLenientlyEqualTo("{\"enabled\":false}");
+    }
+
+    /** Ligar o MFA derruba as outras sessões, e o aparelho que ligou continua logado (D-174). */
+    @Test
+    void shouldEndOtherSessionsWhenEnabling() throws Exception {
+        String otherDevice = read(login(null), "$.refreshToken");
+
+        enableMfa();
+
+        assertThat(refresh(otherDevice)).hasStatus(401);
+        assertThat(refresh(refreshToken)).hasStatusOk();
+    }
+
+    @Test
+    void shouldEndOtherSessionsWhenDisabling() throws Exception {
+        byte[] secret = enableMfa();
+        String otherDevice = read(login(codeAt(secret, 1)), "$.refreshToken");
+
+        assertThat(disable(PASSWORD)).hasStatus(204);
+
+        assertThat(refresh(otherDevice)).hasStatus(401);
+        assertThat(refresh(refreshToken)).hasStatusOk();
     }
 
     @Test
@@ -58,7 +94,7 @@ class MfaIntegrationTest {
 
     @Test
     void shouldReturnSecretAndOtpauthUriOnSetup() throws Exception {
-        MvcTestResult setup = post("/api/v1/account/mfa/setup", "", authorization);
+        MvcTestResult setup = setup(PASSWORD);
 
         assertThat(setup).hasStatusOk();
         String secret = read(setup, "$.secret");
@@ -71,7 +107,7 @@ class MfaIntegrationTest {
     /** Vazou o banco? O segredo está cifrado: nem o texto Base32 nem os bytes aparecem na tabela. */
     @Test
     void shouldStoreSecretEncrypted() throws Exception {
-        String secret = read(post("/api/v1/account/mfa/setup", "", authorization), "$.secret");
+        String secret = read(setup(PASSWORD), "$.secret");
 
         String stored = jdbc.queryForObject(
                 "select m.secret_encrypted from mfa_settings m join users u on u.id = m.user_id where u.email = ?",
@@ -81,7 +117,7 @@ class MfaIntegrationTest {
 
     @Test
     void shouldNotEnableWithWrongCode() throws Exception {
-        String secret = read(post("/api/v1/account/mfa/setup", "", authorization), "$.secret");
+        String secret = read(setup(PASSWORD), "$.secret");
 
         assertThat(enable(wrongCode(secret))).hasStatus(422);
         assertThat(login(null)).hasStatusOk();
@@ -142,7 +178,7 @@ class MfaIntegrationTest {
     void shouldNotSetupAgainWhileEnabled() throws Exception {
         enableMfa();
 
-        assertThat(post("/api/v1/account/mfa/setup", "", authorization)).hasStatus(409);
+        assertThat(setup(PASSWORD)).hasStatus(409);
     }
 
     @Test
@@ -170,10 +206,18 @@ class MfaIntegrationTest {
     }
 
     private MvcTestResult startAndEnable() throws Exception {
-        setupSecret = read(post("/api/v1/account/mfa/setup", "", authorization), "$.secret");
+        setupSecret = read(setup(PASSWORD), "$.secret");
         MvcTestResult enabled = enable(codeAt(decodeBase32(setupSecret), 0));
         assertThat(enabled).hasStatusOk();
         return enabled;
+    }
+
+    private MvcTestResult setup(String password) {
+        return post("/api/v1/account/mfa/setup", "{\"password\":\"%s\"}".formatted(password), authorization);
+    }
+
+    private MvcTestResult refresh(String token) {
+        return post("/api/v1/auth/refresh", "{\"refreshToken\":\"%s\"}".formatted(token), null);
     }
 
     private MvcTestResult enable(String code) {

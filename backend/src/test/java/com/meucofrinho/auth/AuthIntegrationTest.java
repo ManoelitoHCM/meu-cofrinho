@@ -2,9 +2,11 @@ package com.meucofrinho.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Base64;
 import java.util.Map;
 import java.util.UUID;
 
@@ -185,6 +187,34 @@ class AuthIntegrationTest {
         assertThat(expiryOf(thirdRefresh)).isEqualTo(loginExpiry);
     }
 
+    /** O access token leva a sessão ("sid"); renovar continua na mesma sessão, e cada login abre outra (D-174). */
+    @Test
+    void shouldKeepSessionIdWhenRotating() throws Exception {
+        String email = uniqueEmail();
+        MvcTestResult registration = register(email);
+        String session = sessionOf(read(registration, "$.accessToken"));
+
+        assertThat(session).isNotBlank();
+        assertThat(sessionOf(read(refresh(read(registration, "$.refreshToken")), "$.accessToken"))).isEqualTo(session);
+        assertThat(sessionOf(read(login(email, PASSWORD), "$.accessToken"))).isNotEqualTo(session);
+    }
+
+    /** Renovar em loop grava um refresh token por vez: depois de 20 em 15 minutos, a API recusa (D-177). */
+    @Test
+    void shouldLimitRefreshesPerUser() throws Exception {
+        String token = read(register(uniqueEmail()), "$.refreshToken");
+        for (int i = 0; i < RefreshRateLimiter.MAX_REFRESHES; i++) {
+            MvcTestResult renewed = refresh(token);
+            assertThat(renewed).hasStatusOk();
+            token = read(renewed, "$.refreshToken");
+        }
+
+        assertThat(refresh(token)).hasStatus(429);
+        // Barrado, o token não foi gasto: não conta como reuso e vale de novo quando a janela vencer.
+        assertThat(jdbc.queryForObject("select revoked_at is null from refresh_tokens where token_hash = ?",
+                Boolean.class, Hashes.sha256Hex(token))).isTrue();
+    }
+
     @Test
     void shouldRevokeAllSessionsWhenOldRefreshTokenIsReused() throws Exception {
         String stolen = read(register(uniqueEmail()), "$.refreshToken");
@@ -266,6 +296,12 @@ class AuthIntegrationTest {
     private Instant expiryOf(String refreshToken) {
         return jdbc.queryForObject("select expires_at from refresh_tokens where token_hash = ?",
                 Timestamp.class, Hashes.sha256Hex(refreshToken)).toInstant();
+    }
+
+    /** O "sid" do payload do JWT (a parte do meio, em Base64 URL). */
+    private static String sessionOf(String accessToken) {
+        String payload = new String(Base64.getUrlDecoder().decode(accessToken.split("\\.")[1]), StandardCharsets.UTF_8);
+        return JsonPath.read(payload, "$.sid");
     }
 
     private static String refreshBody(String refreshToken) {

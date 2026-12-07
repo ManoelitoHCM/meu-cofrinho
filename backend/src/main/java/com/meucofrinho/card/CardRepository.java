@@ -19,4 +19,6 @@ interface CardRepository extends JpaRepository<Card, UUID> {
     Optional<Card> findByIdAndUserId(UUID id, UUID userId);
 
     List<Card> findAllByUserIdOrderByName(UUID userId);
+
+    long countByUserId(UUID userId);
 }

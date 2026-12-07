@@ -3,8 +3,10 @@ package com.meucofrinho.shared;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.hibernate.exception.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpHeaders;
@@ -137,6 +139,30 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             return problem(HttpStatus.BAD_REQUEST, "Ordenação inválida", "Não é possível ordenar por esse campo.");
         }
         return handleUnexpected(ex);
+    }
+
+    /**
+     * Gravação que aponta para um usuário que não existe mais: a conta foi excluída, mas o access token
+     * dela ainda vale por até 15 minutos. O banco barra (chave estrangeira para users) e a resposta é
+     * 401, como sessão vencida, em vez de 500 (D-175). As outras violações seguem como erro inesperado.
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ProblemDetail handleDataIntegrity(DataIntegrityViolationException ex) {
+        if (violatesUserForeignKey(ex)) {
+            return problem(HttpStatus.UNAUTHORIZED, "Não autorizado", "Sessão inválida. Faça login novamente.");
+        }
+        return handleUnexpected(ex);
+    }
+
+    /** As chaves estrangeiras para users se chamam <tabela>_user_id_fkey (o padrão do PostgreSQL). */
+    private static boolean violatesUserForeignKey(Throwable ex) {
+        for (Throwable cause = ex; cause != null; cause = cause.getCause()) {
+            if (cause instanceof ConstraintViolationException violation && violation.getConstraintName() != null
+                    && violation.getConstraintName().endsWith("_user_id_fkey")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Qualquer erro não previsto: registra no log e não vaza detalhes internos para o cliente. */

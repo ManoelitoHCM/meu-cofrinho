@@ -15,4 +15,6 @@ interface FixedExpenseRepository extends JpaRepository<FixedExpense, UUID> {
     List<FixedExpense> findAllByUserId(UUID userId);
 
     Optional<FixedExpense> findByIdAndUserId(UUID id, UUID userId);
+
+    long countByUserId(UUID userId);
 }

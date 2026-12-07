@@ -49,12 +49,13 @@ class AuthService {
     private final RefreshTokenRepository refreshTokenRepository;
     private final JwtProperties properties;
     private final LoginAttemptLimiter loginAttemptLimiter;
+    private final RefreshRateLimiter refreshRateLimiter;
     private final Clock clock;
     private final SecureRandom secureRandom = new SecureRandom();
 
     AuthService(UserService userService, CategoryService categoryService, TokenService tokenService,
             MfaService mfaService, RefreshTokenRepository refreshTokenRepository, JwtProperties properties,
-            LoginAttemptLimiter loginAttemptLimiter, Clock clock) {
+            LoginAttemptLimiter loginAttemptLimiter, RefreshRateLimiter refreshRateLimiter, Clock clock) {
         this.userService = userService;
         this.categoryService = categoryService;
         this.tokenService = tokenService;
@@ -62,6 +63,7 @@ class AuthService {
         this.refreshTokenRepository = refreshTokenRepository;
         this.properties = properties;
         this.loginAttemptLimiter = loginAttemptLimiter;
+        this.refreshRateLimiter = refreshRateLimiter;
         this.clock = clock;
     }
 
@@ -70,7 +72,7 @@ class AuthService {
         User user = userService.register(request.name(), request.email(), request.password());
         categoryService.createDefaults(user.getId(), request.categories());
         log.info("Conta criada: usuário {}", user.getId());
-        return issueTokens(user.getId(), newSessionExpiry());
+        return issueTokens(user.getId(), UUID.randomUUID(), newSessionExpiry());
     }
 
     /**
@@ -105,7 +107,7 @@ class AuthService {
 
         loginAttemptLimiter.reset(request.email());
         log.info("Login: usuário {}", user.getId());
-        return issueTokens(user.getId(), newSessionExpiry());
+        return issueTokens(user.getId(), UUID.randomUUID(), newSessionExpiry());
     }
 
     /** noRollbackFor: a revogação em massa por reuso precisa ser gravada mesmo lançando a exceção. */
@@ -124,10 +126,12 @@ class AuthService {
         if (token.isExpired(now)) {
             throw new UnauthorizedException(INVALID_REFRESH_TOKEN);
         }
+        // Antes de revogar: barrado, o token continua valendo e o app tenta de novo depois.
+        refreshRateLimiter.check(token.getUserId());
 
         token.revoke(now);
-        // O token novo herda o vencimento: renovar não estica a sessão além de 30 dias do login.
-        return issueTokens(token.getUserId(), token.getExpiresAt());
+        // O token novo herda a sessão e o vencimento: renovar não estica a sessão além de 30 dias do login.
+        return issueTokens(token.getUserId(), token.getSessionId(), token.getExpiresAt());
     }
 
     /** Idempotente: deslogar com token inexistente ou já revogado não é erro. */
@@ -141,12 +145,13 @@ class AuthService {
         return clock.instant().plus(properties.refreshTokenTtl());
     }
 
-    private TokenResponse issueTokens(UUID userId, Instant sessionExpiresAt) {
+    private TokenResponse issueTokens(UUID userId, UUID sessionId, Instant sessionExpiresAt) {
         String rawRefreshToken = generateRefreshToken();
-        refreshTokenRepository.save(new RefreshToken(userId, Hashes.sha256Hex(rawRefreshToken), sessionExpiresAt));
+        refreshTokenRepository.save(
+                new RefreshToken(userId, sessionId, Hashes.sha256Hex(rawRefreshToken), sessionExpiresAt));
 
         return new TokenResponse(
-                tokenService.issueAccessToken(userId),
+                tokenService.issueAccessToken(userId, sessionId),
                 rawRefreshToken,
                 "Bearer",
                 properties.accessTokenTtl().toSeconds());

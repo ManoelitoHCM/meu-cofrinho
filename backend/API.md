@@ -68,13 +68,13 @@ Todo erro vem no formato **Problem Details** ([RFC 9457](https://www.rfc-editor.
 | Status | Quando |
 | --- | --- |
 | 400 | Dados inválidos. Vem com `errors`, o motivo de cada campo: `{"errors": {"name": "...", "dueDay": "..."}}`. Também para ordenação por campo que não existe |
-| 401 | Sem token, token vencido, e-mail ou senha errados, refresh token inválido. No login com duas etapas ligadas e sem `code`, o `type` é `urn:meu-cofrinho:problem:mfa-required` |
-| 403 | Senha errada numa ação que pede a senha de novo (excluir conta, desligar duas etapas). Nunca 401, porque para o app 401 quer dizer "sessão vencida" |
+| 401 | Sem token, token vencido, e-mail ou senha errados, refresh token inválido, conta excluída (o access token dela ainda não venceu). No login com duas etapas ligadas e sem `code`, o `type` é `urn:meu-cofrinho:problem:mfa-required` |
+| 403 | Senha errada numa ação que pede a senha de novo (excluir conta, ligar ou desligar duas etapas). Nunca 401, porque para o app 401 quer dizer "sessão vencida" |
 | 404 | Recurso não existe ou é de outra pessoa |
 | 409 | Conflito com o estado atual (ex.: já está vinculado a alguém no casal) |
 | 411 / 413 | Corpo sem tamanho informado / corpo maior que 1 MB |
-| 422 | Regra de negócio (ex.: renda anual sem o mês em que entra) |
-| 429 | Muitas tentativas (login, cadastro, código do casal) |
+| 422 | Regra de negócio (ex.: renda anual sem o mês em que entra), ou a conta chegou ao limite de um recurso (ver [Limites](#limites)) |
+| 429 | Muitas tentativas ou chamadas (login, cadastro, código do casal, renovações de sessão, chamadas por minuto) |
 | 500 | Erro inesperado. A mensagem é genérica; o detalhe fica só no log |
 
 ## Limites
@@ -84,6 +84,9 @@ Todo erro vem no formato **Problem Details** ([RFC 9457](https://www.rfc-editor.
 | Login e cadastro | 20 chamadas a cada 15 minutos por IP |
 | Login com senha errada | 5 erros seguidos travam o e-mail por 15 minutos |
 | Código do casal errado | 5 erros travam a pessoa por 15 minutos |
+| Chamadas com login | 300 por minuto por pessoa (as de `/auth` ficam de fora) |
+| Renovação de sessão (`/auth/refresh`) | 20 a cada 15 minutos por pessoa; o refresh token barrado continua valendo |
+| Quantidade por conta | 30 cartões, 100 categorias, 10.000 compras, 200 contas fixas, 50 rendas, 50 metas de viagem e 1.000 aportes por meta. Acima: 422 "Você chegou ao limite de..." |
 | Corpo da requisição | 1 MB |
 | Senha | De 8 a 72 bytes (o limite do bcrypt) |
 
@@ -92,6 +95,10 @@ Todo erro vem no formato **Problem Details** ([RFC 9457](https://www.rfc-editor.
 O access token (JWT) vale **15 minutos**. O refresh token troca por um par novo e **deixa de valer** no mesmo
 instante. A sessão dura no máximo **30 dias** desde o login, por mais que seja renovada. Se um refresh token já
 trocado aparecer de novo (sinal de roubo), todas as sessões da pessoa são encerradas.
+
+Cada login abre uma **sessão** com um id próprio, que a renovação mantém. O access token leva esse id no claim
+`sid`. Ligar ou desligar as duas etapas encerra as outras sessões (os refresh tokens delas deixam de existir) e
+mantém a de quem fez a mudança; os outros aparelhos voltam para o login quando o access token deles vencer.
 
 | Método | Rota | Corpo | Resposta |
 | --- | --- | --- | --- |
@@ -130,9 +137,9 @@ código de recuperação).
 | GET | `/users/me` | | 200 `{id, name, email}` |
 | DELETE | `/account` | `{"password": "..."}` | 204. Apaga a conta e todos os dados. Senha errada: 403 |
 | GET | `/account/mfa` | | 200 `{enabled, recoveryCodesLeft}` |
-| POST | `/account/mfa/setup` | | 200 `{secret, otpauthUri}`. Gera a chave para o app autenticador; ainda não liga |
-| POST | `/account/mfa/enable` | `{"code": "123456"}` | 200 `{recoveryCodes: [...]}`. Liga com o primeiro código e devolve 10 códigos de recuperação, mostrados uma vez só |
-| DELETE | `/account/mfa` | `{"password": "..."}` | 204. Desliga. Senha errada: 403 |
+| POST | `/account/mfa/setup` | `{"password": "..."}` | 200 `{secret, otpauthUri}`. Confere a senha e gera a chave para o app autenticador; ainda não liga. Senha errada: 403 |
+| POST | `/account/mfa/enable` | `{"code": "123456"}` | 200 `{recoveryCodes: [...]}`. Liga com o primeiro código e devolve 10 códigos de recuperação, mostrados uma vez só. Encerra as outras sessões |
+| DELETE | `/account/mfa` | `{"password": "..."}` | 204. Desliga e encerra as outras sessões. Senha errada: 403 |
 
 ## Cartões
 

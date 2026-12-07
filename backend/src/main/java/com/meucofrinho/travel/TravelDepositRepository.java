@@ -30,4 +30,6 @@ interface TravelDepositRepository extends JpaRepository<TravelDeposit, UUID> {
             where d.goalId in :goalIds
             group by d.goalId""")
     List<DepositTotals> totalsOf(Collection<UUID> goalIds, LocalDate monthStart);
+
+    long countByGoalId(UUID goalId);
 }

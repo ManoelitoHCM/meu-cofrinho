@@ -2,6 +2,7 @@ package com.meucofrinho.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.nio.charset.StandardCharsets;
@@ -9,8 +10,12 @@ import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.List;
+import java.util.Properties;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.mock.env.MockEnvironment;
 
 /** Configuração insegura derruba a subida da API, em vez de passar despercebida em produção. */
 class SecurityPropertiesTest {
@@ -68,6 +73,57 @@ class SecurityPropertiesTest {
         MfaSecretEncryptor other = new MfaSecretEncryptor(new MfaProperties(randomKey(32), "Meu Cofrinho"));
 
         assertThatThrownBy(() -> other.decrypt(stored)).isInstanceOf(IllegalStateException.class);
+    }
+
+    /** Chave do repositório fora do perfil dev: quem tem o código forjaria tokens. A API não sobe (D-176). */
+    @Test
+    void shouldRefuseDevKeysOutsideDevProfile() {
+        MockEnvironment prod = new MockEnvironment();
+        prod.setActiveProfiles("prod");
+
+        assertThatThrownBy(() -> new DevKeysGuard(prod, jwt(DEV_JWT_SECRET), mfa(randomKey(32))))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("chaves de desenvolvimento");
+        assertThatThrownBy(() -> new DevKeysGuard(prod, jwt(randomKey(32)), mfa(DEV_MFA_KEY)))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void shouldAcceptDevKeysInDevProfileAndOwnKeysAnywhere() {
+        MockEnvironment dev = new MockEnvironment();
+        dev.setActiveProfiles("dev");
+        // Sem perfil ativo vale o padrão do application.yml (dev): é assim que os testes e o mvn spring-boot:run sobem.
+        MockEnvironment byDefault = new MockEnvironment().withProperty("spring.profiles.default", "dev");
+        MockEnvironment prod = new MockEnvironment();
+        prod.setActiveProfiles("prod");
+
+        assertThatNoException().isThrownBy(() -> new DevKeysGuard(dev, jwt(DEV_JWT_SECRET), mfa(DEV_MFA_KEY)));
+        assertThatNoException().isThrownBy(() -> new DevKeysGuard(byDefault, jwt(DEV_JWT_SECRET), mfa(DEV_MFA_KEY)));
+        assertThatNoException().isThrownBy(() -> new DevKeysGuard(prod, jwt(randomKey(32)), mfa(randomKey(32))));
+    }
+
+    /** A lista do DevKeysGuard tem de acompanhar o application-dev.yml. */
+    @Test
+    void shouldKnowTheKeysOfTheDevProfile() {
+        assertThat(DevKeysGuard.DEV_KEYS).containsExactlyInAnyOrder(DEV_JWT_SECRET, DEV_MFA_KEY);
+    }
+
+    private static final Properties DEV_YAML = devYaml();
+    private static final String DEV_JWT_SECRET = DEV_YAML.getProperty("app.security.jwt.secret");
+    private static final String DEV_MFA_KEY = DEV_YAML.getProperty("app.security.mfa.encryption-key");
+
+    private static Properties devYaml() {
+        YamlPropertiesFactoryBean yaml = new YamlPropertiesFactoryBean();
+        yaml.setResources(new ClassPathResource("application-dev.yml"));
+        return yaml.getObject();
+    }
+
+    private static JwtProperties jwt(String secret) {
+        return new JwtProperties(secret, "meu-cofrinho", Duration.ofMinutes(15), Duration.ofDays(30));
+    }
+
+    private static MfaProperties mfa(String key) {
+        return new MfaProperties(key, "Meu Cofrinho");
     }
 
     private static String randomKey(int bytes) {

@@ -24,6 +24,8 @@ public interface PurchaseRepository {
 
     Optional<Purchase> findByIdempotencyKey(UUID userId, String idempotencyKey);
 
+    long countByUser(UUID userId);
+
     /** Todas as compras de um cartão, sem paginação (para recalcular as parcelas). */
     List<Purchase> findAllByCard(UUID userId, UUID cardId);
 

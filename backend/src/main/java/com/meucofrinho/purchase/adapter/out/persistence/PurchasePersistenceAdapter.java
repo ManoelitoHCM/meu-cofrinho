@@ -42,6 +42,11 @@ class PurchasePersistenceAdapter implements PurchaseRepository {
     }
 
     @Override
+    public long countByUser(UUID userId) {
+        return jpaRepository.countByUserId(userId);
+    }
+
+    @Override
     public Optional<Purchase> findByIdempotencyKey(UUID userId, String idempotencyKey) {
         return jpaRepository.findByUserIdAndIdempotencyKey(userId, idempotencyKey)
                 .map(PurchasePersistenceAdapter::toDomain);

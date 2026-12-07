@@ -12,4 +12,6 @@ interface TravelGoalRepository extends JpaRepository<TravelGoal, UUID> {
     Page<TravelGoal> findAllByUserId(UUID userId, Pageable pageable);
 
     Optional<TravelGoal> findByIdAndUserId(UUID id, UUID userId);
+
+    long countByUserId(UUID userId);
 }

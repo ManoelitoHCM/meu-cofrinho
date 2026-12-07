@@ -13,6 +13,7 @@ import com.meucofrinho.purchase.domain.Purchase;
 import com.meucofrinho.purchase.domain.PurchaseDetails;
 import com.meucofrinho.shared.BusinessRuleException;
 import com.meucofrinho.shared.ResourceNotFoundException;
+import com.meucofrinho.shared.UsageLimits;
 
 /**
  * Casos de uso de compras. Orquestra: busca o que precisa pelas portas, delega as regras
@@ -45,6 +46,7 @@ public class PurchaseService {
             }
         }
 
+        UsageLimits.check(purchaseRepository.countByUser(userId), UsageLimits.PURCHASES, "compras por conta");
         BillingCycle cycle = loadBillingCycle(userId, details);
         return purchaseRepository.save(Purchase.create(userId, details, cycle, idempotencyKey));
     }

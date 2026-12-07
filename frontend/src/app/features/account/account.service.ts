@@ -13,9 +13,9 @@ export class AccountService {
     return this.api.invoke(mfaStatus);
   }
 
-  /** Gera um segredo novo (ainda desligado). Chamar de novo troca o segredo. */
-  mfaSetup(): Promise<MfaSetupResponse> {
-    return this.api.invoke(mfaSetup);
+  /** Confere a senha e gera um segredo novo (ainda desligado). Chamar de novo troca o segredo. */
+  mfaSetup(password: string): Promise<MfaSetupResponse> {
+    return this.api.invoke(mfaSetup, { body: { password } });
   }
 
   /** Confirma com o primeiro código e liga. Devolve os códigos de recuperação: a única vez que aparecem. */

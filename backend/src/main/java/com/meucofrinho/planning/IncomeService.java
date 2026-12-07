@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.meucofrinho.shared.ResourceNotFoundException;
+import com.meucofrinho.shared.UsageLimits;
 
 @Service
 class IncomeService {
@@ -21,6 +22,7 @@ class IncomeService {
 
     @Transactional
     Income create(UUID userId, IncomeRequest request) {
+        UsageLimits.check(repository.countByUserId(userId), UsageLimits.INCOMES, "rendas por conta");
         return repository.save(new Income(userId, request));
     }
 

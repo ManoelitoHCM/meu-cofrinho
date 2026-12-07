@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.meucofrinho.shared.ConflictException;
 import com.meucofrinho.shared.ResourceNotFoundException;
+import com.meucofrinho.shared.UsageLimits;
 
 /** API pública do módulo category. */
 @Service
@@ -28,6 +29,7 @@ public class CategoryService {
 
     @Transactional
     public Category create(UUID userId, CategoryRequest request) {
+        UsageLimits.check(categoryRepository.countByUserId(userId), UsageLimits.CATEGORIES, "categorias por conta");
         String name = request.name().trim();
         if (categoryRepository.existsByUserIdAndNameIgnoreCase(userId, name)) {
             throw new ConflictException(DUPLICATE_NAME);

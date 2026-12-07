@@ -39,19 +39,22 @@ class MfaController {
         return mfaService.status(userId);
     }
 
+    /** Pede a senha: o segredo só sai para quem a conhece (D-173). */
     @PostMapping("/setup")
-    MfaSetupResponse setup(@CurrentUserId UUID userId) {
-        return mfaService.setup(userId);
+    MfaSetupResponse setup(@CurrentUserId UUID userId, @Valid @RequestBody PasswordConfirmationRequest request) {
+        return mfaService.setup(userId, request.password());
     }
 
     @PostMapping("/enable")
-    MfaEnableResponse enable(@CurrentUserId UUID userId, @Valid @RequestBody MfaEnableRequest request) {
-        return mfaService.enable(userId, request.code());
+    MfaEnableResponse enable(@CurrentUserId UUID userId, @CurrentSessionId String sessionId,
+            @Valid @RequestBody MfaEnableRequest request) {
+        return mfaService.enable(userId, request.code(), sessionId);
     }
 
     @DeleteMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void disable(@CurrentUserId UUID userId, @Valid @RequestBody PasswordConfirmationRequest request) {
-        mfaService.disable(userId, request.password());
+    void disable(@CurrentUserId UUID userId, @CurrentSessionId String sessionId,
+            @Valid @RequestBody PasswordConfirmationRequest request) {
+        mfaService.disable(userId, request.password(), sessionId);
     }
 }

@@ -8,13 +8,16 @@ import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
 import { MfaSetupResponse } from '../../models/mfa-setup-response';
+import { PasswordConfirmationRequest } from '../../models/password-confirmation-request';
 
 export interface MfaSetup$Params {
+      body: PasswordConfirmationRequest
 }
 
-export function mfaSetup(http: HttpClient, rootUrl: string, params?: MfaSetup$Params, context?: HttpContext): Observable<StrictHttpResponse<MfaSetupResponse>> {
+export function mfaSetup(http: HttpClient, rootUrl: string, params: MfaSetup$Params, context?: HttpContext): Observable<StrictHttpResponse<MfaSetupResponse>> {
   const rb = new RequestBuilder(rootUrl, mfaSetup.PATH, 'post');
   if (params) {
+    rb.body(params.body, 'application/json');
   }
 
   return http.request(

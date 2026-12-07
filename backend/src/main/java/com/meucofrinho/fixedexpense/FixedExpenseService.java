@@ -12,6 +12,7 @@ import com.meucofrinho.card.CardService;
 import com.meucofrinho.category.CategoryService;
 import com.meucofrinho.shared.BusinessRuleException;
 import com.meucofrinho.shared.ResourceNotFoundException;
+import com.meucofrinho.shared.UsageLimits;
 
 /** API pública do módulo fixedexpense. */
 @Service
@@ -30,6 +31,7 @@ public class FixedExpenseService {
 
     @Transactional
     public FixedExpense create(UUID userId, FixedExpenseRequest request) {
+        UsageLimits.check(repository.countByUserId(userId), UsageLimits.FIXED_EXPENSES, "contas fixas por conta");
         validateReferences(userId, request);
         return repository.save(new FixedExpense(userId, request));
     }

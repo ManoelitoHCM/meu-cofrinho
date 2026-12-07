@@ -20,6 +20,7 @@ import {
 import { addIcons } from 'ionicons';
 import { shieldCheckmark, shieldOutline, trashOutline, warningOutline } from 'ionicons/icons';
 
+import { MfaSetupResponse } from '../../core/api/generated/models';
 import { problemMessage } from '../../core/api/problem-message';
 import { AuthService } from '../../core/auth/auth.service';
 import { FeedbackService } from '../../core/ui/feedback.service';
@@ -158,8 +159,24 @@ export class AccountPage {
     addIcons({ shieldCheckmark, shieldOutline, trashOutline, warningOutline });
   }
 
+  /** Pede a senha antes de gerar a chave: sem ela, quem pegou a sessão não liga o MFA (D-173). */
   protected async enableMfa(): Promise<void> {
-    const modal = await this.modals.create({ component: MfaSetupModal });
+    const password = await this.feedback.askPassword({
+      header: 'Ativar duas etapas?',
+      message: 'Digite sua senha para começar. Ao ativar, os outros aparelhos saem da conta.',
+      confirmText: 'Continuar',
+    });
+    if (!password) {
+      return;
+    }
+    let setupKey: MfaSetupResponse;
+    try {
+      setupKey = await this.accounts.mfaSetup(password);
+    } catch (error) {
+      await this.feedback.error(error);
+      return;
+    }
+    const modal = await this.modals.create({ component: MfaSetupModal, componentProps: { setupKey } });
     await modal.present();
     const { role } = await modal.onDidDismiss();
     if (role === 'saved') {
@@ -171,7 +188,7 @@ export class AccountPage {
   protected async disableMfa(): Promise<void> {
     const password = await this.feedback.askPassword({
       header: 'Desativar duas etapas?',
-      message: 'O login volta a pedir só e-mail e senha. Digite sua senha para confirmar.',
+      message: 'O login volta a pedir só e-mail e senha, e os outros aparelhos saem da conta. Digite sua senha para confirmar.',
       confirmText: 'Desativar',
       destructive: true,
     });

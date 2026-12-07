@@ -102,6 +102,18 @@ class AccountIntegrationTest {
                 .hasStatus(401);
     }
 
+    /** O access token vale até 15 minutos depois da exclusão; gravar com ele dá 401, não erro 500 (D-175). */
+    @Test
+    void shouldAnswerUnauthorizedToTokenOfDeletedAccount() {
+        assertThat(delete(PASSWORD)).hasStatus(204);
+
+        assertThat(post("/api/v1/cards",
+                "{\"name\":\"Nubank\",\"brand\":\"MASTERCARD\",\"creditLimit\":5000.00,\"dueDay\":10,\"closingDaysBeforeDue\":7}",
+                authorization))
+                .hasStatus(401)
+                .bodyJson().extractingPath("$.detail").isEqualTo("Sessão inválida. Faça login novamente.");
+    }
+
     @Test
     void shouldLimitPasswordAttempts() {
         for (int i = 0; i < LoginAttemptLimiter.MAX_FAILURES; i++) {

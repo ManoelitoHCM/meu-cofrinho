@@ -18,6 +18,8 @@ app:
     # Local e testes de integração fazem muitos cadastros do mesmo IP: limite folgado.
     rate-limit:
       max-requests: 10000
+    user-rate-limit:
+      max-requests: 100000
     cors:
       # Angular (ng serve), Ionic (ionic serve) e o app empacotado pelo Capacitor:
       # https://localhost no Android, capacitor://localhost no iOS (http://localhost em versões antigas).

@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.meucofrinho.shared.ConflictException;
 import com.meucofrinho.shared.ResourceNotFoundException;
+import com.meucofrinho.shared.UsageLimits;
 
 /** API pública do módulo card. Todo método recebe o userId: não existe acesso "sem dono". */
 @Service
@@ -28,6 +29,7 @@ public class CardService {
 
     @Transactional
     public Card create(UUID userId, CardRequest request) {
+        UsageLimits.check(cardRepository.countByUserId(userId), UsageLimits.CARDS, "cartões por conta");
         Card card = new Card(userId, request.name(), request.brand(), request.creditLimit(),
                 request.monthlyBudget(), request.dueDay(), request.closingDaysBeforeDue());
         return cardRepository.save(card);

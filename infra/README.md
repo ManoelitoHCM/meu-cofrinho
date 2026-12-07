@@ -120,8 +120,8 @@ existir, conta como um segundo servidor.
 
 ## Acessar o banco
 
-O banco só aceita conexões de dentro do Azure. Para entrar do seu computador, libere seu IP, entre com o
-dono e apague a regra no fim:
+O banco só aceita conexões vindas do Azure (regra `0.0.0.0`). Para entrar do seu computador, libere seu IP,
+entre com o dono e apague a regra no fim:
 
 ```bash
 SERVER=$(az postgres flexible-server list -g rg-meucofrinho --query [0].name -o tsv)
@@ -133,6 +133,19 @@ az postgres flexible-server firewall-rule delete -g rg-meucofrinho --server-name
 ```
 
 No Git Bash, se o `docker run -it` reclamar de "not a TTY", ponha `winpty` na frente.
+
+### Rede do banco
+
+A regra `0.0.0.0` ("permitir serviços do Azure") libera **qualquer** recurso do Azure, inclusive de outras
+assinaturas, e não só o nosso Container App. O banco continua protegido pela senha forte, pelo TLS e pelo
+usuário da API sem privilégio de dono, mas a porta fica aberta para quem tem uma conta no Azure tentar.
+
+Para fechar de vez, há dois caminhos (decisão pendente):
+
+- **Firewall só com os IPs de saída do Container App:** grátis, mas sem VNet esses IPs não são garantidos
+  e podem mudar; se mudarem, a API perde o banco até alguém atualizar a regra.
+- **Rede privada (VNet):** banco e Container App na mesma rede, sem porta pública. É o recomendado, mas
+  exige recriar o servidor e o ambiente.
 
 ## Monitoramento
 

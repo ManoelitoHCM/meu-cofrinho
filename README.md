@@ -59,8 +59,8 @@ controller → service → repository.
   - Mudou um campo, o compilador do front acusa.
 - **Segurança:**
   - Access token de 15 minutos e refresh token girado a cada uso, com detecção de reuso. A sessão dura no máximo 30 dias.
-  - Verificação em duas etapas com segredo cifrado (AES-GCM).
-  - Limites de tentativa por e-mail e por IP. Toda consulta é filtrada pelo dono, e o id de outra pessoa dá 404.
+  - Verificação em duas etapas com segredo cifrado (AES-GCM). Ligar pede a senha, e ligar ou desligar encerra as sessões dos outros aparelhos.
+  - Limites de tentativa por e-mail e por IP, de chamadas por pessoa e de quantidade por conta. Toda consulta é filtrada pelo dono, e o id de outra pessoa dá 404.
   - Testes de ataque: token forjado, vencido ou adulterado, SQL injection, mass assignment e vazamento de dados internos.
   - Cada recurso tem testes de acesso aos dados de outra conta.
   - CSP sem script inline no site. No Android, o refresh token é cifrado com chave do Keystore.
@@ -125,7 +125,7 @@ O perfil `prod` lê tudo de variáveis de ambiente (o [`infra/azure-setup.sh`](i
 - **Chaves:** `JWT_SECRET` e `MFA_ENCRYPTION_KEY`, 32 bytes em Base64 cada: `openssl rand -base64 32`.
 - **CORS:** `CORS_ALLOWED_ORIGINS`.
 
-A API se recusa a subir com configuração fraca: chave curta ou `*` no CORS.
+A API se recusa a subir com configuração fraca: chave curta, `*` no CORS ou as chaves de desenvolvimento do repositório. A imagem Docker já sobe com `SPRING_PROFILES_ACTIVE=prod`.
 
 ## Autor
 

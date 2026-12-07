@@ -17,6 +17,15 @@ interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID> {
     @Query("update RefreshToken t set t.revokedAt = :now where t.userId = :userId and t.revokedAt is null")
     int revokeAllActiveByUserId(@Param("userId") UUID userId, @Param("now") Instant now);
 
+    /** Apaga os tokens das sessões do usuário, menos os da indicada (a de quem fez o pedido). */
+    @Modifying
+    @Query("delete from RefreshToken t where t.userId = :userId and t.sessionId <> :sessionId")
+    int deleteOtherSessions(@Param("userId") UUID userId, @Param("sessionId") UUID sessionId);
+
+    @Modifying
+    @Query("delete from RefreshToken t where t.userId = :userId")
+    int deleteAllByUserId(@Param("userId") UUID userId);
+
     @Modifying
     @Query("delete from RefreshToken t where t.expiresAt < :now")
     int deleteAllExpiredBefore(@Param("now") Instant now);

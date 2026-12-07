@@ -30,6 +30,9 @@ import com.meucofrinho.user.UserService;
  * Ativação em dois passos: setup gera o segredo (ainda desligado) e enable liga, mas só depois
  * de a pessoa provar com um código que o app ficou configurado. Sem isso, um QR code mal lido
  * trancaria a pessoa fora da própria conta.
+ *
+ * O setup pede a senha: sem ela, quem roubasse um access token ligaria o MFA com o app dele e
+ * trancaria a dona fora da conta (D-173). Ligar e desligar encerram as outras sessões (D-174).
  */
 @Service
 class MfaService {
@@ -53,18 +56,20 @@ class MfaService {
     private final MfaProperties properties;
     private final UserService userService;
     private final PasswordConfirmation passwordConfirmation;
+    private final Sessions sessions;
     private final Clock clock;
     private final SecureRandom secureRandom = new SecureRandom();
 
     MfaService(MfaSettingsRepository settingsRepository, MfaRecoveryCodeRepository recoveryCodeRepository,
             MfaSecretEncryptor encryptor, MfaProperties properties, UserService userService,
-            PasswordConfirmation passwordConfirmation, Clock clock) {
+            PasswordConfirmation passwordConfirmation, Sessions sessions, Clock clock) {
         this.settingsRepository = settingsRepository;
         this.recoveryCodeRepository = recoveryCodeRepository;
         this.encryptor = encryptor;
         this.properties = properties;
         this.userService = userService;
         this.passwordConfirmation = passwordConfirmation;
+        this.sessions = sessions;
         this.clock = clock;
     }
 
@@ -80,9 +85,13 @@ class MfaService {
         return settingsRepository.findById(userId).map(MfaSettings::isEnabled).orElse(false);
     }
 
-    /** Gera um segredo novo. Chamar de novo antes de confirmar troca o segredo (o QR antigo deixa de valer). */
+    /**
+     * Confere a senha e gera um segredo novo. Chamar de novo antes de confirmar troca o segredo
+     * (o QR antigo deixa de valer).
+     */
     @Transactional
-    MfaSetupResponse setup(UUID userId) {
+    MfaSetupResponse setup(UUID userId, String password) {
+        passwordConfirmation.confirm(userId, password);
         MfaSettings settings = settingsRepository.findById(userId).orElse(null);
         if (settings != null && settings.isEnabled()) {
             throw new ConflictException("A verificação em duas etapas já está ativada.");
@@ -102,9 +111,12 @@ class MfaService {
         return new MfaSetupResponse(base32Secret, otpauthUri(email, base32Secret));
     }
 
-    /** Confere o primeiro código, liga o MFA e devolve os códigos de recuperação (só desta vez). */
+    /**
+     * Confere o primeiro código, liga o MFA, encerra as outras sessões e devolve os códigos de
+     * recuperação (só desta vez).
+     */
     @Transactional
-    MfaEnableResponse enable(UUID userId, String code) {
+    MfaEnableResponse enable(UUID userId, String code, String currentSessionId) {
         MfaSettings settings = settingsRepository.findById(userId)
                 .filter(current -> !current.isEnabled())
                 .orElseThrow(() -> new BusinessRuleException("Não há ativação em andamento. Comece de novo."));
@@ -116,15 +128,17 @@ class MfaService {
 
         settings.enable(clock.instant());
         List<String> recoveryCodes = replaceRecoveryCodes(userId);
+        sessions.endOthers(userId, currentSessionId);
         log.info("MFA ativado para o usuário {}", userId);
         return new MfaEnableResponse(recoveryCodes);
     }
 
     @Transactional
-    void disable(UUID userId, String password) {
+    void disable(UUID userId, String password, String currentSessionId) {
         passwordConfirmation.confirm(userId, password);
         recoveryCodeRepository.deleteAllByUserId(userId);
         settingsRepository.deleteById(userId);
+        sessions.endOthers(userId, currentSessionId);
         log.info("MFA desativado para o usuário {}", userId);
     }
 

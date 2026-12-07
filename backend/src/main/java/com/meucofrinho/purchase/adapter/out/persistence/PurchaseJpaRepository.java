@@ -16,6 +16,8 @@ interface PurchaseJpaRepository extends JpaRepository<PurchaseJpaEntity, UUID> {
 
     Optional<PurchaseJpaEntity> findByUserIdAndIdempotencyKey(UUID userId, String idempotencyKey);
 
+    long countByUserId(UUID userId);
+
     /** Cada filtro null (ou false) é ignorado. A ordenação vem no Pageable. */
     @Query("""
             select p from PurchaseJpaEntity p

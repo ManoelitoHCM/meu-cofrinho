@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 import com.meucofrinho.TestcontainersConfiguration;
+import com.meucofrinho.shared.UsageLimits;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -132,6 +133,18 @@ class CardIntegrationTest {
         assertThat(get("/api/v1/cards?sort=password", authorization))
                 .hasStatus(400)
                 .bodyJson().extractingPath("$.title").isEqualTo("Ordenação inválida");
+    }
+
+    /** Quantidade máxima por conta: um script não enche o banco de cartões (D-177). */
+    @Test
+    void shouldLimitCardsPerAccount() {
+        for (int i = 0; i < UsageLimits.CARDS; i++) {
+            assertThat(post(NUBANK, authorization)).hasStatus(201);
+        }
+
+        assertThat(post(NUBANK, authorization))
+                .hasStatus(422)
+                .bodyJson().extractingPath("$.detail").isEqualTo("Você chegou ao limite de 30 cartões por conta.");
     }
 
     @Test

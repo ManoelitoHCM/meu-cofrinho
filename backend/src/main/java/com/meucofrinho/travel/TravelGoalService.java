@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.meucofrinho.shared.ResourceNotFoundException;
+import com.meucofrinho.shared.UsageLimits;
 
 @Service
 class TravelGoalService {
@@ -30,6 +31,7 @@ class TravelGoalService {
 
     @Transactional
     TravelGoalResponse create(UUID userId, TravelGoalRequest request) {
+        UsageLimits.check(goals.countByUserId(userId), UsageLimits.TRAVEL_GOALS, "metas de viagem por conta");
         TravelGoal goal = goals.save(new TravelGoal(userId, request, today()));
         return responseOf(goal, DepositTotals.NONE);
     }
@@ -67,6 +69,7 @@ class TravelGoalService {
     @Transactional
     TravelDeposit addDeposit(UUID userId, UUID goalId, TravelDepositRequest request) {
         TravelGoal goal = getGoal(userId, goalId);
+        UsageLimits.check(deposits.countByGoalId(goal.getId()), UsageLimits.DEPOSITS_PER_GOAL, "aportes por meta");
         return deposits.save(new TravelDeposit(goal.getId(), request, today()));
     }
 

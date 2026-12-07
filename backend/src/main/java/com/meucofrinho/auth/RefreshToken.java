@@ -27,6 +27,10 @@ class RefreshToken {
     @Column(nullable = false)
     private UUID userId;
 
+    /** A sessão aberta no login: as renovações trocam o token, mas ficam na mesma sessão. */
+    @Column(nullable = false)
+    private UUID sessionId;
+
     @Column(nullable = false, unique = true, length = 64)
     private String tokenHash;
 
@@ -42,14 +46,19 @@ class RefreshToken {
     protected RefreshToken() {
     }
 
-    RefreshToken(UUID userId, String tokenHash, Instant expiresAt) {
+    RefreshToken(UUID userId, UUID sessionId, String tokenHash, Instant expiresAt) {
         this.userId = userId;
+        this.sessionId = sessionId;
         this.tokenHash = tokenHash;
         this.expiresAt = expiresAt;
     }
 
     UUID getUserId() {
         return userId;
+    }
+
+    UUID getSessionId() {
+        return sessionId;
     }
 
     Instant getExpiresAt() {

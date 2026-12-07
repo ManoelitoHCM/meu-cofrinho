@@ -11,7 +11,10 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 
-/** Emite o access token: um JWT curto, que o cliente manda em toda requisição. */
+/**
+ * Emite o access token: um JWT curto, que o cliente manda em toda requisição.
+ * Além do usuário ("sub"), leva a sessão ("sid"), para a API saber de qual aparelho veio o pedido.
+ */
 @Service
 class TokenService {
 
@@ -25,11 +28,14 @@ class TokenService {
         this.clock = clock;
     }
 
-    String issueAccessToken(UUID userId) {
+    static final String SESSION_CLAIM = "sid";
+
+    String issueAccessToken(UUID userId, UUID sessionId) {
         Instant now = clock.instant();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(properties.issuer())
                 .subject(userId.toString())
+                .claim(SESSION_CLAIM, sessionId.toString())
                 .issuedAt(now)
                 .expiresAt(now.plus(properties.accessTokenTtl()))
                 .build();

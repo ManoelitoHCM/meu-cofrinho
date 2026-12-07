@@ -38,9 +38,9 @@ class RefreshTokenCleanupTest {
         UUID userId = jdbc.queryForObject("select id from users order by created_at desc limit 1", UUID.class);
         UUID expiredId = UUID.randomUUID();
         jdbc.update("""
-                insert into refresh_tokens (id, user_id, token_hash, expires_at, created_at)
-                values (?, ?, ?, ?, ?)""",
-                expiredId, userId, "x".repeat(64), Timestamp.from(Instant.now().minus(1, ChronoUnit.DAYS)),
+                insert into refresh_tokens (id, user_id, session_id, token_hash, expires_at, created_at)
+                values (?, ?, ?, ?, ?, ?)""",
+                expiredId, userId, UUID.randomUUID(), "x".repeat(64), Timestamp.from(Instant.now().minus(1, ChronoUnit.DAYS)),
                 Timestamp.from(Instant.now().minus(31, ChronoUnit.DAYS)));
 
         cleanup.deleteExpired();

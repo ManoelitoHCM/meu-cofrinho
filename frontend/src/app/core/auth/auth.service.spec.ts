@@ -96,6 +96,19 @@ describe('AuthService', () => {
     expect(storage.token).toBe('refresh-1');
   });
 
+  it('should keep the refresh token when the API limits renewals', async () => {
+    storage.token = 'refresh-1';
+
+    const result = auth.refresh();
+    await settle();
+    http
+      .expectOne(`${API}/api/v1/auth/refresh`)
+      .flush({ status: 429 }, { status: 429, statusText: 'Too Many Requests' });
+
+    expect(await result).toBe(false);
+    expect(storage.token).toBe('refresh-1');
+  });
+
   it('should end the session after the account is deleted', async () => {
     const login = auth.login({ email: 'ana@email.com', password: 'segredo123' });
     http.expectOne(`${API}/api/v1/auth/login`).flush(tokens(1));

@@ -16,4 +16,6 @@ interface CategoryRepository extends JpaRepository<Category, UUID> {
     boolean existsByUserIdAndNameIgnoreCase(UUID userId, String name);
 
     boolean existsByUserIdAndNameIgnoreCaseAndIdNot(UUID userId, String name, UUID id);
+
+    long countByUserId(UUID userId);
 }

@@ -86,8 +86,9 @@ export class AuthService {
       await this.startSession(await this.api.invoke(authRefresh, { body: { refreshToken } }));
       return true;
     } catch (error) {
-      // Sem rede (status 0) o token ainda pode valer: guarda para tentar de novo depois.
-      if (!(error instanceof HttpErrorResponse) || error.status !== 0) {
+      // Sem rede (status 0) ou com muitas renovações seguidas (429, D-177), o token ainda vale:
+      // guarda para tentar de novo depois.
+      if (!(error instanceof HttpErrorResponse) || (error.status !== 0 && error.status !== 429)) {
         await this.clearSession();
       }
       return false;

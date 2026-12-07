@@ -16,5 +16,8 @@ RUN useradd --system --no-create-home app
 WORKDIR /app
 COPY --from=build /build/target/meu-cofrinho-backend-*.jar app.jar
 USER app
+# A imagem é de produção: sem a variável, sobe como prod (e para se faltar JWT_SECRET e as outras),
+# nunca como dev, que usaria as chaves públicas do repositório (D-176).
+ENV SPRING_PROFILES_ACTIVE=prod
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]

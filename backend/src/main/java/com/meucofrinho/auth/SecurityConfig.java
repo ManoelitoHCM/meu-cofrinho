@@ -31,7 +31,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
 @Configuration
-@EnableConfigurationProperties({ JwtProperties.class, CorsProperties.class, RateLimitProperties.class, MfaProperties.class })
+@EnableConfigurationProperties({ JwtProperties.class, CorsProperties.class, RateLimitProperties.class,
+        UserRateLimitProperties.class, MfaProperties.class })
 class SecurityConfig {
 
     @Bean
