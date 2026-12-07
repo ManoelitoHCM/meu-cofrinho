@@ -37,6 +37,8 @@ export type { IncomeList$Params as IncomeList$Params } from './fn/income/income-
 export { incomeList as incomeList } from './fn/income/income-list';
 export type { IncomeCreate$Params as IncomeCreate$Params } from './fn/income/income-create';
 export { incomeCreate as incomeCreate } from './fn/income/income-create';
+export type { IncomeEstimate$Params as IncomeEstimate$Params } from './fn/income/income-estimate';
+export { incomeEstimate as incomeEstimate } from './fn/income/income-estimate';
 export type { FixedExpenseGet$Params as FixedExpenseGet$Params } from './fn/fixed-expense/fixed-expense-get';
 export { fixedExpenseGet as fixedExpenseGet } from './fn/fixed-expense/fixed-expense-get';
 export type { FixedExpenseUpdate$Params as FixedExpenseUpdate$Params } from './fn/fixed-expense/fixed-expense-update';

@@ -7,6 +7,10 @@ export interface IncomeResponse {
   frequency: 'MONTHLY' | 'YEARLY';
   id: string;
   name: string;
+  netAmount: number;
   paymentMonth?: (number | null);
+  soldVacationDays?: (number | null);
   startMonth: string;
+  type: 'NET' | 'GROSS_SALARY' | 'THIRTEENTH_FIRST' | 'THIRTEENTH_SECOND' | 'THIRTEENTH_SINGLE' | 'VACATION';
+  vacationDays?: (number | null);
 }

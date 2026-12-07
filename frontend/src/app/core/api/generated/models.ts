@@ -16,6 +16,7 @@ export type { CoupleSharingRequest } from './models/couple-sharing-request';
 export type { DefaultCategoryResponse } from './models/default-category-response';
 export type { FixedExpenseRequest } from './models/fixed-expense-request';
 export type { FixedExpenseResponse } from './models/fixed-expense-response';
+export type { IncomeEstimate } from './models/income-estimate';
 export type { IncomeRequest } from './models/income-request';
 export type { IncomeResponse } from './models/income-response';
 export type { InstallmentResponse } from './models/installment-response';

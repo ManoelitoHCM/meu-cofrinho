@@ -34,6 +34,7 @@ import { StatementMonthPipe } from '../../core/ui/statement-month.pipe';
 import { isEnded } from '../fixed-expenses/fixed-expense-schedule';
 import { IncomeFormModal } from './income-form.modal';
 import { IncomeService } from './income.service';
+import { describeIncomeType } from './income-type';
 import { MonthSummaryComponent } from './month-summary.component';
 import { HEALTH_COLORS, describeGoal, describeIncome, monthHealth } from './planning';
 import { PlanningService } from './planning.service';
@@ -129,6 +130,9 @@ import { SavingsGoalModal } from './savings-goal.modal';
               <ion-label [color]="ended(income) ? 'medium' : undefined">
                 <h2>{{ income.name }}</h2>
                 <p>{{ schedule(income) }}</p>
+                @if (typeLabel(income); as label) {
+                  <p>{{ label }}</p>
+                }
                 @if (ended(income)) {
                   <p>Encerrada em {{ income.endMonth | statementMonth }}</p>
                 } @else if (income.startMonth > thisMonth) {
@@ -137,7 +141,7 @@ import { SavingsGoalModal } from './savings-goal.modal';
                   <p>Até {{ income.endMonth | statementMonth }}</p>
                 }
               </ion-label>
-              <ion-note slot="end" class="money">{{ income.amount | currency }}</ion-note>
+              <ion-note slot="end" class="money">{{ income.netAmount | currency }}</ion-note>
             </ion-item>
           } @empty {
             <ion-item lines="none">
@@ -231,6 +235,10 @@ export class PlanningPage {
 
   protected schedule(income: IncomeResponse): string {
     return describeIncome(income);
+  }
+
+  protected typeLabel(income: IncomeResponse): string | null {
+    return describeIncomeType(income);
   }
 
   protected ended(income: IncomeResponse): boolean {

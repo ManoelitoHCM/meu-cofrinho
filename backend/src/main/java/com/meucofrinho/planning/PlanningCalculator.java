@@ -27,7 +27,7 @@ final class PlanningCalculator {
     private static PlanningMonth monthOf(MonthlyCommitment commitment, List<Income> incomes, SavingsGoal goal) {
         BigDecimal income = MoneyUtils.normalize(incomes.stream()
                 .filter(item -> item.occursIn(commitment.month()))
-                .map(Income::getAmount)
+                .map(Income::getNetAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add));
         BigDecimal committed = MoneyUtils.normalize(commitment.total());
         BigDecimal savingsTarget = goal == null ? MoneyUtils.normalize(BigDecimal.ZERO) : goal.targetFor(income);

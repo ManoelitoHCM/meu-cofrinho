@@ -128,7 +128,8 @@ class PlanningCalculatorTest {
 
     private static Income income(IncomeFrequency frequency, Integer paymentMonth, String amount, YearMonth start,
             YearMonth end) {
-        return new Income(USER, new IncomeRequest("Renda", new BigDecimal(amount), frequency, paymentMonth, start, end));
+        return new Income(USER, new IncomeRequest("Renda", new BigDecimal(amount), IncomeType.NET, frequency, paymentMonth,
+                start, end, null, null));
     }
 
     private static SavingsGoal goal(SavingsGoalMode mode, String value) {

@@ -1,8 +1,15 @@
 import { Injectable, inject } from '@angular/core';
 
 import { Api } from '../../core/api/generated/api';
-import { incomeCreate, incomeDelete, incomeList, incomeUpdate } from '../../core/api/generated/functions';
-import { IncomeRequest, IncomeResponse } from '../../core/api/generated/models';
+import {
+  incomeCreate,
+  incomeDelete,
+  incomeEstimate,
+  incomeList,
+  incomeUpdate,
+} from '../../core/api/generated/functions';
+import { IncomeEstimate, IncomeRequest, IncomeResponse } from '../../core/api/generated/models';
+import { EstimateParams } from './income-type';
 
 /** Rendas: poucas por pessoa, então a lista vem numa página só, como as contas fixas. */
 @Injectable({ providedIn: 'root' })
@@ -20,6 +27,11 @@ export class IncomeService {
 
   update(id: string, income: IncomeRequest): Promise<IncomeResponse> {
     return this.api.invoke(incomeUpdate, { id, body: income });
+  }
+
+  /** Conta do salário bruto, do 13º ou das férias, para a prévia do formulário. */
+  estimate(params: EstimateParams): Promise<IncomeEstimate> {
+    return this.api.invoke(incomeEstimate, params);
   }
 
   delete(id: string): Promise<void> {

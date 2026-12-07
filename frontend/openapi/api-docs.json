@@ -1646,6 +1646,75 @@
         }
       }
     },
+    "/api/v1/incomes/estimate": {
+      "get": {
+        "tags": [
+          "Income"
+        ],
+        "operationId": "incomeEstimate",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NET",
+                "GROSS_SALARY",
+                "THIRTEENTH_FIRST",
+                "THIRTEENTH_SECOND",
+                "THIRTEENTH_SINGLE",
+                "VACATION"
+              ]
+            }
+          },
+          {
+            "name": "salary",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          {
+            "name": "vacationDays",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 30,
+              "minimum": 5
+            }
+          },
+          {
+            "name": "soldVacationDays",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 10,
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncomeEstimate"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/couple": {
       "get": {
         "tags": [
@@ -2108,6 +2177,17 @@
             "type": "number",
             "exclusiveMinimum": 0
           },
+          "type": {
+            "type": "string",
+            "enum": [
+              "NET",
+              "GROSS_SALARY",
+              "THIRTEENTH_FIRST",
+              "THIRTEENTH_SECOND",
+              "THIRTEENTH_SINGLE",
+              "VACATION"
+            ]
+          },
           "frequency": {
             "type": "string",
             "enum": [
@@ -2126,6 +2206,18 @@
           },
           "endMonth": {
             "type": "string"
+          },
+          "vacationDays": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 30,
+            "minimum": 5
+          },
+          "soldVacationDays": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 10,
+            "minimum": 0
           }
         },
         "required": [
@@ -2147,6 +2239,34 @@
           },
           "amount": {
             "type": "number"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "NET",
+              "GROSS_SALARY",
+              "THIRTEENTH_FIRST",
+              "THIRTEENTH_SECOND",
+              "THIRTEENTH_SINGLE",
+              "VACATION"
+            ]
+          },
+          "netAmount": {
+            "type": "number"
+          },
+          "vacationDays": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "soldVacationDays": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
           },
           "frequency": {
             "type": "string",
@@ -2177,7 +2297,9 @@
           "frequency",
           "id",
           "name",
-          "startMonth"
+          "netAmount",
+          "startMonth",
+          "type"
         ]
       },
       "FixedExpenseRequest": {
@@ -3154,6 +3276,43 @@
           "size",
           "totalElements",
           "totalPages"
+        ]
+      },
+      "IncomeEstimate": {
+        "type": "object",
+        "properties": {
+          "grossAmount": {
+            "type": "number"
+          },
+          "inss": {
+            "type": "number"
+          },
+          "incomeTax": {
+            "type": "number"
+          },
+          "netAmount": {
+            "type": "number"
+          },
+          "vacationBonus": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Terço de férias sobre os dias de descanso"
+          },
+          "vacationAllowance": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Abono dos dias vendidos, com o terço deles"
+          }
+        },
+        "required": [
+          "grossAmount",
+          "incomeTax",
+          "inss",
+          "netAmount"
         ]
       },
       "PageResponseFixedExpenseResponse": {

@@ -22,6 +22,7 @@ export type { CoupleSharingRequest } from './models/couple-sharing-request';
 export type { DefaultCategoryResponse } from './models/default-category-response';
 export type { FixedExpenseRequest } from './models/fixed-expense-request';
 export type { FixedExpenseResponse } from './models/fixed-expense-response';
+export type { IncomeEstimate } from './models/income-estimate';
 export type { IncomeRequest } from './models/income-request';
 export type { IncomeResponse } from './models/income-response';
 export type { InstallmentResponse } from './models/installment-response';
@@ -96,6 +97,8 @@ export type { IncomeList$Params as IncomeList$Params } from './fn/income/income-
 export { incomeList as incomeList } from './fn/income/income-list';
 export type { IncomeCreate$Params as IncomeCreate$Params } from './fn/income/income-create';
 export { incomeCreate as incomeCreate } from './fn/income/income-create';
+export type { IncomeEstimate$Params as IncomeEstimate$Params } from './fn/income/income-estimate';
+export { incomeEstimate as incomeEstimate } from './fn/income/income-estimate';
 export type { FixedExpenseGet$Params as FixedExpenseGet$Params } from './fn/fixed-expense/fixed-expense-get';
 export { fixedExpenseGet as fixedExpenseGet } from './fn/fixed-expense/fixed-expense-get';
 export type { FixedExpenseUpdate$Params as FixedExpenseUpdate$Params } from './fn/fixed-expense/fixed-expense-update';

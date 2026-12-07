@@ -7,5 +7,8 @@ export interface IncomeRequest {
   frequency: 'MONTHLY' | 'YEARLY';
   name: string;
   paymentMonth?: number;
+  soldVacationDays?: number;
   startMonth: string;
+  type?: 'NET' | 'GROSS_SALARY' | 'THIRTEENTH_FIRST' | 'THIRTEENTH_SECOND' | 'THIRTEENTH_SINGLE' | 'VACATION';
+  vacationDays?: number;
 }
