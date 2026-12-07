@@ -18,8 +18,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 /**
- * Valor separado para uma meta. Guarda só o id da meta, sem @ManyToOne: o aporte nunca é
- * lido sem antes conferir que a meta é do usuário (TravelGoalService.getGoal).
+ * Valor separado para uma meta, e quem o guardou (na meta do casal, cada um registra o seu, D-190).
+ * Guarda só o id da meta, sem @ManyToOne: o aporte nunca é lido sem antes conferir que a pessoa
+ * pode ver a meta (TravelGoalService.visibleGoal).
  */
 @Entity
 @Table(name = "travel_deposits")
@@ -31,6 +32,9 @@ class TravelDeposit {
 
     @Column(nullable = false, updatable = false)
     private UUID goalId;
+
+    @Column(nullable = false, updatable = false)
+    private UUID userId;
 
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal amount;
@@ -45,11 +49,12 @@ class TravelDeposit {
     protected TravelDeposit() {
     }
 
-    TravelDeposit(UUID goalId, TravelDepositRequest request, LocalDate today) {
+    TravelDeposit(UUID goalId, UUID userId, TravelDepositRequest request, LocalDate today) {
         if (request.depositDate().isAfter(today)) {
             throw new BusinessRuleException("O aporte não pode ter data futura.");
         }
         this.goalId = goalId;
+        this.userId = userId;
         this.amount = MoneyUtils.normalize(request.amount());
         this.depositDate = request.depositDate();
     }
@@ -60,6 +65,10 @@ class TravelDeposit {
 
     UUID getGoalId() {
         return goalId;
+    }
+
+    UUID getUserId() {
+        return userId;
     }
 
     BigDecimal getAmount() {

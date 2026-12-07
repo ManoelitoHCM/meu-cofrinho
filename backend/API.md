@@ -346,29 +346,43 @@ no `PERCENT`).
 **PlanningResponse:**
 
 - **`savingsGoal`:** a meta de guardar, ou `null` sem meta.
+- **`travelGoals`:** as metas de viagem em andamento, com `name`, `monthlyAmount` (a parcela), `lastMonth`
+  (`AAAA-MM`, o último mês em que a parcela entra: o mês antes da viagem) e `shared`. Na meta dividida com o
+  parceiro, `monthlyAmount` é a parte de quem pergunta (a metade).
 - **`months`:** para cada mês:
   - `income`: a renda líquida;
   - `committed`: o que está comprometido (faturas que fecham no mês e contas fora do cartão);
-  - `savingsTarget`: quanto guardar;
+  - `savingsTarget`: quanto a meta de guardar pede;
+  - `travelSavings`: as parcelas das metas de viagem no mês. Saem da meta de guardar;
+  - `generalSavings`: a poupança, o que sobra da meta depois das viagens (`savingsTarget − travelSavings`, nunca
+    negativo);
   - `leftover = income − committed`;
-  - `freeToSpend = leftover − savingsTarget`.
+  - `freeToSpend = leftover − travelSavings − generalSavings`. Se as viagens passam da meta, a diferença sai daqui.
+
+Exemplo: meta de R$ 1.000,00 e uma viagem de R$ 400,00 por mês dão `travelSavings` 400 e `generalSavings` 600. Com
+meta de R$ 300,00, `generalSavings` é zero e os R$ 100,00 a mais saem do `freeToSpend`.
 
 ## Metas de viagem
+
+A pessoa vê as próprias metas e as que o parceiro do casal dividiu com ela, enquanto os dois estiverem vinculados.
+Para os outros, a meta não existe (404).
 
 | Método | Rota | Resposta |
 | --- | --- | --- |
 | POST | `/travel-goals` | 201 `TravelGoalResponse` |
-| GET | `/travel-goals` | 200 página de `TravelGoalResponse`, por `travelDate` e `name` |
+| GET | `/travel-goals` | 200 página de `TravelGoalResponse` (as minhas e as divididas comigo), por `travelDate` e `name` |
 | GET | `/travel-goals/{id}` | 200 `TravelGoalResponse` |
-| PUT | `/travel-goals/{id}` | 200 `TravelGoalResponse` |
-| DELETE | `/travel-goals/{id}` | 204, com os aportes |
-| POST | `/travel-goals/{goalId}/deposits` | 201 `{id, amount, depositDate}` |
+| PUT | `/travel-goals/{id}` | 200 `TravelGoalResponse`. Só quem criou: o parceiro recebe 403 |
+| DELETE | `/travel-goals/{id}` | 204, com os aportes dos dois. Só quem criou: o parceiro recebe 403 |
+| POST | `/travel-goals/{goalId}/deposits` | 201 `{id, amount, depositDate, mine}`. O parceiro também guarda |
 | GET | `/travel-goals/{goalId}/deposits` | 200 página de aportes, mais recentes primeiro |
-| DELETE | `/travel-goals/{goalId}/deposits/{id}` | 204 |
+| DELETE | `/travel-goals/{goalId}/deposits/{id}` | 204. Cada um só apaga o seu: o aporte do outro dá 403 |
 
-**TravelGoalRequest:** `name` (até 50), `targetAmount` (maior que zero) e `travelDate` (não pode ter passado; na
-edição, só se a data mudar). **TravelDepositRequest:** `amount` (maior que zero) e `depositDate` (não pode ser
-futura).
+**TravelGoalRequest:** `name` (até 50), `targetAmount` (maior que zero), `travelDate` (não pode ter passado; na
+edição, só se a data mudar) e `shared` (opcional, padrão `false`): divide a meta com quem está vinculado a você em
+`/couple`. Sem vínculo, `shared: true` dá 422 "Para dividir a meta, vincule-se a alguém em Mais › Casal.". Editar com
+`shared: false` tira a divisão. **TravelDepositRequest:** `amount` (maior que zero) e `depositDate` (não pode ser
+futura). No aporte, `mine` diz se foi você quem guardou.
 
 **TravelGoalResponse:** além dos campos enviados, traz:
 
@@ -376,11 +390,19 @@ futura).
 - **`monthlyAmount`:** o que falta dividido pelos meses até o mês anterior ao da viagem, arredondado para cima.
 - **`monthsLeft`.**
 - **`status`:** `ACTIVE`, `REACHED` (juntou tudo) ou `EXPIRED` (a data passou).
+- **Divisão com o parceiro:**
+  - `mine`: você criou a meta (só quem criou altera e apaga);
+  - `shared`: dividida agora, e `partnerName`: com quem (o nome, nunca o e-mail). Se o casal é desfeito, a meta
+    volta a ser só de quem a criou, e um parceiro novo não a herda;
+  - `myMonthlyAmount`: a sua parte da parcela (a metade, arredondada para cima; sem divisão, a parcela inteira);
+  - `savedByMe` e `savedByMeThisMonth`: o que você guardou. Os aportes do parceiro continuam na meta mesmo depois
+    de desfeito o casal; saem só se ele excluir a conta.
 
 ## Casal
 
-Nenhuma rota recebe o id do parceiro: ele vem do vínculo de quem está logado. A única coisa compartilhável é o
-**total gasto do mês**, e cada um decide se mostra o seu (começa desligado).
+Nenhuma rota recebe o id do parceiro: ele vem do vínculo de quem está logado. O que dá para compartilhar é o
+**total gasto do mês**, que cada um decide se mostra (começa desligado), e as **metas de viagem** que cada um
+escolhe dividir (ver [Metas de viagem](#metas-de-viagem)). Desfazer o vínculo encerra os dois na hora.
 
 | Método | Rota | Corpo | Resposta |
 | --- | --- | --- | --- |

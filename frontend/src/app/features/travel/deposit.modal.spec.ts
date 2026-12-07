@@ -12,15 +12,18 @@ describe('toTravelDepositRequest', () => {
 });
 
 describe('suggestedDeposit', () => {
+  /** A minha parte da parcela do mês e o que eu já guardei nele. */
+  const active = { status: 'ACTIVE' as const, myMonthlyAmount: 1428.58, savedByMeThisMonth: 0 };
+
   it('should suggest what is missing from this month', () => {
-    expect(suggestedDeposit({ status: 'ACTIVE', monthlyAmount: 1428.58, savedThisMonth: 0 })).toBe(1428.58);
-    expect(suggestedDeposit({ status: 'ACTIVE', monthlyAmount: 1428.58, savedThisMonth: 1000.1 })).toBe(428.48);
+    expect(suggestedDeposit(active)).toBe(1428.58);
+    expect(suggestedDeposit({ ...active, savedByMeThisMonth: 1000.1 })).toBe(428.48);
   });
 
   it('should suggest nothing when the month is done or the goal is not active', () => {
-    expect(suggestedDeposit({ status: 'ACTIVE', monthlyAmount: 500, savedThisMonth: 700 })).toBe(0);
-    expect(suggestedDeposit({ status: 'REACHED', monthlyAmount: 0, savedThisMonth: 0 })).toBe(0);
-    expect(suggestedDeposit({ status: 'EXPIRED', monthlyAmount: 0, savedThisMonth: 0 })).toBe(0);
+    expect(suggestedDeposit({ ...active, myMonthlyAmount: 500, savedByMeThisMonth: 700 })).toBe(0);
+    expect(suggestedDeposit({ ...active, status: 'REACHED', myMonthlyAmount: 0 })).toBe(0);
+    expect(suggestedDeposit({ ...active, status: 'EXPIRED', myMonthlyAmount: 0 })).toBe(0);
   });
 });
 

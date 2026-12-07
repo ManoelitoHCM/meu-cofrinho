@@ -31,7 +31,15 @@ import { problemMessage } from '../../core/api/problem-message';
 import { FeedbackService } from '../../core/ui/feedback.service';
 import { reloadAndWait } from '../../core/ui/reload';
 import { PlanningService } from '../planning/planning.service';
-import { PLAN_FIT_COLORS, describeProgress, monthlyTotal, planFit, planFitMessage, progressOf } from './travel';
+import {
+  PLAN_FIT_COLORS,
+  describeProgress,
+  monthlyTotal,
+  planFit,
+  planFitMessage,
+  progressOf,
+  shareLabel,
+} from './travel';
 import { TravelGoalFormModal } from './travel-goal-form.modal';
 import { TravelGoalService } from './travel-goal.service';
 
@@ -160,6 +168,9 @@ const BAR_COLORS: Record<TravelGoalResponse['status'], string> = {
                     <span class="money">{{ goal.targetAmount | currency }}</span>
                   </p>
                   <p>{{ describe(goal) }}</p>
+                  @if (share(goal); as text) {
+                    <p>{{ text }}</p>
+                  }
                 </ion-label>
               </ion-item>
             }
@@ -214,6 +225,10 @@ export class TravelGoalsPage {
 
   protected describe(goal: TravelGoalResponse): string {
     return describeProgress(goal);
+  }
+
+  protected share(goal: TravelGoalResponse): string | null {
+    return shareLabel(goal);
   }
 
   protected errorMessage(): string {

@@ -24,7 +24,7 @@ import {
   RefresherCustomEvent,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { addCircleOutline, checkmarkCircle, createOutline } from 'ionicons/icons';
+import { addCircleOutline, checkmarkCircle, createOutline, peopleOutline } from 'ionicons/icons';
 
 import { TravelDepositResponse } from '../../core/api/generated/models';
 import { problemMessage } from '../../core/api/problem-message';
@@ -32,11 +32,14 @@ import { FeedbackService } from '../../core/ui/feedback.service';
 import { formatMoney } from '../../core/ui/money';
 import { reloadAndWait } from '../../core/ui/reload';
 import { DepositModal } from './deposit.modal';
-import { monthsLabel, progressOf } from './travel';
+import { monthsLabel, progressOf, savedByOthers, shareLabel } from './travel';
 import { TravelGoalFormModal } from './travel-goal-form.modal';
 import { TravelGoalService } from './travel-goal.service';
 
-/** Uma meta de viagem: andamento, parcela do mês e os aportes registrados. */
+/**
+ * Uma meta de viagem: andamento, parcela do mês e os aportes registrados. Na meta dividida com o
+ * parceiro (D-190), mostra a parte de cada um e quem guardou; só quem criou edita.
+ */
 @Component({
   selector: 'app-travel-goal',
   imports: [
@@ -94,7 +97,7 @@ import { TravelGoalService } from './travel-goal.service';
           <ion-back-button defaultHref="/mais/viagens" text="Metas" />
         </ion-buttons>
         <ion-title>{{ data.value()?.goal.name ?? 'Meta de viagem' }}</ion-title>
-        @if (data.value()) {
+        @if (data.value()?.goal?.mine) {
           <ion-buttons slot="end">
             <ion-button (click)="edit()" aria-label="Editar meta">
               <ion-icon slot="icon-only" name="create-outline" />
@@ -130,6 +133,11 @@ import { TravelGoalService } from './travel-goal.service';
             </p>
           </ion-text>
           <ion-progress-bar [value]="progress()" [color]="value.goal.status === 'REACHED' ? 'success' : 'primary'" />
+          @if (shareText(); as text) {
+            <ion-text color="medium">
+              <p><ion-icon name="people-outline" aria-hidden="true" /> {{ text }}</p>
+            </ion-text>
+          }
           @if (value.goal.status === 'REACHED') {
             <ion-text color="success">
               <p class="status"><ion-icon name="checkmark-circle" aria-hidden="true" /> Meta atingida. Boa viagem!</p>
@@ -158,14 +166,34 @@ import { TravelGoalService } from './travel-goal.service';
               </ion-label>
               <ion-note slot="end" class="money">{{ value.goal.monthlyAmount | currency }}</ion-note>
             </ion-item>
-            <ion-item lines="none">
+            @if (value.goal.shared) {
+              <ion-item>
+                <ion-label>
+                  Sua parte
+                  <p>Metade da parcela; {{ value.goal.partnerName }} guarda a outra</p>
+                </ion-label>
+                <ion-note slot="end" class="money">{{ value.goal.myMonthlyAmount | currency }}</ion-note>
+              </ion-item>
+            }
+            <ion-item [lines]="others() > 0 ? 'full' : 'none'">
               <ion-label>
                 Neste mês
                 <p>{{ thisMonthText() }}</p>
               </ion-label>
-              @if (value.goal.savedThisMonth >= value.goal.monthlyAmount) {
+              @if (value.goal.savedByMeThisMonth >= value.goal.myMonthlyAmount) {
                 <ion-icon slot="end" name="checkmark-circle" color="success" aria-label="Parcela do mês guardada" />
               }
+            </ion-item>
+          }
+          @if (others() > 0) {
+            <ion-item lines="none">
+              <ion-label>
+                Quem guardou
+                <p>
+                  Você: <span class="money">{{ value.goal.savedByMe | currency }}</span> ·
+                  {{ otherName() }}: <span class="money">{{ others() | currency }}</span>
+                </p>
+              </ion-label>
             </ion-item>
           }
         </ion-list>
@@ -180,8 +208,14 @@ import { TravelGoalService } from './travel-goal.service';
         <ion-list inset>
           <ion-list-header><ion-label>Aportes</ion-label></ion-list-header>
           @for (deposit of value.deposits; track deposit.id) {
-            <ion-item button detail="false" (click)="removeDeposit(deposit)">
-              <ion-label>{{ deposit.depositDate | date: 'dd/MM/yyyy' }}</ion-label>
+            <!-- Cada um só apaga o próprio aporte (D-190): o do parceiro não é botão. -->
+            <ion-item [button]="deposit.mine" detail="false" (click)="deposit.mine && removeDeposit(deposit)">
+              <ion-label>
+                {{ deposit.depositDate | date: 'dd/MM/yyyy' }}
+                @if (others() > 0) {
+                  <p>{{ deposit.mine ? 'Você' : otherName() }}</p>
+                }
+              </ion-label>
               <ion-note slot="end" class="money">{{ deposit.amount | currency }}</ion-note>
             </ion-item>
           } @empty {
@@ -224,16 +258,32 @@ export class TravelGoalPage {
     return months === 0 ? 'A viagem é neste mês' : `Por ${monthsLabel(months)}, até o mês anterior ao da viagem`;
   });
 
+  /** O que eu guardei neste mês da minha parte (na meta só minha, a parcela inteira). */
   protected readonly thisMonthText = computed(() => {
     const goal = this.data.value()?.goal;
     if (!goal) {
       return '';
     }
-    return `R$ ${formatMoney(goal.savedThisMonth)} de R$ ${formatMoney(goal.monthlyAmount)}`;
+    const text = `R$ ${formatMoney(goal.savedByMeThisMonth)} de R$ ${formatMoney(goal.myMonthlyAmount)}`;
+    return goal.shared ? `Você guardou ${text}` : text;
   });
 
+  protected readonly shareText = computed(() => {
+    const goal = this.data.value()?.goal;
+    return goal ? shareLabel(goal) : null;
+  });
+
+  /** O que o parceiro guardou; depois de desfeito o casal, os aportes de quem foi parceiro continuam. */
+  protected readonly others = computed(() => {
+    const goal = this.data.value()?.goal;
+    return goal ? savedByOthers(goal) : 0;
+  });
+  protected readonly otherName = computed(
+    () => this.data.value()?.goal.partnerName ?? 'Outra pessoa',
+  );
+
   constructor() {
-    addIcons({ addCircleOutline, checkmarkCircle, createOutline });
+    addIcons({ addCircleOutline, checkmarkCircle, createOutline, peopleOutline });
   }
 
   protected errorMessage(): string {

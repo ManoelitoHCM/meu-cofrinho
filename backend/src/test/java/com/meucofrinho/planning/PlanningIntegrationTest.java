@@ -189,6 +189,30 @@ class PlanningIntegrationTest {
     }
 
     @Test
+    void shouldSplitSavingsGoalBetweenTravelAndSavings() {
+        post("/api/v1/incomes", SALARY);
+        put("/api/v1/planning/savings-goal", """
+                {"mode":"AMOUNT","value":1000}""");
+        // Viagem daqui a 4 meses: guarda-se neste mês e nos 3 seguintes, 2400 / 4 = 600 por mês.
+        post("/api/v1/travel-goals", """
+                {"name":"Chile","targetAmount":2400.00,"travelDate":"%s"}"""
+                .formatted(THIS_MONTH.plusMonths(4).atDay(15)));
+
+        MvcTestResult summary = get("/api/v1/planning?months=5");
+
+        assertThat(summary).bodyJson().extractingPath("$.travelGoals[0].name").isEqualTo("Chile");
+        assertThat(summary).bodyJson().extractingPath("$.travelGoals[0].monthlyAmount").isEqualTo(600.0);
+        assertThat(summary).bodyJson().extractingPath("$.travelGoals[0].lastMonth")
+                .isEqualTo(THIS_MONTH.plusMonths(3).toString());
+        assertThat(summary).bodyJson().extractingPath("$.months[0].travelSavings").isEqualTo(600.0);
+        assertThat(summary).bodyJson().extractingPath("$.months[0].generalSavings").isEqualTo(400.0);
+        assertThat(summary).bodyJson().extractingPath("$.months[0].freeToSpend").isEqualTo(4000.0);
+        // No mês da viagem, a meta inteira volta para a poupança.
+        assertThat(summary).bodyJson().extractingPath("$.months[4].travelSavings").isEqualTo(0.0);
+        assertThat(summary).bodyJson().extractingPath("$.months[4].generalSavings").isEqualTo(1000.0);
+    }
+
+    @Test
     void shouldReplaceAndDeleteSavingsGoal() {
         assertThat(put("/api/v1/planning/savings-goal", """
                 {"mode":"PERCENT","value":10}""")).hasStatusOk();

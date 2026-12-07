@@ -4,8 +4,10 @@
 export interface PlanningMonth {
   committed: number;
   freeToSpend: number;
+  generalSavings: number;
   income: number;
   leftover: number;
   month: string;
   savingsTarget: number;
+  travelSavings: number;
 }

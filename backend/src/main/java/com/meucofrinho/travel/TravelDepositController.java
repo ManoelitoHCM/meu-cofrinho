@@ -24,7 +24,7 @@ import com.meucofrinho.shared.PageResponse;
 
 import jakarta.validation.Valid;
 
-/** Aportes de uma meta. Toda rota confere antes que a meta é do usuário. */
+/** Aportes de uma meta. Toda rota confere antes que a pessoa pode ver a meta (dela ou dividida com ela). */
 @RestController
 @RequestMapping("/api/v1/travel-goals/{goalId}/deposits")
 class TravelDepositController {
@@ -44,7 +44,7 @@ class TravelDepositController {
                 .path("/{id}")
                 .buildAndExpand(deposit.getId())
                 .toUri();
-        return ResponseEntity.created(location).body(TravelDepositResponse.from(deposit));
+        return ResponseEntity.created(location).body(TravelDepositResponse.from(deposit, userId));
     }
 
     /** O aporte mais recente primeiro. */
@@ -52,7 +52,8 @@ class TravelDepositController {
     PageResponse<TravelDepositResponse> list(@CurrentUserId UUID userId, @PathVariable UUID goalId,
             @ParameterObject @PageableDefault(sort = { "depositDate", "createdAt" },
                     direction = Sort.Direction.DESC) Pageable pageable) {
-        return PageResponse.from(service.listDeposits(userId, goalId, pageable).map(TravelDepositResponse::from));
+        return PageResponse.from(service.listDeposits(userId, goalId, pageable)
+                .map(deposit -> TravelDepositResponse.from(deposit, userId)));
     }
 
     @DeleteMapping("/{id}")

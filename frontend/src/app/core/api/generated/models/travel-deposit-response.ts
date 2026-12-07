@@ -5,4 +5,5 @@ export interface TravelDepositResponse {
   amount: number;
   depositDate: string;
   id: string;
+  mine: boolean;
 }

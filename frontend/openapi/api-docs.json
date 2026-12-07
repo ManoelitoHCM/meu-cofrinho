@@ -2069,6 +2069,12 @@
           "travelDate": {
             "type": "string",
             "format": "date"
+          },
+          "shared": {
+            "type": [
+              "boolean",
+              "null"
+            ]
           }
         },
         "required": [
@@ -2117,16 +2123,42 @@
               "REACHED",
               "EXPIRED"
             ]
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "shared": {
+            "type": "boolean"
+          },
+          "partnerName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "myMonthlyAmount": {
+            "type": "number"
+          },
+          "savedByMe": {
+            "type": "number"
+          },
+          "savedByMeThisMonth": {
+            "type": "number"
           }
         },
         "required": [
           "id",
+          "mine",
           "monthlyAmount",
           "monthsLeft",
+          "myMonthlyAmount",
           "name",
           "remaining",
           "saved",
+          "savedByMe",
+          "savedByMeThisMonth",
           "savedThisMonth",
+          "shared",
           "status",
           "targetAmount",
           "travelDate"
@@ -2849,12 +2881,16 @@
           "depositDate": {
             "type": "string",
             "format": "date"
+          },
+          "mine": {
+            "type": "boolean"
           }
         },
         "required": [
           "amount",
           "depositDate",
-          "id"
+          "id",
+          "mine"
         ]
       },
       "JoinCoupleRequest": {
@@ -3224,6 +3260,12 @@
           "savingsTarget": {
             "type": "number"
           },
+          "travelSavings": {
+            "type": "number"
+          },
+          "generalSavings": {
+            "type": "number"
+          },
           "leftover": {
             "type": "number"
           },
@@ -3234,10 +3276,12 @@
         "required": [
           "committed",
           "freeToSpend",
+          "generalSavings",
           "income",
           "leftover",
           "month",
-          "savingsTarget"
+          "savingsTarget",
+          "travelSavings"
         ]
       },
       "PlanningResponse": {
@@ -3253,6 +3297,12 @@
               }
             ]
           },
+          "travelGoals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanningTravelGoal"
+            }
+          },
           "months": {
             "type": "array",
             "items": {
@@ -3261,7 +3311,31 @@
           }
         },
         "required": [
-          "months"
+          "months",
+          "travelGoals"
+        ]
+      },
+      "PlanningTravelGoal": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "monthlyAmount": {
+            "type": "number"
+          },
+          "lastMonth": {
+            "type": "string"
+          },
+          "shared": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "lastMonth",
+          "monthlyAmount",
+          "name",
+          "shared"
         ]
       },
       "BudgetStatus": {

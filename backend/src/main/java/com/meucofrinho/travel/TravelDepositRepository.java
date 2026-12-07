@@ -15,23 +15,26 @@ interface TravelDepositRepository extends JpaRepository<TravelDeposit, UUID> {
 
     Page<TravelDeposit> findAllByGoalId(UUID goalId, Pageable pageable);
 
-    List<TravelDeposit> findAllByGoalIdInOrderByDepositDate(Collection<UUID> goalIds);
-
     Optional<TravelDeposit> findByIdAndGoalId(UUID id, UUID goalId);
 
     /**
-     * Totais de várias metas numa consulta só (sem uma consulta por meta na listagem).
-     * Metas sem aporte não aparecem no resultado.
+     * Totais de várias metas numa consulta só (sem uma consulta por meta na listagem): de todos e só
+     * os aportes de userId. Metas sem aporte não aparecem no resultado.
      */
     @Query("""
             select new com.meucofrinho.travel.DepositTotals(
                 d.goalId,
                 sum(d.amount),
-                sum(case when d.depositDate >= :monthStart then d.amount end))
+                sum(case when d.depositDate >= :monthStart then d.amount end),
+                sum(case when d.userId = :userId then d.amount end),
+                sum(case when d.userId = :userId and d.depositDate >= :monthStart then d.amount end))
             from TravelDeposit d
             where d.goalId in :goalIds
             group by d.goalId""")
-    List<DepositTotals> totalsOf(Collection<UUID> goalIds, LocalDate monthStart);
+    List<DepositTotals> totalsOf(Collection<UUID> goalIds, UUID userId, LocalDate monthStart);
+
+    /** Os aportes que a pessoa fez, em qualquer meta: os dela e os da meta do parceiro (cópia dos dados). */
+    List<TravelDeposit> findAllByUserIdOrderByDepositDate(UUID userId);
 
     long countByGoalId(UUID goalId);
 }

@@ -1,4 +1,9 @@
-import { IncomeResponse, PlanningMonth, SavingsGoalResponse } from '../../core/api/generated/models';
+import {
+  IncomeResponse,
+  PlanningMonth,
+  PlanningTravelGoal,
+  SavingsGoalResponse,
+} from '../../core/api/generated/models';
 import { formatMoney } from '../../core/ui/money';
 import { MONTH_NAMES } from '../fixed-expenses/fixed-expense-schedule';
 
@@ -41,3 +46,27 @@ export const HEALTH_COLORS: Record<MonthHealth, string> = {
   short: 'warning',
   negative: 'danger',
 };
+
+/** O que guardar no mês: as parcelas das viagens mais a poupança, somadas em centavos. */
+export function toSave(month: Pick<PlanningMonth, 'travelSavings' | 'generalSavings'>): number {
+  return (Math.round(month.travelSavings * 100) + Math.round(month.generalSavings * 100)) / 100;
+}
+
+/** As metas de viagem que pedem parcela no mês ("AAAA-MM"): até o mês antes da viagem. */
+export function travelGoalsIn(goals: PlanningTravelGoal[], month: string): PlanningTravelGoal[] {
+  return goals.filter((goal) => goal.lastMonth >= month);
+}
+
+/**
+ * Quanto as viagens pedem além da meta de guardar (zero se cabem nela, ou se não há meta).
+ * Essa diferença sai do livre para gastar (D-189).
+ */
+export function travelBeyondGoal(
+  month: Pick<PlanningMonth, 'savingsTarget' | 'travelSavings'>,
+): number {
+  if (month.savingsTarget <= 0) {
+    return 0;
+  }
+  const cents = Math.round(month.travelSavings * 100) - Math.round(month.savingsTarget * 100);
+  return Math.max(0, cents) / 100;
+}

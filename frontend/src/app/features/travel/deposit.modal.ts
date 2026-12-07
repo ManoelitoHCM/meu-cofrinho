@@ -30,14 +30,17 @@ export function toTravelDepositRequest(value: DepositFormValue): TravelDepositRe
   return { amount: parseMoney(value.amount) ?? 0, depositDate: value.depositDate };
 }
 
-/** O que falta guardar neste mês para cumprir a parcela; zero se já cumpriu ou se a meta não pede mais. */
+/**
+ * O que falta guardar neste mês para cumprir a minha parte da parcela (a parcela inteira, se a meta
+ * não é dividida); zero se já cumpri ou se a meta não pede mais.
+ */
 export function suggestedDeposit(
-  goal: Pick<TravelGoalResponse, 'status' | 'monthlyAmount' | 'savedThisMonth'>,
+  goal: Pick<TravelGoalResponse, 'status' | 'myMonthlyAmount' | 'savedByMeThisMonth'>,
 ): number {
   if (goal.status !== 'ACTIVE') {
     return 0;
   }
-  return Math.max(0, Math.round((goal.monthlyAmount - goal.savedThisMonth) * 100) / 100);
+  return Math.max(0, Math.round((goal.myMonthlyAmount - goal.savedByMeThisMonth) * 100) / 100);
 }
 
 /** A mesma regra da API: o aporte não pode ter data futura. */
@@ -96,8 +99,13 @@ export const notInFuture: ValidatorFn = (control) => {
       <ion-text color="medium">
         <p class="hint">
           Registre o que você separou para <strong>{{ goal().name }}</strong>.
-          @if (goal().status === 'ACTIVE' && goal().monthlyAmount > 0) {
-            A parcela deste mês é de {{ goal().monthlyAmount | currency }}.
+          @if (goal().status === 'ACTIVE' && goal().myMonthlyAmount > 0) {
+            @if (goal().shared) {
+              A sua parte deste mês é de {{ goal().myMonthlyAmount | currency }}; {{ goal().partnerName }} guarda a
+              outra metade.
+            } @else {
+              A parcela deste mês é de {{ goal().monthlyAmount | currency }}.
+            }
           }
         </p>
       </ion-text>
@@ -156,14 +164,9 @@ export class DepositModal implements OnInit {
       this.form.markAllAsTouched();
       return;
     }
-    this.busy.set(true);
-    try {
+    await this.feedback.run(this.busy, async () => {
       const deposit = await this.service.addDeposit(this.goal().id, toTravelDepositRequest(this.form.getRawValue()));
       await this.modalController.dismiss(deposit, 'saved');
-    } catch (error) {
-      await this.feedback.error(error);
-    } finally {
-      this.busy.set(false);
-    }
+    });
   }
 }

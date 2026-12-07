@@ -11,9 +11,9 @@ export function progressOf(goal: Pick<TravelGoalResponse, 'saved' | 'targetAmoun
   return goal.targetAmount > 0 ? Math.min(goal.saved / goal.targetAmount, 1) : 0;
 }
 
-/** Linha de situação da meta na lista. */
+/** Linha de situação da meta na lista. Na meta dividida, a parte de quem vê (D-190). */
 export function describeProgress(
-  goal: Pick<TravelGoalResponse, 'status' | 'monthlyAmount' | 'monthsLeft'>,
+  goal: Pick<TravelGoalResponse, 'status' | 'myMonthlyAmount' | 'monthsLeft' | 'shared'>,
 ): string {
   if (goal.status === 'REACHED') {
     return 'Meta atingida';
@@ -21,10 +21,31 @@ export function describeProgress(
   if (goal.status === 'EXPIRED') {
     return 'A data da viagem passou';
   }
+  const part = goal.shared ? ' (sua parte)' : '';
   if (goal.monthsLeft === 0) {
-    return `Viagem neste mês: falta guardar R$ ${formatMoney(goal.monthlyAmount)}`;
+    return `Viagem neste mês: falta guardar R$ ${formatMoney(goal.myMonthlyAmount)}${part}`;
   }
-  return `R$ ${formatMoney(goal.monthlyAmount)} por mês, por ${monthsLabel(goal.monthsLeft)}`;
+  return `R$ ${formatMoney(goal.myMonthlyAmount)} por mês${part}, por ${monthsLabel(goal.monthsLeft)}`;
+}
+
+/** "Dividida com Ana" (a meta é minha) ou "Meta de Ana, dividida com você"; null se não é dividida. */
+export function shareLabel(
+  goal: Pick<TravelGoalResponse, 'shared' | 'mine' | 'partnerName'>,
+): string | null {
+  if (!goal.shared) {
+    return null;
+  }
+  return goal.mine
+    ? `Dividida com ${goal.partnerName}`
+    : `Meta de ${goal.partnerName}, dividida com você`;
+}
+
+/**
+ * Quanto os outros guardaram na meta: o parceiro ou, depois de desfeito o casal, quem já foi parceiro
+ * (os aportes dele continuam na meta).
+ */
+export function savedByOthers(goal: Pick<TravelGoalResponse, 'saved' | 'savedByMe'>): number {
+  return (Math.round(goal.saved * 100) - Math.round(goal.savedByMe * 100)) / 100;
 }
 
 /**
@@ -46,21 +67,28 @@ export function previewMonthly(
   return { monthsLeft, monthly: Math.ceil(cents / Math.max(1, monthsLeft)) / 100 };
 }
 
+/** A parte de cada um na meta dividida: metade, arredondada para cima como na API (D-190). */
+export function splitInHalf(amount: number): number {
+  return Math.ceil(Math.round(amount * 100) / 2) / 100;
+}
+
 function monthIndex(date: string): number {
   const [year, month] = date.split('-').map(Number);
   return year * 12 + month - 1;
 }
 
-/** Quanto as metas em andamento pedem neste mês, somado em centavos. */
-export function monthlyTotal(goals: Pick<TravelGoalResponse, 'status' | 'monthlyAmount'>[]): number {
+/** Quanto as metas em andamento pedem neste mês de quem vê (a parte dele nas divididas), somado em centavos. */
+export function monthlyTotal(
+  goals: Pick<TravelGoalResponse, 'status' | 'myMonthlyAmount'>[],
+): number {
   const cents = goals
     .filter((goal) => goal.status === 'ACTIVE')
-    .reduce((sum, goal) => sum + Math.round(goal.monthlyAmount * 100), 0);
+    .reduce((sum, goal) => sum + Math.round(goal.myMonthlyAmount * 100), 0);
   return cents / 100;
 }
 
 /**
- * As parcelas das metas cabem no mês? (D-166)
+ * As parcelas das metas cabem no mês? (D-166, D-189)
  * - fits: cabem no que a pessoa planeja guardar ou, sem meta de guardar, na sobra do mês;
  * - over-goal: cabem na sobra, mas passam da meta de guardar;
  * - over-leftover: passam da sobra (renda menos gastos);
@@ -97,10 +125,18 @@ export function planFitMessage(monthly: number, month: PlanMonth | undefined): s
     return `Faltam R$ ${formatMoney(monthly - month.leftover)} no mês para as parcelas caberem na sobra (renda menos gastos).`;
   }
   if (fit === 'over-goal') {
-    return `Cabe na sobra do mês, mas passa do que você planeja guardar (R$ ${formatMoney(month.savingsTarget)}).`;
+    return (
+      `Cabe na sobra do mês, mas passa do que você planeja guardar (R$ ${formatMoney(month.savingsTarget)}). ` +
+      'A diferença sai do livre para gastar.'
+    );
   }
   if (month.savingsTarget > 0) {
-    return `Cabe no que você planeja guardar por mês (R$ ${formatMoney(month.savingsTarget)}).`;
+    // As parcelas saem da meta de guardar; o resto dela fica para a poupança (D-189).
+    const savings = (Math.round(month.savingsTarget * 100) - Math.round(monthly * 100)) / 100;
+    return (
+      `Cabe no que você planeja guardar por mês (R$ ${formatMoney(month.savingsTarget)}). ` +
+      `Sobram R$ ${formatMoney(savings)} para a poupança.`
+    );
   }
   return `Cabe na sobra do mês (R$ ${formatMoney(month.leftover)}, renda menos gastos).`;
 }

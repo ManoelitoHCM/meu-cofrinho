@@ -3,6 +3,7 @@
 
 export interface TravelGoalRequest {
   name: string;
+  shared?: (boolean | null);
   targetAmount: number;
   travelDate: string;
 }

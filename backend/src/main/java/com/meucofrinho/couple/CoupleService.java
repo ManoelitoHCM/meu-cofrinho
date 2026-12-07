@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.meucofrinho.couple.CoupleQueries.Partner;
 import com.meucofrinho.couple.CoupleResponse.CoupleMonth;
 import com.meucofrinho.invoice.CommitmentQueries;
 import com.meucofrinho.invoice.CommitmentQueries.MonthlyCommitment;
@@ -137,6 +138,15 @@ class CoupleService {
         links.findById(userId).ifPresent(link -> {
             links.deletePair(userId, link.getPartnerId());
             log.info("Casal desfeito pelo usuário {}", userId);
+        });
+    }
+
+    /** Para os outros módulos (CoupleQueries): o id e o nome do parceiro, nunca o e-mail. */
+    @Transactional(readOnly = true)
+    Optional<Partner> partnerOf(UUID userId) {
+        return pairOf(userId).map(pair -> {
+            UUID partnerId = pair.mine().getPartnerId();
+            return new Partner(partnerId, users.getById(partnerId).getName());
         });
     }
 

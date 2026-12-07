@@ -2,10 +2,14 @@ import { CurrencyPipe } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import { IonItem, IonLabel, IonList, IonListHeader, IonNote, IonText } from '@ionic/angular';
 
-import { PlanningMonth } from '../../core/api/generated/models';
-import { HEALTH_COLORS, monthHealth } from './planning';
+import { PlanningMonth, PlanningTravelGoal } from '../../core/api/generated/models';
+import { formatMoney } from '../../core/ui/money';
+import { HEALTH_COLORS, monthHealth, toSave, travelBeyondGoal, travelGoalsIn } from './planning';
 
-/** Conta do mês: renda, menos gastos, menos o que guardar, igual ao que fica livre para gastar. */
+/**
+ * Conta do mês: renda, menos gastos, menos o que guardar, igual ao que fica livre para gastar.
+ * Com metas de viagem, o "Guardar" se divide entre cada viagem e a poupança (D-189).
+ */
 @Component({
   selector: 'app-month-summary',
   imports: [CurrencyPipe, IonList, IonListHeader, IonItem, IonLabel, IonNote, IonText],
@@ -17,6 +21,15 @@ import { HEALTH_COLORS, monthHealth } from './planning';
     .message {
       margin: 0 0 8px;
       font-size: 0.9rem;
+    }
+    /* Cada parte do "Guardar", recuada e menor, logo abaixo dele. */
+    .split {
+      --min-height: 28px;
+      --padding-start: 32px;
+      font-size: 0.9rem;
+    }
+    .split ion-label {
+      margin: 2px 0;
     }
   `,
   template: `
@@ -30,11 +43,25 @@ import { HEALTH_COLORS, monthHealth } from './planning';
         <ion-label>Gastos previstos</ion-label>
         <ion-note slot="end" class="money">− {{ month().committed | currency }}</ion-note>
       </ion-item>
-      @if (month().savingsTarget > 0) {
+      @if (saving() > 0) {
         <ion-item lines="none">
           <ion-label>Guardar</ion-label>
-          <ion-note slot="end" class="money">− {{ month().savingsTarget | currency }}</ion-note>
+          <ion-note slot="end" class="money">− {{ saving() | currency }}</ion-note>
         </ion-item>
+        @if (month().travelSavings > 0) {
+          @for (goal of goals(); track $index) {
+            <ion-item lines="none" class="split">
+              <ion-label color="medium">{{ goal.name }}{{ goal.shared ? ' (sua parte)' : '' }}</ion-label>
+              <ion-note slot="end" class="money">{{ goal.monthlyAmount | currency }}</ion-note>
+            </ion-item>
+          }
+          @if (month().generalSavings > 0) {
+            <ion-item lines="none" class="split">
+              <ion-label color="medium">Poupança</ion-label>
+              <ion-note slot="end" class="money">{{ month().generalSavings | currency }}</ion-note>
+            </ion-item>
+          }
+        }
       }
       <ion-item [lines]="message() ? 'none' : 'full'">
         <ion-label><strong>Livre para gastar</strong></ion-label>
@@ -42,7 +69,7 @@ import { HEALTH_COLORS, monthHealth } from './planning';
       </ion-item>
       @if (message(); as text) {
         <ion-item>
-          <ion-text [color]="color()"><p class="message">{{ text }}</p></ion-text>
+          <ion-text [color]="messageColor()"><p class="message">{{ text }}</p></ion-text>
         </ion-item>
       }
     </ion-list>
@@ -51,11 +78,16 @@ import { HEALTH_COLORS, monthHealth } from './planning';
 export class MonthSummaryComponent {
   readonly month = input.required<PlanningMonth>();
   readonly title = input('Este mês');
+  /** As metas de viagem do planejamento; o componente mostra só as que pedem parcela no mês. */
+  readonly travelGoals = input<PlanningTravelGoal[]>([]);
 
   private readonly health = computed(() => monthHealth(this.month()));
   protected readonly color = computed(() => HEALTH_COLORS[this.health()]);
+  protected readonly saving = computed(() => toSave(this.month()));
+  protected readonly goals = computed(() => travelGoalsIn(this.travelGoals(), this.month().month));
+  private readonly beyondGoal = computed(() => travelBeyondGoal(this.month()));
 
-  /** Só fala quando há problema; no mês tranquilo, o número verde basta. */
+  /** Só fala quando há problema ou quando as viagens passam da meta; no mês tranquilo, o número verde basta. */
   protected readonly message = computed(() => {
     if (this.month().income === 0) {
       return 'Cadastre sua renda para ver quanto sobra.';
@@ -64,9 +96,19 @@ export class MonthSummaryComponent {
       case 'negative':
         return 'Os gastos previstos já passam da renda.';
       case 'short':
-        return 'Sobra dinheiro, mas não o bastante para guardar tudo o que a meta pede.';
-      default:
-        return null;
+        return 'Sobra dinheiro, mas não o bastante para guardar tudo o que você planeja.';
     }
+    if (this.beyondGoal() > 0) {
+      return (
+        `As viagens pedem R$ ${formatMoney(this.beyondGoal())} a mais que a meta de guardar. ` +
+        'Essa diferença sai do livre para gastar.'
+      );
+    }
+    return null;
   });
+
+  /** O aviso das viagens é só informação: cinza quando o mês está bem. */
+  protected readonly messageColor = computed(() =>
+    this.health() === 'ok' ? 'medium' : this.color(),
+  );
 }

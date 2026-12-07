@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, resource, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { map } from 'rxjs';
@@ -13,6 +13,7 @@ import {
   IonSpinner,
   IonText,
   IonTitle,
+  IonToggle,
   IonToolbar,
   ModalController,
 } from '@ionic/angular';
@@ -22,13 +23,15 @@ import { today } from '../../core/ui/dates';
 import { FeedbackService } from '../../core/ui/feedback.service';
 import { formatMoney, minMoney, parseMoney } from '../../core/ui/money';
 import { MoneyMaskDirective } from '../../core/ui/money-mask.directive';
-import { monthsLabel, previewMonthly } from './travel';
+import { CoupleService } from '../couple/couple.service';
+import { monthsLabel, previewMonthly, splitInHalf } from './travel';
 import { TravelGoalService } from './travel-goal.service';
 
 export interface TravelGoalFormValue {
   name: string;
   targetAmount: number | string | null;
   travelDate: string;
+  shared: boolean;
 }
 
 export function toTravelGoalRequest(value: TravelGoalFormValue): TravelGoalRequest {
@@ -36,6 +39,7 @@ export function toTravelGoalRequest(value: TravelGoalFormValue): TravelGoalReque
     name: value.name.trim(),
     targetAmount: parseMoney(value.targetAmount) ?? 0,
     travelDate: value.travelDate,
+    shared: value.shared,
   };
 }
 
@@ -50,7 +54,10 @@ export function travelDateRule(saved?: string): ValidatorFn {
   };
 }
 
-/** Criação e edição de meta de viagem. Fecha com role 'saved' ou 'deleted'. */
+/**
+ * Criação e edição de meta de viagem. Fecha com role 'saved' ou 'deleted'. Com alguém vinculado em
+ * Mais › Casal, dá para dividir a meta com essa pessoa (D-190).
+ */
 @Component({
   selector: 'app-travel-goal-form',
   imports: [
@@ -64,6 +71,7 @@ export function travelDateRule(saved?: string): ValidatorFn {
     IonButton,
     IonContent,
     IonInput,
+    IonToggle,
     IonText,
     IonFooter,
     IonSpinner,
@@ -76,6 +84,10 @@ export function travelDateRule(saved?: string): ValidatorFn {
     }
     .summary {
       margin: 16px 0 0;
+    }
+    .share-hint {
+      margin: -8px 0 0;
+      font-size: 0.85rem;
     }
   `,
   template: `
@@ -126,6 +138,21 @@ export function travelDateRule(saved?: string): ValidatorFn {
           [min]="minDate"
           [errorText]="form.controls.travelDate.hasError('past') ? 'A data da viagem já passou.' : 'Informe a data.'"
         />
+        @if (partnerName(); as partner) {
+          <ion-toggle formControlName="shared" justify="space-between">Dividir com {{ partner }}</ion-toggle>
+          <ion-text color="medium">
+            <p class="share-hint">
+              @if (formValue().shared) {
+                {{ partner }} vê a meta e os aportes e guarda junto: cada um guarda metade da parcela. Só
+                você altera e apaga a meta.
+              } @else if (goal()?.shared) {
+                {{ partner }} deixa de ver a meta. Os aportes que já fez continuam nela.
+              } @else {
+                Para guardar a dois para a mesma viagem.
+              }
+            </p>
+          </ion-text>
+        }
         <button type="submit" hidden></button>
       </form>
 
@@ -137,6 +164,9 @@ export function travelDateRule(saved?: string): ValidatorFn {
             } @else {
               Dá <strong>{{ plan.monthly | currency }} por mês</strong> em {{ months(plan.monthsLeft) }}, até o mês
               anterior ao da viagem.
+            }
+            @if (formValue().shared) {
+              Cada um guarda {{ half(plan.monthly) | currency }}.
             }
           </p>
         </ion-text>
@@ -161,6 +191,7 @@ export class TravelGoalFormModal implements OnInit {
   private readonly modalController = inject(ModalController);
   private readonly feedback = inject(FeedbackService);
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly coupleService = inject(CoupleService);
 
   protected readonly minDate = today();
   protected readonly busy = signal(false);
@@ -168,11 +199,20 @@ export class TravelGoalFormModal implements OnInit {
     name: ['', [Validators.required, Validators.maxLength(50)]],
     targetAmount: this.fb.control<number | string | null>(null, [Validators.required, minMoney(0.01)]),
     travelDate: ['', Validators.required],
+    shared: [false],
   });
 
-  private readonly formValue = toSignal(this.form.valueChanges.pipe(map(() => this.form.getRawValue())), {
-    initialValue: this.form.getRawValue(),
+  /** Com quem dividir: quem está vinculado em Mais › Casal. Sem vínculo (ou se falhar), não há opção. */
+  private readonly couple = resource({ loader: () => this.coupleService.get() });
+  protected readonly partnerName = computed(() => {
+    const couple = this.couple.value();
+    return couple?.linked ? (couple.partnerName ?? null) : null;
   });
+
+  protected readonly formValue = toSignal(
+    this.form.valueChanges.pipe(map(() => this.form.getRawValue())),
+    { initialValue: this.form.getRawValue() },
+  );
 
   /** Só na meta nova: na edição, a parcela depende dos aportes, e a tela da meta já mostra a certa. */
   protected readonly preview = computed(() => {
@@ -191,12 +231,17 @@ export class TravelGoalFormModal implements OnInit {
         name: goal.name,
         targetAmount: formatMoney(goal.targetAmount),
         travelDate: goal.travelDate,
+        shared: goal.shared,
       });
     }
   }
 
   protected months(count: number): string {
     return monthsLabel(count);
+  }
+
+  protected half(amount: number): number {
+    return splitInHalf(amount);
   }
 
   protected close(): Promise<boolean> {
@@ -218,9 +263,12 @@ export class TravelGoalFormModal implements OnInit {
 
   protected async remove(): Promise<void> {
     const goal = this.goal()!;
+    const deposits = goal.shared
+      ? `os aportes dela, os seus e os de ${goal.partnerName},`
+      : 'os aportes registrados nela';
     const confirmed = await this.feedback.confirm({
       header: 'Apagar meta?',
-      message: `"${goal.name}" e os aportes registrados nela serão apagados. O dinheiro guardado não sai de lugar nenhum: só o registro no app.`,
+      message: `"${goal.name}" e ${deposits} serão apagados. O dinheiro guardado não sai de lugar nenhum: só o registro no app.`,
       confirmText: 'Apagar',
       destructive: true,
     });

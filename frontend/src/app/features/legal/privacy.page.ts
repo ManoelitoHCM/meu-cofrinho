@@ -48,8 +48,12 @@ import { legalBackHref } from './legal-back';
             líquido), meta de guardar, metas de viagem e aportes.
           </li>
           <li>
-            <strong>Casal, se você se vincular a alguém:</strong> com quem você está vinculado e se escolheu mostrar o
-            seu total do mês.
+            <strong>Casal, se você se vincular a alguém:</strong> com quem você está vinculado, se escolheu mostrar o
+            seu total do mês e quais metas de viagem você dividiu com essa pessoa.
+          </li>
+          <li>
+            <strong>Aportes nas metas de viagem divididas:</strong> quem guardou cada valor. Se você excluir a conta,
+            os seus aportes saem também das metas da outra pessoa.
           </li>
           <li><strong>Verificação em duas etapas, se você ativar:</strong> a chave do app autenticador, cifrada, e os códigos de recuperação, só em hash.</li>
           <li><strong>Registros técnicos:</strong> endereço IP, data, hora e endereço das chamadas ao servidor, para proteger a conta contra ataques. Ficam guardados por 30 dias.</li>
@@ -73,8 +77,10 @@ import { legalBackHref } from './legal-back';
           Eles só guardam e transmitem os dados; não podem usá-los para outros fins.
         </p>
         <p>
-          No casal, a outra pessoa vê só o seu nome e, se você ligar essa opção, o total do seu mês. Nunca o seu
-          e-mail, compras, cartões ou rendas. Desfazer o vínculo encerra isso na hora.
+          No casal, a outra pessoa vê só o seu nome e, se você ligar essa opção, o total do seu mês. Se você dividir
+          uma meta de viagem com ela, ela vê essa meta (nome, valor e data) e os aportes que cada um fez nela. Nunca o
+          seu e-mail, compras, cartões, rendas ou as metas que você não dividiu. Desfazer o vínculo encerra isso na
+          hora; os aportes que a outra pessoa já fez continuam na sua meta.
         </p>
 
         <h2>Cookies e dados no seu aparelho</h2>

@@ -1,4 +1,11 @@
-import { describeGoal, describeIncome, monthHealth } from './planning';
+import {
+  describeGoal,
+  describeIncome,
+  monthHealth,
+  toSave,
+  travelBeyondGoal,
+  travelGoalsIn,
+} from './planning';
 
 describe('describeIncome', () => {
   it('should describe monthly and yearly incomes', () => {
@@ -30,5 +37,30 @@ describe('monthHealth', () => {
 
   it('should be negative when the expenses are above the income', () => {
     expect(monthHealth({ leftover: -1, freeToSpend: -501 })).toBe('negative');
+  });
+});
+
+describe('division of the savings goal', () => {
+  const goals = [
+    { name: 'Chile', monthlyAmount: 400, lastMonth: '2027-03', shared: false },
+    { name: 'Japão', monthlyAmount: 300, lastMonth: '2026-12', shared: false },
+  ];
+
+  it('should add travel and general savings without floating point errors', () => {
+    expect(toSave({ travelSavings: 0.1, generalSavings: 0.2 })).toBe(0.3);
+    expect(toSave({ travelSavings: 0, generalSavings: 0 })).toBe(0);
+  });
+
+  it('should keep only the goals that still ask for money in the month', () => {
+    expect(travelGoalsIn(goals, '2026-12').map((goal) => goal.name)).toEqual(['Chile', 'Japão']);
+    expect(travelGoalsIn(goals, '2027-01').map((goal) => goal.name)).toEqual(['Chile']);
+    expect(travelGoalsIn(goals, '2027-04')).toEqual([]);
+  });
+
+  it('should tell how much the trips ask beyond the goal', () => {
+    expect(travelBeyondGoal({ savingsTarget: 500, travelSavings: 700 })).toBe(200);
+    expect(travelBeyondGoal({ savingsTarget: 500, travelSavings: 400 })).toBe(0);
+    // Sem meta de guardar não há "além da meta": as viagens já saem do livre.
+    expect(travelBeyondGoal({ savingsTarget: 0, travelSavings: 400 })).toBe(0);
   });
 });

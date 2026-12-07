@@ -49,6 +49,7 @@ export type { PageResponseTravelGoalResponse } from './models/page-response-trav
 export type { PasswordConfirmationRequest } from './models/password-confirmation-request';
 export type { PlanningMonth } from './models/planning-month';
 export type { PlanningResponse } from './models/planning-response';
+export type { PlanningTravelGoal } from './models/planning-travel-goal';
 export type { ProjectionResponse } from './models/projection-response';
 export type { PurchaseRequest } from './models/purchase-request';
 export type { PurchaseResponse } from './models/purchase-response';

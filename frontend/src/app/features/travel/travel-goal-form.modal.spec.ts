@@ -4,10 +4,18 @@ import { toTravelGoalRequest, travelDateRule } from './travel-goal-form.modal';
 
 describe('toTravelGoalRequest', () => {
   it('should trim the name and read the masked amount', () => {
-    expect(toTravelGoalRequest({ name: '  Chile ', targetAmount: '12.000,00', travelDate: '2027-07-15' })).toEqual({
+    expect(
+      toTravelGoalRequest({
+        name: '  Chile ',
+        targetAmount: '12.000,00',
+        travelDate: '2027-07-15',
+        shared: true,
+      }),
+    ).toEqual({
       name: 'Chile',
       targetAmount: 12000,
       travelDate: '2027-07-15',
+      shared: true,
     });
   });
 });

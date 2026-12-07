@@ -6,6 +6,7 @@ import java.util.List;
 import com.meucofrinho.invoice.CommitmentQueries.MonthlyCommitment;
 import com.meucofrinho.planning.PlanningResponse.PlanningMonth;
 import com.meucofrinho.shared.MoneyUtils;
+import com.meucofrinho.travel.TravelQueries.MonthlySaving;
 
 /**
  * Sobra de cada mês a partir de valores prontos. Lógica pura, sem Spring nem banco,
@@ -16,21 +17,33 @@ final class PlanningCalculator {
     private PlanningCalculator() {
     }
 
-    /** Um item por mês dos gastos comprometidos, na mesma ordem. goal null = sem meta. */
+    /**
+     * Um item por mês dos gastos comprometidos, na mesma ordem. goal null = sem meta.
+     * travel: as parcelas das metas de viagem em andamento (D-189).
+     */
     static List<PlanningMonth> calculate(List<MonthlyCommitment> commitments, List<Income> incomes,
-            SavingsGoal goal) {
+            SavingsGoal goal, List<MonthlySaving> travel) {
         return commitments.stream()
-                .map(commitment -> monthOf(commitment, incomes, goal))
+                .map(commitment -> monthOf(commitment, incomes, goal, travel))
                 .toList();
     }
 
-    private static PlanningMonth monthOf(MonthlyCommitment commitment, List<Income> incomes, SavingsGoal goal) {
+    private static PlanningMonth monthOf(MonthlyCommitment commitment, List<Income> incomes, SavingsGoal goal,
+            List<MonthlySaving> travel) {
         BigDecimal income = MoneyUtils.normalize(incomes.stream()
                 .filter(item -> item.occursIn(commitment.month()))
                 .map(Income::getNetAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add));
         BigDecimal committed = MoneyUtils.normalize(commitment.total());
         BigDecimal savingsTarget = goal == null ? MoneyUtils.normalize(BigDecimal.ZERO) : goal.targetFor(income);
+
+        // A parcela de cada meta entra até o mês antes da viagem. Ela sai da meta de guardar; o resto
+        // da meta é a poupança. Se as viagens passarem da meta, a diferença sai do livre para gastar.
+        BigDecimal travelSavings = MoneyUtils.normalize(travel.stream()
+                .filter(saving -> !commitment.month().isAfter(saving.lastMonth()))
+                .map(MonthlySaving::monthlyAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add));
+        BigDecimal generalSavings = MoneyUtils.normalize(savingsTarget.subtract(travelSavings).max(BigDecimal.ZERO));
         BigDecimal leftover = income.subtract(committed);
 
         return new PlanningMonth(
@@ -38,7 +51,9 @@ final class PlanningCalculator {
                 income,
                 committed,
                 savingsTarget,
+                travelSavings,
+                generalSavings,
                 MoneyUtils.normalize(leftover),
-                MoneyUtils.normalize(leftover.subtract(savingsTarget)));
+                MoneyUtils.normalize(leftover.subtract(travelSavings).subtract(generalSavings)));
     }
 }

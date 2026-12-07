@@ -36,12 +36,13 @@ import { IncomeFormModal } from './income-form.modal';
 import { IncomeService } from './income.service';
 import { describeIncomeType } from './income-type';
 import { MonthSummaryComponent } from './month-summary.component';
-import { HEALTH_COLORS, describeGoal, describeIncome, monthHealth } from './planning';
+import { HEALTH_COLORS, describeGoal, describeIncome, monthHealth, toSave } from './planning';
 import { PlanningService } from './planning.service';
 import { SavingsGoalModal } from './savings-goal.modal';
 
 /**
- * Planejamento (Mais > Planejamento): renda, meta de guardar e a sobra de cada mês.
+ * Planejamento (Mais > Planejamento): renda, meta de guardar (dividida entre viagens e poupança)
+ * e a sobra de cada mês.
  * Os gastos de cada mês são os da projeção; tocar num mês abre o detalhe dele lá.
  */
 @Component({
@@ -117,7 +118,7 @@ import { SavingsGoalModal } from './savings-goal.modal';
         </div>
       } @else if (data.value(); as value) {
         @if (thisMonthPlan(); as month) {
-          <app-month-summary [month]="month" />
+          <app-month-summary [month]="month" [travelGoals]="value.summary.travelGoals" />
         }
 
         <ion-list inset>
@@ -184,6 +185,9 @@ import { SavingsGoalModal } from './savings-goal.modal';
                 <h2>{{ month.month | statementMonth }}</h2>
                 <p>Renda <span class="money">{{ month.income | currency }}</span></p>
                 <p>Gastos <span class="money">{{ month.committed | currency }}</span></p>
+                @if (saving(month) > 0) {
+                  <p>Guardar <span class="money">{{ saving(month) | currency }}</span></p>
+                }
               </ion-label>
               <div slot="end" class="free">
                 <ion-text class="money" [color]="colorOf(month)">{{ month.freeToSpend | currency }}</ion-text>
@@ -195,7 +199,7 @@ import { SavingsGoalModal } from './savings-goal.modal';
         <ion-text color="medium">
           <p class="footnote">
             Gastos previstos: as faturas que fecham no mês e as contas pagas fora do cartão, os mesmos valores da
-            Projeção. O valor à direita é o que fica livre depois de guardar a meta.
+            Projeção. O valor à direita é o que fica livre depois de guardar a meta e as parcelas das viagens.
           </p>
         </ion-text>
       }
@@ -223,14 +227,29 @@ export class PlanningPage {
     const goal = this.data.value()?.summary.savingsGoal;
     return goal ? describeGoal(goal) : '';
   });
-  /** O simulador já abre com o aporte da meta deste mês, se houver. */
+  /** O simulador já abre com a poupança deste mês, se houver: o dinheiro das viagens não fica investido. */
   protected readonly simulatorParams = computed(() => {
-    const target = this.thisMonthPlan()?.savingsTarget ?? 0;
-    return target > 0 ? { aporte: target } : {};
+    const savings = this.thisMonthPlan()?.generalSavings ?? 0;
+    return savings > 0 ? { aporte: savings } : {};
   });
+
+  /** Para recarregar ao voltar das metas de viagem: o Ionic mantém esta tela viva por baixo. */
+  private visited = false;
 
   constructor() {
     addIcons({ add, airplaneOutline, flagOutline, trendingUpOutline });
+  }
+
+  /** Volta das metas de viagem: a divisão do que guardar pode ter mudado. */
+  ionViewWillEnter(): void {
+    if (this.visited) {
+      this.data.reload();
+    }
+    this.visited = true;
+  }
+
+  protected saving(month: PlanningMonth): number {
+    return toSave(month);
   }
 
   protected schedule(income: IncomeResponse): string {

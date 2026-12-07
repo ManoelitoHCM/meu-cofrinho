@@ -4,9 +4,15 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 /**
  * A meta com o andamento calculado na leitura: guardado, quanto falta, a parcela do mês
  * (monthlyAmount, zero se atingida ou vencida) e quanto já foi guardado neste mês.
+ *
+ * Meta do casal (D-190): mine diz se quem vê criou a meta (só quem criou altera e apaga); shared, se
+ * está dividida agora, com partnerName. myMonthlyAmount é a parte de quem vê (metade da parcela na meta
+ * dividida), e savedByMe / savedByMeThisMonth, o que essa pessoa guardou.
  */
 record TravelGoalResponse(
         UUID id,
@@ -18,9 +24,17 @@ record TravelGoalResponse(
         BigDecimal savedThisMonth,
         BigDecimal monthlyAmount,
         int monthsLeft,
-        TravelGoalStatus status) {
+        TravelGoalStatus status,
+        boolean mine,
+        boolean shared,
+        @Schema(nullable = true) String partnerName,
+        BigDecimal myMonthlyAmount,
+        BigDecimal savedByMe,
+        BigDecimal savedByMeThisMonth) {
 
-    static TravelGoalResponse from(TravelGoal goal, TravelGoalCalculator.Progress progress) {
+    static TravelGoalResponse from(TravelGoal goal, TravelGoalCalculator.Progress progress, DepositTotals totals,
+            GoalViewer viewer) {
+        boolean shared = viewer.sharesNow(goal);
         return new TravelGoalResponse(
                 goal.getId(),
                 goal.getName(),
@@ -31,6 +45,12 @@ record TravelGoalResponse(
                 progress.savedThisMonth(),
                 progress.monthlyAmount(),
                 progress.monthsLeft(),
-                progress.status());
+                progress.status(),
+                viewer.owns(goal),
+                shared,
+                shared ? viewer.partnerName() : null,
+                progress.myMonthlyAmount(),
+                totals.savedByMe(),
+                totals.savedByMeThisMonth());
     }
 }

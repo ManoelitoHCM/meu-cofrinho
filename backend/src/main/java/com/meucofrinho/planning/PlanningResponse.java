@@ -6,15 +6,23 @@ import java.util.List;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * Sobra de cada mês, do mês atual em diante (D-162).
+ * Sobra de cada mês, do mês atual em diante (D-162), e a divisão do que guardar (D-189).
  *
  * income: rendas que entram no mês.
  * committed: faturas dos cartões mais contas pagas fora do cartão (os números da projeção).
- * savingsTarget: quanto a meta manda guardar no mês (zero sem meta).
+ * savingsTarget: quanto a meta de guardar pede no mês (zero sem meta).
+ * travelSavings: as parcelas das metas de viagem no mês. Saem da meta de guardar.
+ * generalSavings: a poupança, o que sobra da meta depois das viagens (zero se as viagens passarem da meta).
  * leftover = income - committed: o que sobra antes de guardar.
- * freeToSpend = leftover - savingsTarget: o que sobra depois de guardar. Negativo = falta dinheiro.
+ * freeToSpend = leftover - travelSavings - generalSavings: o que sobra depois de guardar. Negativo = falta dinheiro.
+ *
+ * travelGoals: as metas em andamento, com a parcela e o último mês em que ela entra (AAAA-MM). Na meta
+ * dividida com o parceiro (shared), a parcela é a parte de quem pergunta (D-190).
  */
-record PlanningResponse(@Schema(nullable = true) SavingsGoalResponse savingsGoal, List<PlanningMonth> months) {
+record PlanningResponse(
+        @Schema(nullable = true) SavingsGoalResponse savingsGoal,
+        List<PlanningTravelGoal> travelGoals,
+        List<PlanningMonth> months) {
 
     /** "PlanningMonth", e não "Month": a projeção já usa esse nome no contrato. */
     record PlanningMonth(
@@ -22,7 +30,13 @@ record PlanningResponse(@Schema(nullable = true) SavingsGoalResponse savingsGoal
             BigDecimal income,
             BigDecimal committed,
             BigDecimal savingsTarget,
+            BigDecimal travelSavings,
+            BigDecimal generalSavings,
             BigDecimal leftover,
             BigDecimal freeToSpend) {
+    }
+
+    /** Nome próprio no contrato pelo mesmo motivo do PlanningMonth. */
+    record PlanningTravelGoal(String name, BigDecimal monthlyAmount, String lastMonth, boolean shared) {
     }
 }

@@ -363,7 +363,9 @@ export class CouplePage {
     const partner = this.data.value()?.partnerName ?? 'a outra pessoa';
     const confirmed = await this.feedback.confirm({
       header: 'Desfazer vínculo?',
-      message: `Você e ${partner} deixam de ver o total um do outro na hora. Para voltar, é preciso um convite novo.`,
+      message:
+        `Você e ${partner} deixam de ver o total um do outro e as metas de viagem divididas na hora. ` +
+        'Os aportes continuam nas metas. Para voltar, é preciso um convite novo.',
       confirmText: 'Desfazer',
       destructive: true,
     });

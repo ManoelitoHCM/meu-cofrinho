@@ -3,12 +3,18 @@
 
 export interface TravelGoalResponse {
   id: string;
+  mine: boolean;
   monthlyAmount: number;
   monthsLeft: number;
+  myMonthlyAmount: number;
   name: string;
+  partnerName?: (string | null);
   remaining: number;
   saved: number;
+  savedByMe: number;
+  savedByMeThisMonth: number;
   savedThisMonth: number;
+  shared: boolean;
   status: 'ACTIVE' | 'REACHED' | 'EXPIRED';
   targetAmount: number;
   travelDate: string;
