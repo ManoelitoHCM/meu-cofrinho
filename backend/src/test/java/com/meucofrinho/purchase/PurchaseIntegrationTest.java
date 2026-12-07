@@ -4,6 +4,8 @@ import static com.meucofrinho.TestUsers.read;
 import static com.meucofrinho.TestUsers.registerAndGetAuthorization;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -99,6 +101,61 @@ class PurchaseIntegrationTest {
                 .bodyJson().extractingPath("$.content[0].totalAmount").isEqualTo(20.0);
     }
 
+    /** Ordenação por valor e por descrição, sem diferenciar maiúsculas (D-158). */
+    @Test
+    void shouldSortByAmountAndDescription() {
+        post("/api/v1/purchases", purchase(cardId, "Notebook", "100.00"), authorization);
+        post("/api/v1/purchases", purchase(cardId, "abacaxi", "10.00"), authorization);
+        post("/api/v1/purchases", purchase(cardId, "Zebra", "50.00"), authorization);
+
+        assertThat(get("/api/v1/purchases?sort=totalAmount,desc"))
+                .bodyJson().extractingPath("$.content[*].description").asArray()
+                .containsExactly("Notebook", "Zebra", "abacaxi");
+        assertThat(get("/api/v1/purchases?sort=totalAmount,asc"))
+                .bodyJson().extractingPath("$.content[*].description").asArray()
+                .containsExactly("abacaxi", "Zebra", "Notebook");
+        assertThat(get("/api/v1/purchases?sort=description,asc"))
+                .bodyJson().extractingPath("$.content[*].description").asArray()
+                .containsExactly("abacaxi", "Notebook", "Zebra");
+    }
+
+    /** Mesma data e mesmo valor: o desempate pelo id impede repetir ou pular compras entre páginas. */
+    @Test
+    void shouldNotRepeatPurchasesAcrossPagesWhenSortValuesTie() {
+        for (int i = 0; i < 5; i++) {
+            post("/api/v1/purchases", purchase(cardId, "Café", "10.00"), authorization);
+        }
+
+        Set<Object> ids = new HashSet<>();
+        for (int page = 0; page < 3; page++) {
+            MvcTestResult result = get("/api/v1/purchases?sort=totalAmount,desc&size=2&page=" + page);
+            assertThat(result).bodyJson().extractingPath("$.content[*].id").asArray()
+                    .allSatisfy(id -> assertThat(ids.add(id)).isTrue());
+        }
+        assertThat(ids).hasSize(5);
+    }
+
+    @Test
+    void shouldRejectSortByFieldNotAllowed() {
+        assertThat(get("/api/v1/purchases?sort=userId")).hasStatus(400)
+                .bodyJson().extractingPath("$.title").isEqualTo("Ordenação inválida");
+        assertThat(get("/api/v1/purchases?sort=idempotencyKey,desc")).hasStatus(400);
+    }
+
+    @Test
+    void shouldFilterByCategoryOrWithoutCategory() throws Exception {
+        String categoryId = read(post("/api/v1/categories", "{\"name\":\"Mercado\"}", authorization), "$.id");
+        post("/api/v1/purchases", purchase(cardId, "Feira", "30.00").replace("\"description\"",
+                "\"categoryId\":\"" + categoryId + "\",\"description\""), authorization);
+        post("/api/v1/purchases", purchase(cardId, "Presente", "80.00"), authorization);
+
+        assertThat(get("/api/v1/purchases?categoryId=" + categoryId))
+                .bodyJson().extractingPath("$.content[*].description").asArray().containsExactly("Feira");
+        assertThat(get("/api/v1/purchases?withoutCategory=true"))
+                .bodyJson().extractingPath("$.content[*].description").asArray().containsExactly("Presente");
+        assertThat(get("/api/v1/purchases?withoutCategory=true&categoryId=" + categoryId)).hasStatus(422);
+    }
+
     @Test
     void shouldRejectCardFromAnotherUser() throws Exception {
         String otherUser = registerAndGetAuthorization(mvc);
@@ -153,6 +210,12 @@ class PurchaseIntegrationTest {
         return """
                 {"cardId":"%s","description":"Notebook","totalAmount":%s,
                  "installmentCount":%d,"purchaseDate":"2026-12-10"}""".formatted(cardId, total, installments);
+    }
+
+    private static String purchase(String cardId, String description, String total) {
+        return """
+                {"cardId":"%s","description":"%s","totalAmount":%s,
+                 "installmentCount":1,"purchaseDate":"2026-12-10"}""".formatted(cardId, description, total);
     }
 
     private MvcTestResult post(String uri, String json, String authorization) {

@@ -402,6 +402,24 @@
             }
           },
           {
+            "name": "categoryId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "withoutCategory",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "description": "Zero-based page index (0..N)",
@@ -1129,6 +1147,26 @@
         "responses": {
           "204": {
             "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/invoices/current/categories": {
+      "get": {
+        "tags": [
+          "Invoice"
+        ],
+        "operationId": "invoiceCurrentCategories",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryTotalsResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -2184,6 +2222,47 @@
         },
         "required": [
           "password"
+        ]
+      },
+      "CategoryTotal": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "total": {
+            "type": "number"
+          },
+          "itemCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "itemCount",
+          "total"
+        ]
+      },
+      "CategoryTotalsResponse": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryTotal"
+            }
+          }
+        },
+        "required": [
+          "categories",
+          "total"
         ]
       }
     },

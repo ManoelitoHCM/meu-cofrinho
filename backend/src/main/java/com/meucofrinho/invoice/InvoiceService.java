@@ -20,6 +20,7 @@ import com.meucofrinho.card.Card;
 import com.meucofrinho.card.CardService;
 import com.meucofrinho.fixedexpense.FixedExpense;
 import com.meucofrinho.fixedexpense.FixedExpenseService;
+import com.meucofrinho.invoice.CategoryTotalsResponse.CategoryTotal;
 import com.meucofrinho.invoice.InvoiceResponse.Item;
 import com.meucofrinho.invoice.InvoiceResponse.ItemType;
 import com.meucofrinho.purchase.InstallmentQueries;
@@ -73,23 +74,45 @@ class InvoiceService {
                 fixedExpensesOffCards(expenses, from, to));
     }
 
+    /**
+     * Total de cada categoria nas faturas vigentes: a fatura aberta de cada cartão, mais as contas
+     * fixas pagas fora do cartão no mês atual. É o "mês atual" de cada cartão, que pode ser
+     * diferente entre cartões (um já fechou a fatura do mês, outro ainda não).
+     */
+    CategoryTotalsResponse currentCategoryTotals(UUID userId) {
+        List<FixedExpense> expenses = fixedExpenseService.listAll(userId);
+
+        List<Item> items = new ArrayList<>();
+        for (Card card : cardService.listAll(userId)) {
+            items.addAll(itemsOf(userId, card, card.billingCycle().statementMonthFor(today()), expenses));
+        }
+        YearMonth thisMonth = YearMonth.from(today());
+        expenses.stream()
+                .filter(expense -> !expense.isChargedOnCard() && expense.occursIn(thisMonth))
+                .forEach(expense -> items.add(toItem(expense, expense.chargeDateIn(thisMonth))));
+
+        // HashMap aceita chave null: é o grupo "sem categoria".
+        Map<UUID, BigDecimal> totals = new HashMap<>();
+        Map<UUID, Integer> counts = new HashMap<>();
+        for (Item item : items) {
+            totals.merge(item.categoryId(), item.amount(), BigDecimal::add);
+            counts.merge(item.categoryId(), 1, Integer::sum);
+        }
+        List<CategoryTotal> categories = totals.entrySet().stream()
+                .map(entry -> new CategoryTotal(entry.getKey(), MoneyUtils.normalize(entry.getValue()),
+                        counts.get(entry.getKey())))
+                .sorted(Comparator.comparing(CategoryTotal::total).reversed())
+                .toList();
+
+        return new CategoryTotalsResponse(sum(items), categories);
+    }
+
     private InvoiceResponse build(UUID userId, Card card, YearMonth month) {
         BillingCycle cycle = card.billingCycle();
         YearMonth openMonth = cycle.statementMonthFor(today());
 
-        List<Item> items = new ArrayList<>();
-        installmentQueries.itemsOf(userId, card.getId(), month).stream()
-                .map(InvoiceService::toItem)
-                .forEach(items::add);
-        fixedExpenseService.listAll(userId).stream()
-                .filter(expense -> card.getId().equals(expense.getCardId()))
-                .forEach(expense -> chargeDateInStatement(expense, cycle, month)
-                        .ifPresent(date -> items.add(toItem(expense, date))));
-        items.sort(Comparator.comparing(Item::date).thenComparing(Item::description));
-
-        BigDecimal total = MoneyUtils.normalize(items.stream()
-                .map(Item::amount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add));
+        List<Item> items = itemsOf(userId, card, month, fixedExpenseService.listAll(userId));
+        BigDecimal total = sum(items);
 
         BigDecimal used = installmentQueries.openAmountFrom(userId, card.getId(), openMonth);
         var limit = new InvoiceResponse.LimitStatus(card.getCreditLimit(), used,
@@ -106,6 +129,27 @@ class InvoiceService {
                 BudgetStatus.of(total, card.getMonthlyBudget()),
                 limit,
                 List.copyOf(items));
+    }
+
+    /** Compras e contas fixas do cartão que caem na fatura do mês, por data. */
+    private List<Item> itemsOf(UUID userId, Card card, YearMonth month, List<FixedExpense> expenses) {
+        BillingCycle cycle = card.billingCycle();
+        List<Item> items = new ArrayList<>();
+        installmentQueries.itemsOf(userId, card.getId(), month).stream()
+                .map(InvoiceService::toItem)
+                .forEach(items::add);
+        expenses.stream()
+                .filter(expense -> card.getId().equals(expense.getCardId()))
+                .forEach(expense -> chargeDateInStatement(expense, cycle, month)
+                        .ifPresent(date -> items.add(toItem(expense, date))));
+        items.sort(Comparator.comparing(Item::date).thenComparing(Item::description));
+        return items;
+    }
+
+    private static BigDecimal sum(List<Item> items) {
+        return MoneyUtils.normalize(items.stream()
+                .map(Item::amount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add));
     }
 
     /**

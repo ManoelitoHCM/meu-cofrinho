@@ -13,6 +13,8 @@ export type { CardResponse } from './models/card-response';
 export type { CardTotal } from './models/card-total';
 export type { CategoryRequest } from './models/category-request';
 export type { CategoryResponse } from './models/category-response';
+export type { CategoryTotal } from './models/category-total';
+export type { CategoryTotalsResponse } from './models/category-totals-response';
 export type { DefaultCategoryResponse } from './models/default-category-response';
 export type { FixedExpenseRequest } from './models/fixed-expense-request';
 export type { FixedExpenseResponse } from './models/fixed-expense-response';
@@ -106,5 +108,7 @@ export type { InvoiceOfMonth$Params as InvoiceOfMonth$Params } from './fn/invoic
 export { invoiceOfMonth as invoiceOfMonth } from './fn/invoice/invoice-of-month';
 export type { InvoiceCurrent$Params as InvoiceCurrent$Params } from './fn/invoice/invoice-current';
 export { invoiceCurrent as invoiceCurrent } from './fn/invoice/invoice-current';
+export type { InvoiceCurrentCategories$Params as InvoiceCurrentCategories$Params } from './fn/invoice/invoice-current-categories';
+export { invoiceCurrentCategories as invoiceCurrentCategories } from './fn/invoice/invoice-current-categories';
 export type { AccountDelete$Params as AccountDelete$Params } from './fn/account/account-delete';
 export { accountDelete as accountDelete } from './fn/account/account-delete';

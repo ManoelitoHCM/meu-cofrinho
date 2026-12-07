@@ -36,6 +36,12 @@ class InvoiceController {
         return invoiceService.of(userId, cardId, statementMonth);
     }
 
+    /** Total por categoria nas faturas vigentes de todos os cartões e nas contas fora do cartão do mês. */
+    @GetMapping("/invoices/current/categories")
+    CategoryTotalsResponse currentCategories(@CurrentUserId UUID userId) {
+        return invoiceService.currentCategoryTotals(userId);
+    }
+
     /** Projeção de 1 a 24 meses; padrão 12. */
     @GetMapping("/invoices/projection")
     ProjectionResponse projection(@CurrentUserId UUID userId,

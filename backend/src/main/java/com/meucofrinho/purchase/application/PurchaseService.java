@@ -56,8 +56,8 @@ public class PurchaseService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Purchase> list(UUID userId, UUID cardId, Pageable pageable) {
-        return purchaseRepository.findAll(userId, cardId, pageable);
+    public Page<Purchase> list(UUID userId, PurchaseFilter filter, Pageable pageable) {
+        return purchaseRepository.findAll(userId, filter, pageable);
     }
 
     @Transactional

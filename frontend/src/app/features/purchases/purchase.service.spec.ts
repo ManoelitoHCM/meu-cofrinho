@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 
 import { provideApiConfiguration } from '../../core/api/generated/api-configuration';
-import { PurchaseService } from './purchase.service';
+import { PurchaseService, WITHOUT_CATEGORY } from './purchase.service';
 
 const API = 'http://api.test';
 const body = {
@@ -39,13 +39,27 @@ describe('PurchaseService', () => {
     retry.flush({ id: 'p1', ...body, installments: [] });
   });
 
-  it('should ask for one page filtered by card', () => {
-    void service.list(2, 'c1');
+  it('should ask for one page filtered by card and category, in the chosen order', () => {
+    void service.list(2, { cardId: 'c1', category: 'cat1', sort: 'highest' });
 
     const request = http.expectOne((r) => r.url === `${API}/api/v1/purchases`);
     expect(request.request.params.get('page')).toBe('2');
     expect(request.request.params.get('size')).toBe('20');
     expect(request.request.params.get('cardId')).toBe('c1');
+    expect(request.request.params.get('categoryId')).toBe('cat1');
+    expect(request.request.params.has('withoutCategory')).toBe(false);
+    expect(request.request.params.get('sort')).toBe('totalAmount,desc');
     request.flush({ content: [], page: 2, size: 20, totalElements: 0, totalPages: 0 });
+  });
+
+  it('should ask for purchases without category, most recent first, from every card', () => {
+    void service.list(0, { cardId: null, category: WITHOUT_CATEGORY, sort: 'recent' });
+
+    const request = http.expectOne((r) => r.url === `${API}/api/v1/purchases`);
+    expect(request.request.params.has('cardId')).toBe(false);
+    expect(request.request.params.has('categoryId')).toBe(false);
+    expect(request.request.params.get('withoutCategory')).toBe('true');
+    expect(request.request.params.get('sort')).toBe('purchaseDate,desc');
+    request.flush({ content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 });
   });
 });

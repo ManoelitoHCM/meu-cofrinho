@@ -11,6 +11,8 @@ import { PageResponsePurchaseSummaryResponse } from '../../models/page-response-
 
 export interface PurchaseList$Params {
   cardId?: string;
+  categoryId?: string;
+  withoutCategory?: boolean;
 
 /**
  * Zero-based page index (0..N)
@@ -32,6 +34,8 @@ export function purchaseList(http: HttpClient, rootUrl: string, params?: Purchas
   const rb = new RequestBuilder(rootUrl, purchaseList.PATH, 'get');
   if (params) {
     rb.query('cardId', params.cardId, {});
+    rb.query('categoryId', params.categoryId, {});
+    rb.query('withoutCategory', params.withoutCategory, {});
     rb.query('page', params.page, {});
     rb.query('size', params.size, {});
     rb.query('sort', params.sort, {});

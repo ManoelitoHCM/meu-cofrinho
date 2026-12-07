@@ -116,6 +116,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 "Não é possível ordenar por '" + ex.getPropertyName() + "'.");
     }
 
+    /** Campo que existe, mas que a listagem não deixa usar na ordenação (ex.: ?sort=userId). */
+    @ExceptionHandler(InvalidSortException.class)
+    ProblemDetail handleNotAllowedSort(InvalidSortException ex) {
+        return problem(HttpStatus.BAD_REQUEST, "Ordenação inválida", ex.getMessage());
+    }
+
     /**
      * O Spring Data às vezes embrulha o erro de ordenação nesta exceção. Um sort com caracteres
      * fora de nome de campo (ex.: ?sort=name;DROP TABLE cards) chega aqui sem causa, só com a mensagem

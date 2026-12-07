@@ -139,6 +139,28 @@ class InvoiceIntegrationTest {
                 .asArray().containsExactly(2050.0);
     }
 
+    /** Faturas vigentes mais as contas fora do cartão do mês, somadas por categoria (D-159). */
+    @Test
+    void shouldSumCurrentInvoicesByCategory() throws Exception {
+        String categoryId = read(post("/api/v1/categories", "{\"name\":\"Feira\"}"), "$.id");
+        post("/api/v1/purchases", purchase("Feira da semana", "50.00", 1, LocalDate.now(TimeConfig.ZONE))
+                .replace("\"description\"", "\"categoryId\":\"" + categoryId + "\",\"description\""));
+        post("/api/v1/fixed-expenses", """
+                {"name":"Aluguel","amount":1500.00,"dueDay":5,"frequency":"MONTHLY","startMonth":"%s"}"""
+                .formatted(YearMonth.now(TimeConfig.ZONE)));
+
+        MvcTestResult result = get("/api/v1/invoices/current/categories");
+
+        assertThat(result).hasStatusOk();
+        assertThat(result).bodyJson().extractingPath("$.total").isEqualTo(2100.0);
+        // Sem categoria, o maior grupo: R$ 100 (1ª parcela do notebook) + R$ 450 + R$ 1.500 do aluguel.
+        assertThat(result).bodyJson().extractingPath("$.categories[0].categoryId").isNull();
+        assertThat(result).bodyJson().extractingPath("$.categories[0].total").isEqualTo(2050.0);
+        assertThat(result).bodyJson().extractingPath("$.categories[0].itemCount").isEqualTo(3);
+        assertThat(result).bodyJson().extractingPath("$.categories[1].categoryId").isEqualTo(categoryId);
+        assertThat(result).bodyJson().extractingPath("$.categories[1].total").isEqualTo(50.0);
+    }
+
     @Test
     void shouldRejectInvalidProjectionRange() {
         assertThat(get("/api/v1/invoices/projection?months=0")).hasStatus(400);
@@ -160,6 +182,9 @@ class InvoiceIntegrationTest {
         assertThat(mvc.get().uri("/api/v1/invoices/projection?months=1")
                 .header(HttpHeaders.AUTHORIZATION, otherUser))
                 .bodyJson().extractingPath("$.months[0].cards").asArray().isEmpty();
+        assertThat(mvc.get().uri("/api/v1/invoices/current/categories")
+                .header(HttpHeaders.AUTHORIZATION, otherUser))
+                .bodyJson().extractingPath("$.categories").asArray().isEmpty();
     }
 
     private String purchase(String description, String total, int installments, LocalDate date) {

@@ -27,8 +27,8 @@ public interface PurchaseRepository {
     /** Todas as compras de um cartão, sem paginação (para recalcular as parcelas). */
     List<Purchase> findAllByCard(UUID userId, UUID cardId);
 
-    /** cardId opcional: null lista as compras de todos os cartões do usuário. */
-    Page<Purchase> findAll(UUID userId, UUID cardId, Pageable pageable);
+    /** Compras do usuário que passam no filtro, na ordem do Pageable. */
+    Page<Purchase> findAll(UUID userId, PurchaseFilter filter, Pageable pageable);
 
     void delete(Purchase purchase);
 }

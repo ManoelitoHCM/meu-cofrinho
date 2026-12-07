@@ -9,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
+import com.meucofrinho.purchase.application.PurchaseFilter;
 import com.meucofrinho.purchase.application.PurchaseRepository;
 import com.meucofrinho.purchase.domain.Installment;
 import com.meucofrinho.purchase.domain.Purchase;
@@ -54,11 +55,9 @@ class PurchasePersistenceAdapter implements PurchaseRepository {
     }
 
     @Override
-    public Page<Purchase> findAll(UUID userId, UUID cardId, Pageable pageable) {
-        Page<PurchaseJpaEntity> page = cardId == null
-                ? jpaRepository.findAllByUserId(userId, pageable)
-                : jpaRepository.findAllByUserIdAndCardId(userId, cardId, pageable);
-        return page.map(PurchasePersistenceAdapter::toDomain);
+    public Page<Purchase> findAll(UUID userId, PurchaseFilter filter, Pageable pageable) {
+        return jpaRepository.search(userId, filter.cardId(), filter.categoryId(), filter.withoutCategory(), pageable)
+                .map(PurchasePersistenceAdapter::toDomain);
     }
 
     @Override

@@ -67,5 +67,7 @@ export type { InvoiceOfMonth$Params as InvoiceOfMonth$Params } from './fn/invoic
 export { invoiceOfMonth as invoiceOfMonth } from './fn/invoice/invoice-of-month';
 export type { InvoiceCurrent$Params as InvoiceCurrent$Params } from './fn/invoice/invoice-current';
 export { invoiceCurrent as invoiceCurrent } from './fn/invoice/invoice-current';
+export type { InvoiceCurrentCategories$Params as InvoiceCurrentCategories$Params } from './fn/invoice/invoice-current-categories';
+export { invoiceCurrentCategories as invoiceCurrentCategories } from './fn/invoice/invoice-current-categories';
 export type { AccountDelete$Params as AccountDelete$Params } from './fn/account/account-delete';
 export { accountDelete as accountDelete } from './fn/account/account-delete';

@@ -13,16 +13,44 @@ import {
   PurchaseResponse,
 } from '../../core/api/generated/models';
 
-/** Compras crescem sem limite: aqui a lista é paginada de verdade, da mais recente para a mais antiga. */
+export type PurchaseSort = 'recent' | 'oldest' | 'highest' | 'lowest' | 'description';
+
+/** Valor do filtro de categoria que pede as compras sem categoria. */
+export const WITHOUT_CATEGORY = 'none';
+
+/** Filtros e ordem da lista. null nos filtros = todos. category aceita um id ou WITHOUT_CATEGORY. */
+export interface PurchaseQuery {
+  cardId: string | null;
+  category: string | null;
+  sort: PurchaseSort;
+}
+
+/** Como cada ordem vai para o ?sort= da API (campos aceitos em D-158). */
+const SORT_PARAM: Record<PurchaseSort, string> = {
+  recent: 'purchaseDate,desc',
+  oldest: 'purchaseDate,asc',
+  highest: 'totalAmount,desc',
+  lowest: 'totalAmount,asc',
+  description: 'description,asc',
+};
+
+/** Compras crescem sem limite: aqui a lista é paginada de verdade. */
 @Injectable({ providedIn: 'root' })
 export class PurchaseService {
   static readonly PAGE_SIZE = 20;
 
   private readonly api = inject(Api);
 
-  list(page: number, cardId?: string): Promise<PageResponsePurchaseSummaryResponse> {
-    // Sem sort: o padrão da API já é data da compra, da mais recente para a mais antiga.
-    return this.api.invoke(purchaseList, { page, size: PurchaseService.PAGE_SIZE, cardId });
+  list(page: number, query: PurchaseQuery): Promise<PageResponsePurchaseSummaryResponse> {
+    const withoutCategory = query.category === WITHOUT_CATEGORY;
+    return this.api.invoke(purchaseList, {
+      page,
+      size: PurchaseService.PAGE_SIZE,
+      cardId: query.cardId ?? undefined,
+      categoryId: withoutCategory ? undefined : (query.category ?? undefined),
+      withoutCategory: withoutCategory || undefined,
+      sort: [SORT_PARAM[query.sort]],
+    });
   }
 
   /**

@@ -95,11 +95,11 @@ Todas as rotas exigem `Authorization: Bearer <access token>` e só enxergam os d
 | Categorias | `POST/GET /api/v1/categories`, `GET/PUT/DELETE /api/v1/categories/{id}` |
 | Compras | `POST/GET /api/v1/purchases`, `GET/PUT/DELETE /api/v1/purchases/{id}` |
 | Contas fixas | `POST/GET /api/v1/fixed-expenses`, `GET/PUT/DELETE /api/v1/fixed-expenses/{id}` |
-| Faturas | `GET /api/v1/cards/{cardId}/invoices/current`, `GET /api/v1/cards/{cardId}/invoices/{2027-03}` |
+| Faturas | `GET /api/v1/cards/{cardId}/invoices/current`, `GET /api/v1/cards/{cardId}/invoices/{2027-03}`, `GET /api/v1/invoices/current/categories` |
 | Projeção | `GET /api/v1/invoices/projection?months=12` |
 
 Listagens aceitam `?page=0&size=20&sort=name,asc` (máximo de 100 itens por página).
-Compras aceitam também `?cardId=` e o header opcional `Idempotency-Key` no POST.
+Compras aceitam também `?cardId=`, `?categoryId=` ou `?withoutCategory=true`, ordenação só por `purchaseDate`, `totalAmount` ou `description` (com desempate pelo `id`) e o header opcional `Idempotency-Key` no POST.
 
 Gerar `JWT_SECRET` e `MFA_ENCRYPTION_KEY` para produção (32 bytes em Base64, um diferente para cada):
 
