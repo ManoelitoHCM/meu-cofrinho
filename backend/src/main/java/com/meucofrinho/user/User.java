@@ -63,4 +63,16 @@ public class User {
     String getPasswordHash() {
         return passwordHash;
     }
+
+    void rename(String name) {
+        this.name = name;
+    }
+
+    void changeEmail(String email) {
+        this.email = email;
+    }
+
+    void changePasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
 }

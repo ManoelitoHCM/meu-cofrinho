@@ -1,5 +1,7 @@
 package com.meucofrinho.purchase.application;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -60,6 +62,17 @@ public class PurchaseService {
     @Transactional(readOnly = true)
     public Page<Purchase> list(UUID userId, PurchaseFilter filter, Pageable pageable) {
         return purchaseRepository.findAll(userId, filter, pageable);
+    }
+
+    /** Tudo o que a cópia dos dados precisa: as compras e os nomes dos cartões e das categorias (D-183). */
+    @Transactional(readOnly = true)
+    public PurchaseExport export(UUID userId) {
+        return new PurchaseExport(purchaseRepository.findAllByUser(userId),
+                cardGateway.namesById(userId), categoryGateway.namesById(userId));
+    }
+
+    public record PurchaseExport(List<Purchase> purchases, Map<UUID, String> cardNames,
+            Map<UUID, String> categoryNames) {
     }
 
     @Transactional

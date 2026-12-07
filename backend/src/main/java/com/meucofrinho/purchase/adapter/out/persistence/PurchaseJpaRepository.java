@@ -31,4 +31,6 @@ interface PurchaseJpaRepository extends JpaRepository<PurchaseJpaEntity, UUID> {
             Pageable pageable);
 
     List<PurchaseJpaEntity> findAllByUserIdAndCardIdOrderByPurchaseDate(UUID userId, UUID cardId);
+
+    List<PurchaseJpaEntity> findAllByUserIdOrderByPurchaseDate(UUID userId);
 }

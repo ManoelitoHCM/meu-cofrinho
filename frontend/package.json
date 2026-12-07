@@ -34,6 +34,8 @@
     "@capacitor/android": "^9.0.0",
     "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.0.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
     "@ionic/angular": "^9.0.15",
     "capacitor-secure-storage-plugin": "^0.15.0",
     "ionicons": "^8.1.1",
@@ -51,5 +53,8 @@
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
     "vitest": "^5.0.0"
+  },
+  "overrides": {
+    "tar": "^8.1.5"
   }
 }

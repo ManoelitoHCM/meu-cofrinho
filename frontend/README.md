@@ -77,6 +77,11 @@ npm run android:open     # abre no Android Studio; Run ▶
 - HTTP sem TLS só no build de **debug** e só para `localhost` (`android/app/src/debug/`). O release só fala HTTPS.
 - Depois de mudar o código web, rode `npm run android:dev` de novo: o app nativo usa uma cópia do build.
 - Depurar: `chrome://inspect` no Chrome do computador mostra console e rede do app.
+- **Plugins nativos:** `@capacitor/app` (botão voltar), `capacitor-secure-storage-plugin` (refresh token no
+  Keystore), `@capacitor/filesystem` e `@capacitor/share` ("Baixar meus dados": o WebView não baixa arquivos,
+  então o ZIP vai para o cache do app e abre o compartilhar do Android, D-183). Plugin novo: `npx cap sync android`.
+- **`overrides` do `tar` no `package.json`:** o `@capacitor/cli` pede o `tar` 7, que tem falhas de segurança;
+  o override força o 8 corrigido (D-185). Tire quando o Capacitor passar para o `tar` 8.
 
 **App com a API de produção** (para usar no celular sem o computador ligado):
 

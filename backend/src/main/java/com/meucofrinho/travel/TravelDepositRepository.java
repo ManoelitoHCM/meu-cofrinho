@@ -15,6 +15,8 @@ interface TravelDepositRepository extends JpaRepository<TravelDeposit, UUID> {
 
     Page<TravelDeposit> findAllByGoalId(UUID goalId, Pageable pageable);
 
+    List<TravelDeposit> findAllByGoalIdInOrderByDepositDate(Collection<UUID> goalIds);
+
     Optional<TravelDeposit> findByIdAndGoalId(UUID id, UUID goalId);
 
     /**

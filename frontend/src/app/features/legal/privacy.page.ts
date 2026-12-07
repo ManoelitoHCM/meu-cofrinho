@@ -32,7 +32,7 @@ import { legalBackHref } from './legal-back';
           O Meu Cofrinho ajuda você a controlar os gastos no cartão de crédito. Esta política explica,
           sem juridiquês, quais dados o app guarda, para quê e como você controla tudo isso. O responsável
           pelos dados (controlador, na LGPD) é {{ responsible }}, que você encontra em
-          <a [href]="'mailto:' + email">{{ email }}</a>.
+          <a [href]="'mailto:' + email">{{ email }}</a>. Esse e-mail também é o canal do encarregado de dados.
         </p>
 
         <h2>Quais dados guardamos</h2>
@@ -43,8 +43,16 @@ import { legalBackHref } from './legal-back';
             vencimento), compras, parcelas, contas fixas e categorias.
             <strong>Não pedimos nem guardamos número do cartão, código de segurança ou senha de banco.</strong>
           </li>
+          <li>
+            <strong>Planejamento, se você usar:</strong> rendas (inclusive salário bruto, 13º e férias, para calcular o
+            líquido), meta de guardar, metas de viagem e aportes.
+          </li>
+          <li>
+            <strong>Casal, se você se vincular a alguém:</strong> com quem você está vinculado e se escolheu mostrar o
+            seu total do mês.
+          </li>
           <li><strong>Verificação em duas etapas, se você ativar:</strong> a chave do app autenticador, cifrada, e os códigos de recuperação, só em hash.</li>
-          <li><strong>Registros técnicos:</strong> endereço IP, data, hora e endereço das chamadas ao servidor, para proteger a conta contra ataques.</li>
+          <li><strong>Registros técnicos:</strong> endereço IP, data, hora e endereço das chamadas ao servidor, para proteger a conta contra ataques. Ficam guardados por 30 dias.</li>
         </ul>
 
         <h2>Para que usamos</h2>
@@ -63,6 +71,10 @@ import { legalBackHref } from './legal-back';
           Só com os serviços que fazem o app funcionar: o servidor da API e o banco de dados ficam no Microsoft Azure
           (região Brasil Sul, em São Paulo), e o site é entregue pelo Firebase Hosting, do Google. Esses provedores podem manter servidores fora do Brasil.
           Eles só guardam e transmitem os dados; não podem usá-los para outros fins.
+        </p>
+        <p>
+          No casal, a outra pessoa vê só o seu nome e, se você ligar essa opção, o total do seu mês. Nunca o seu
+          e-mail, compras, cartões ou rendas. Desfazer o vínculo encerra isso na hora.
         </p>
 
         <h2>Cookies e dados no seu aparelho</h2>
@@ -88,8 +100,11 @@ import { legalBackHref } from './legal-back';
         <h2>Seus direitos</h2>
         <p>Pela LGPD (art. 18), você pode, a qualquer momento:</p>
         <ul>
-          <li>saber quais dados temos e receber uma cópia deles;</li>
-          <li>corrigir seus dados (cartões, compras e contas você edita no próprio app);</li>
+          <li>
+            saber quais dados temos e receber uma cópia deles: em
+            <a routerLink="/mais/conta">Mais › Conta e segurança › Baixar meus dados</a>, em planilhas;
+          </li>
+          <li>corrigir seus dados: nome, e-mail e senha em Mais › Conta e segurança; o resto, na própria tela de cada um;</li>
           <li>
             excluir a conta e todos os dados: em <a routerLink="/mais/conta">Mais › Conta e segurança › Excluir conta</a>,
             ou pedindo por e-mail;

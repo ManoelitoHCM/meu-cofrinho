@@ -111,10 +111,12 @@ class InvoiceService {
         BillingCycle cycle = card.billingCycle();
         YearMonth openMonth = cycle.statementMonthFor(today());
 
-        List<Item> items = itemsOf(userId, card, month, fixedExpenseService.listAll(userId));
+        List<FixedExpense> expenses = fixedExpenseService.listAll(userId);
+        List<Item> items = itemsOf(userId, card, month, expenses);
         BigDecimal total = sum(items);
 
-        BigDecimal used = installmentQueries.openAmountFrom(userId, card.getId(), openMonth);
+        BigDecimal used = MoneyUtils.normalize(installmentQueries.openAmountFrom(userId, card.getId(), openMonth)
+                .add(fixedExpensesAlreadyCharged(card, openMonth, expenses)));
         var limit = new InvoiceResponse.LimitStatus(card.getCreditLimit(), used,
                 MoneyUtils.normalize(card.getCreditLimit().subtract(used)));
 
@@ -167,6 +169,22 @@ class InvoiceService {
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * Contas fixas da fatura aberta que já foram cobradas (data até hoje): ocupam o limite, como as parcelas.
+     * As de faturas futuras ainda não passaram no cartão e não ocupam (D-181).
+     */
+    private BigDecimal fixedExpensesAlreadyCharged(Card card, YearMonth openMonth, List<FixedExpense> expenses) {
+        BillingCycle cycle = card.billingCycle();
+        LocalDate today = today();
+        return expenses.stream()
+                .filter(expense -> card.getId().equals(expense.getCardId()))
+                .map(expense -> chargeDateInStatement(expense, cycle, openMonth)
+                        .filter(date -> !date.isAfter(today))
+                        .map(date -> expense.getAmount())
+                        .orElse(BigDecimal.ZERO))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     /** Contas pagas no cartão, convertidas em valores por cartão e mês de fatura. */

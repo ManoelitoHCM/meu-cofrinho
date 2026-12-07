@@ -58,6 +58,10 @@ class TravelDeposit {
         return id;
     }
 
+    UUID getGoalId() {
+        return goalId;
+    }
+
     BigDecimal getAmount() {
         return amount;
     }

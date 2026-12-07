@@ -119,8 +119,23 @@ class InvoiceIntegrationTest {
         assertThat(invoice).bodyJson()
                 .extractingPath("$.items[?(@.type == 'FIXED_EXPENSE')].description")
                 .asArray().containsExactly("Streaming");
-        // Conta fixa não compromete o limite: ainda não foi cobrada.
-        assertThat(invoice).bodyJson().extractingPath("$.limit.used").isEqualTo(750.0);
+        // Só ocupa o limite depois de cobrada (D-181). O dia 5 da fatura aberta pode já ter passado ou não.
+        boolean charged = !openMonth.atDay(5).isAfter(LocalDate.now(TimeConfig.ZONE));
+        assertThat(invoice).bodyJson().extractingPath("$.limit.used").isEqualTo(charged ? 830.0 : 750.0);
+    }
+
+    /** Conta cobrada hoje na fatura aberta já passou no cartão: ocupa o limite (D-181). */
+    @Test
+    void shouldCountFixedExpenseAlreadyChargedInUsedLimit() {
+        LocalDate today = LocalDate.now(TimeConfig.ZONE);
+        post("/api/v1/fixed-expenses", """
+                {"name":"Academia","amount":120.00,"dueDay":%d,"frequency":"MONTHLY",
+                 "startMonth":"%s","cardId":"%s"}""".formatted(today.getDayOfMonth(), YearMonth.from(today), cardId));
+
+        MvcTestResult invoice = get("/api/v1/cards/" + cardId + "/invoices/current");
+
+        assertThat(invoice).bodyJson().extractingPath("$.limit.used").isEqualTo(870.0);
+        assertThat(invoice).bodyJson().extractingPath("$.limit.available").isEqualTo(1130.0);
     }
 
     @Test

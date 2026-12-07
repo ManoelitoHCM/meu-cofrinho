@@ -1,13 +1,65 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
 import { Api } from '../../core/api/generated/api';
-import { mfaDisable, mfaEnable, mfaSetup, mfaStatus } from '../../core/api/generated/functions';
-import { MfaEnableResponse, MfaSetupResponse, MfaStatusResponse } from '../../core/api/generated/models';
+import {
+  accountChangeEmail,
+  accountChangeName,
+  accountChangePassword,
+  accountExport,
+  mfaDisable,
+  mfaEnable,
+  mfaSetup,
+  mfaStatus,
+} from '../../core/api/generated/functions';
+import {
+  MfaEnableResponse,
+  MfaSetupResponse,
+  MfaStatusResponse,
+  UserResponse,
+} from '../../core/api/generated/models';
 
-/** Verificação em duas etapas da pessoa logada. A exclusão da conta fica no AuthService (encerra a sessão). */
+/**
+ * Conta da pessoa logada: nome, e-mail, senha, cópia dos dados e verificação em duas etapas.
+ * A exclusão da conta fica no AuthService (encerra a sessão).
+ */
 @Injectable({ providedIn: 'root' })
 export class AccountService {
   private readonly api = inject(Api);
+
+  changeName(name: string): Promise<UserResponse> {
+    return this.api.invoke(accountChangeName, { body: { name } });
+  }
+
+  /** O e-mail é o login: a API pede a senha (403 se errada, 409 se o e-mail já tem conta). */
+  changeEmail(email: string, password: string): Promise<UserResponse> {
+    return this.api.invoke(accountChangeEmail, { body: { email, password } });
+  }
+
+  /** A API encerra as sessões dos outros aparelhos; a deste continua. */
+  changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    return this.api.invoke(accountChangePassword, { body: { currentPassword, newPassword } });
+  }
+
+  /** ZIP com uma planilha por assunto (D-183). */
+  async exportData(): Promise<Blob> {
+    try {
+      return await this.api.invoke(accountExport);
+    } catch (error) {
+      // Pedindo um arquivo (responseType 'blob'), o ProblemDetail de um erro também chega como Blob:
+      // vira texto para o problemMessage() achar a mensagem.
+      if (error instanceof HttpErrorResponse && error.error instanceof Blob) {
+        throw new HttpErrorResponse({
+          error: await error.error.text(),
+          headers: error.headers,
+          status: error.status,
+          statusText: error.statusText,
+          url: error.url ?? undefined,
+        });
+      }
+      throw error;
+    }
+  }
 
   mfaStatus(): Promise<MfaStatusResponse> {
     return this.api.invoke(mfaStatus);

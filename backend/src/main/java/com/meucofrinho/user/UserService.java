@@ -69,6 +69,43 @@ public class UserService {
         return passwordEncoder.matches(rawPassword, getById(id).getPasswordHash());
     }
 
+    /** Sem save(): a entidade está gerenciada pelo JPA e a mudança vai para o banco no commit. */
+    @Transactional
+    public User changeName(UUID id, String name) {
+        User user = getById(id);
+        user.rename(name.trim());
+        return user;
+    }
+
+    /**
+     * Troca o e-mail de login. Quem chama confere a senha antes (módulo auth).
+     * O flush faz o índice único do banco barrar aqui dois pedidos simultâneos com o mesmo e-mail.
+     */
+    @Transactional
+    public User changeEmail(UUID id, String email) {
+        String normalizedEmail = normalizeEmail(email);
+        User user = getById(id);
+        if (normalizedEmail.equals(user.getEmail())) {
+            return user;
+        }
+        if (userRepository.existsByEmail(normalizedEmail)) {
+            throw new ConflictException("E-mail já cadastrado.");
+        }
+        user.changeEmail(normalizedEmail);
+        try {
+            userRepository.flush();
+        } catch (DataIntegrityViolationException ex) {
+            throw new ConflictException("E-mail já cadastrado.");
+        }
+        return user;
+    }
+
+    /** Grava o hash da senha nova. Quem chama confere a senha atual antes (módulo auth). */
+    @Transactional
+    public void changePassword(UUID id, String rawPassword) {
+        getById(id).changePasswordHash(passwordEncoder.encode(rawPassword));
+    }
+
     /**
      * Apaga o usuário. O banco apaga junto tudo o que é dele: as tabelas que apontam para users
      * têm ON DELETE CASCADE. Os outros módulos não precisam ser avisados.

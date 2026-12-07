@@ -18,6 +18,9 @@ API: https://meucofrinho-api.wittyflower-631239f5.brazilsouth.azurecontainerapps
 
 - **Container Apps:** cota grátis todo mês (180 mil vCPU-segundos, 360 mil GiB-segundos e 2 milhões de
   chamadas). A API dorme sem uso (zero réplicas) e só gasta enquanto acordada.
+  Para acordar, leva uns 20 segundos com o CDS (D-184; eram 26 a 30 sem ele), e a tela de login já chama
+  a API ao abrir (D-182). Manter uma réplica sempre ligada acaba com a espera, mas custa uns US$ 10 a 12 por
+  mês com a API parada (fora da cota grátis): só ao divulgar o app.
 - **PostgreSQL B1ms com 32 GB:** está entre os serviços grátis por 12 meses (até dezembro de 2027); depois, uns
   **US$ 32,50 por mês** na Brasil Sul: US$ 25,55 do processamento (US$ 0,035 por hora) e US$ 6,99 do disco
   (US$ 0,2185 por GB). O crédito de estudante não cobre isso o ano inteiro.
@@ -191,6 +194,7 @@ az containerapp revision restart -g rg-meucofrinho -n meucofrinho-api \
 | Muitas tentativas de login de um IP | Já há limite por IP e por e-mail. Se persistir: `az containerapp ingress access-restriction set -g rg-meucofrinho -n meucofrinho-api --rule-name bloqueio-1 --ip-address <IP>/32 --action Deny`. |
 | Gasto inesperado | Veja em Gerenciamento de Custos o que gastou. Para tirar a API do ar na hora: `az containerapp ingress disable -g rg-meucofrinho -n meucofrinho-api` (volta com `ingress enable --type external --target-port 8080`). |
 | CI falha no "Login no Azure" com `AADSTS700213` | O *subject* do token não bate com a credencial federada. O erro mostra o *subject* recebido; rode `infra/azure-setup.sh` de novo (atualiza a credencial) ou corrija `GITHUB_OIDC_SUBJECT` no script (D-147). |
+| Dados pessoais vazaram (banco, backup ou logs) | Contenha primeiro (troque as senhas e chaves acima). Se o vazamento puder causar risco ou dano relevante às pessoas, comunique a ANPD (formulário no site da ANPD) e as pessoas afetadas em **até 3 dias úteis** depois de saber (LGPD art. 48; Resolução CD/ANPD nº 15/2024). Comunicando ou não, registre o incidente (o que houve, quais dados, quantas pessoas, o que foi feito) e guarde o registro por 5 anos. |
 | Alguém relatou uma falha | Ver `SECURITY.md` na raiz. |
 
 Revogar todos os refresh tokens (em "Acessar o banco"):

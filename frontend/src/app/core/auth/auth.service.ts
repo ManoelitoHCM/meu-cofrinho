@@ -59,6 +59,11 @@ export class AuthService {
     await this.router.navigateByUrl('/login', { replaceUrl: true });
   }
 
+  /** Depois de trocar nome ou e-mail: as telas que mostram a pessoa (Mais, Início) se atualizam sozinhas. */
+  updateUser(user: UserResponse): void {
+    this.currentUser.set(user);
+  }
+
   /** Roda antes da primeira tela (provideAppInitializer). Nunca lança: no pior caso, cai no login. */
   async restoreSession(): Promise<void> {
     if (await this.storage.getRefreshToken()) {

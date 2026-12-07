@@ -53,6 +53,10 @@ class CoupleLink {
         return partnerId;
     }
 
+    Instant getCreatedAt() {
+        return createdAt;
+    }
+
     boolean isShareMonthlyTotal() {
         return shareMonthlyTotal;
     }

@@ -86,6 +86,7 @@ Todo erro vem no formato **Problem Details** ([RFC 9457](https://www.rfc-editor.
 | Código do casal errado | 5 erros travam a pessoa por 15 minutos |
 | Chamadas com login | 300 por minuto por pessoa (as de `/auth` ficam de fora) |
 | Renovação de sessão (`/auth/refresh`) | 20 a cada 15 minutos por pessoa; o refresh token barrado continua valendo |
+| Cópia dos dados (`/account/export`) | 5 por hora por pessoa |
 | Quantidade por conta | 30 cartões, 100 categorias, 10.000 compras, 200 contas fixas, 50 rendas, 50 metas de viagem e 1.000 aportes por meta. Acima: 422 "Você chegou ao limite de..." |
 | Corpo da requisição | 1 MB |
 | Senha | De 8 a 72 bytes (o limite do bcrypt) |
@@ -135,6 +136,10 @@ código de recuperação).
 | Método | Rota | Corpo | Resposta |
 | --- | --- | --- | --- |
 | GET | `/users/me` | | 200 `{id, name, email}` |
+| PUT | `/account/name` | `{"name": "Ana Maria"}` | 200 `{id, name, email}` |
+| PUT | `/account/email` | `{"email": "...", "password": "..."}` | 200 `{id, name, email}`. O e-mail é o login, por isso pede a senha. Senha errada: 403. E-mail de outra conta: 409 |
+| PUT | `/account/password` | `{"currentPassword": "...", "newPassword": "..."}` | 204. Encerra as sessões dos outros aparelhos; a atual continua. Senha atual errada: 403. Nova igual à atual: 422 |
+| GET | `/account/export` | | 200 `application/zip`: cópia dos dados (LGPD), uma planilha CSV por assunto e um `LEIA-ME.txt`. No máximo 5 por hora |
 | DELETE | `/account` | `{"password": "..."}` | 204. Apaga a conta e todos os dados. Senha errada: 403 |
 | GET | `/account/mfa` | | 200 `{enabled, recoveryCodesLeft}` |
 | POST | `/account/mfa/setup` | `{"password": "..."}` | 200 `{secret, otpauthUri}`. Confere a senha e gera a chave para o app autenticador; ainda não liga. Senha errada: 403 |
@@ -244,7 +249,7 @@ repete se precisar reenviar. A compra é criada uma vez só, e o reenvio devolve
 - **`status`:** `CLOSED` (já fechou), `OPEN` (recebendo compras) ou `FUTURE` (só parcelas de compras já feitas).
 - **`total`** da fatura.
 - **`budget`:** a situação do teto, `{budget, remaining, usagePercent, overBudget}`. Vem `null` sem teto.
-- **`limit`:** `{creditLimit, used, available}`.
+- **`limit`:** `{creditLimit, used, available}`. O `used` soma as parcelas das faturas em aberto (a atual e as futuras) e as contas fixas do cartão que já caíram na fatura atual.
 - **`items`:** cada lançamento (`PURCHASE` ou `FIXED_EXPENSE`), com o número da parcela.
 
 **Projeção:** para cada mês, `total`, `cardsTotal`, as contas pagas fora do cartão (`otherFixedExpenses`), o teto somado

@@ -60,6 +60,13 @@ class PurchasePersistenceAdapter implements PurchaseRepository {
     }
 
     @Override
+    public List<Purchase> findAllByUser(UUID userId) {
+        return jpaRepository.findAllByUserIdOrderByPurchaseDate(userId).stream()
+                .map(PurchasePersistenceAdapter::toDomain)
+                .toList();
+    }
+
+    @Override
     public Page<Purchase> findAll(UUID userId, PurchaseFilter filter, Pageable pageable) {
         return jpaRepository.search(userId, filter.cardId(), filter.categoryId(), filter.withoutCategory(), pageable)
                 .map(PurchasePersistenceAdapter::toDomain);

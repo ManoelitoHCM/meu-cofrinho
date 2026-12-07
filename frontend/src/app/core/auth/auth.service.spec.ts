@@ -52,6 +52,13 @@ describe('AuthService', () => {
     expect(auth.isAuthenticated()).toBe(true);
   });
 
+  it('should update the logged user after a name or e-mail change', () => {
+    auth.updateUser({ ...user, name: 'Ana Maria' });
+
+    expect(auth.user()?.name).toBe('Ana Maria');
+    expect(auth.isAuthenticated()).toBe(true);
+  });
+
   it('should share a single refresh between concurrent callers', async () => {
     storage.token = 'refresh-1';
 

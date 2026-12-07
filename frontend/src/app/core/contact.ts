@@ -5,4 +5,4 @@
 export const RESPONSIBLE_NAME = 'Manoelito Holanda';
 export const CONTACT_EMAIL = 'mhcm.dev@gmail.com';
 /** Data da versão atual da política de privacidade e dos termos de uso. */
-export const LEGAL_UPDATED_AT = '6 de dezembro de 2026';
+export const LEGAL_UPDATED_AT = '7 de dezembro de 2026';

@@ -1,4 +1,4 @@
-import { Component, inject, resource } from '@angular/core';
+import { Component, Type, inject, resource, signal } from '@angular/core';
 import {
   IonBackButton,
   IonButton,
@@ -12,25 +12,40 @@ import {
   IonListHeader,
   IonNote,
   IonSkeletonText,
+  IonSpinner,
   IonText,
   IonTitle,
   IonToolbar,
   ModalController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { shieldCheckmark, shieldOutline, trashOutline, warningOutline } from 'ionicons/icons';
+import {
+  downloadOutline,
+  keyOutline,
+  mailOutline,
+  personOutline,
+  shieldCheckmark,
+  shieldOutline,
+  trashOutline,
+  warningOutline,
+} from 'ionicons/icons';
 
-import { MfaSetupResponse } from '../../core/api/generated/models';
+import { MfaSetupResponse, UserResponse } from '../../core/api/generated/models';
 import { problemMessage } from '../../core/api/problem-message';
 import { AuthService } from '../../core/auth/auth.service';
+import { saveFile } from '../../core/native/save-file';
+import { today } from '../../core/ui/dates';
 import { FeedbackService } from '../../core/ui/feedback.service';
 import { AccountService } from './account.service';
+import { EmailFormModal } from './email-form.modal';
 import { MfaSetupModal } from './mfa-setup.modal';
+import { NameFormModal } from './name-form.modal';
+import { PasswordFormModal } from './password-form.modal';
 
 /** Com poucos códigos de recuperação sobrando, a tela sugere gerar novos. */
 export const LOW_RECOVERY_CODES = 2;
 
-/** Mais › Conta e segurança: verificação em duas etapas e exclusão da conta. */
+/** Mais › Conta e segurança: nome, e-mail e senha, verificação em duas etapas, cópia dos dados e exclusão. */
 @Component({
   selector: 'app-account',
   imports: [
@@ -48,6 +63,7 @@ export const LOW_RECOVERY_CODES = 2;
     IonIcon,
     IonNote,
     IonSkeletonText,
+    IonSpinner,
     IonText,
   ],
   styles: `
@@ -69,6 +85,32 @@ export const LOW_RECOVERY_CODES = 2;
     </ion-header>
 
     <ion-content>
+      <ion-list inset>
+        <ion-list-header>
+          <ion-label>Dados da conta</ion-label>
+        </ion-list-header>
+        @if (auth.user(); as user) {
+          <ion-item button (click)="changeName(user)">
+            <ion-icon slot="start" name="person-outline" color="medium" aria-hidden="true" />
+            <ion-label>
+              <p>Nome</p>
+              <h2>{{ user.name }}</h2>
+            </ion-label>
+          </ion-item>
+          <ion-item button (click)="changeEmail(user)">
+            <ion-icon slot="start" name="mail-outline" color="medium" aria-hidden="true" />
+            <ion-label>
+              <p>E-mail</p>
+              <h2>{{ user.email }}</h2>
+            </ion-label>
+          </ion-item>
+        }
+        <ion-item button (click)="changePassword()">
+          <ion-icon slot="start" name="key-outline" color="medium" aria-hidden="true" />
+          <ion-label>Trocar senha</ion-label>
+        </ion-item>
+      </ion-list>
+
       <ion-list inset>
         <ion-list-header>
           <ion-label>Verificação em duas etapas</ion-label>
@@ -126,11 +168,31 @@ export const LOW_RECOVERY_CODES = 2;
 
       <ion-list inset>
         <ion-list-header>
+          <ion-label>Seus dados</ion-label>
+        </ion-list-header>
+        <ion-item button detail="false" (click)="exportData()" [disabled]="exporting()">
+          <ion-icon slot="start" name="download-outline" color="primary" aria-hidden="true" />
+          <ion-label class="explain">
+            Baixar meus dados
+            <p>Um arquivo ZIP com planilhas de tudo o que você cadastrou.</p>
+          </ion-label>
+          @if (exporting()) {
+            <ion-spinner slot="end" name="crescent" />
+          }
+        </ion-item>
+      </ion-list>
+
+      <ion-list inset>
+        <ion-list-header>
           <ion-label>Excluir conta</ion-label>
         </ion-list-header>
         <ion-item>
           <ion-label class="explain">
-            <p>Apaga para sempre a sua conta e todos os dados: cartões, compras, contas fixas e categorias.</p>
+            <p>
+              Apaga para sempre a sua conta e todos os dados: cartões, compras, contas fixas,
+              categorias, planejamento, metas de viagem e o vínculo do casal. Se quiser guardar uma
+              cópia, baixe seus dados antes.
+            </p>
           </ion-label>
         </ion-item>
         <ion-item button detail="false" (click)="deleteAccount()">
@@ -147,16 +209,71 @@ export const LOW_RECOVERY_CODES = 2;
 })
 export class AccountPage {
   private readonly accounts = inject(AccountService);
-  private readonly auth = inject(AuthService);
+  protected readonly auth = inject(AuthService);
   private readonly modals = inject(ModalController);
   private readonly feedback = inject(FeedbackService);
 
   protected readonly mfa = resource({ loader: () => this.accounts.mfaStatus() });
   protected readonly lowRecoveryCodes = LOW_RECOVERY_CODES;
   protected readonly errorMessage = problemMessage;
+  protected readonly exporting = signal(false);
 
   constructor() {
-    addIcons({ shieldCheckmark, shieldOutline, trashOutline, warningOutline });
+    addIcons({
+      downloadOutline,
+      keyOutline,
+      mailOutline,
+      personOutline,
+      shieldCheckmark,
+      shieldOutline,
+      trashOutline,
+      warningOutline,
+    });
+  }
+
+  protected changeName(user: UserResponse): Promise<void> {
+    return this.openForm(NameFormModal, { currentName: user.name }, 'Nome alterado.');
+  }
+
+  protected changeEmail(user: UserResponse): Promise<void> {
+    return this.openForm(
+      EmailFormModal,
+      { currentEmail: user.email },
+      'E-mail alterado. Use o novo para entrar.',
+    );
+  }
+
+  protected changePassword(): Promise<void> {
+    return this.openForm(
+      PasswordFormModal,
+      {},
+      'Senha alterada. Os outros aparelhos saíram da conta.',
+    );
+  }
+
+  /** Cópia dos dados (LGPD, D-183). No Android, abre o compartilhar do sistema para salvar o arquivo. */
+  protected exportData(): Promise<void> {
+    return this.feedback.run(this.exporting, async () => {
+      await saveFile(await this.accounts.exportData(), `meu-cofrinho-dados-${today()}.zip`);
+    });
+  }
+
+  /** Os formulários de nome e e-mail devolvem a pessoa atualizada; o de senha, nada. */
+  private async openForm(
+    component: Type<unknown>,
+    componentProps: object,
+    message: string,
+  ): Promise<void> {
+    const modal = await this.modals.create({ component, componentProps });
+    await modal.present();
+    const { data, role } = await modal.onDidDismiss<UserResponse | null>();
+    if (role !== 'saved') {
+      return;
+    }
+    if (data) {
+      this.auth.updateUser(data);
+    }
+    await this.feedback.success(message);
   }
 
   /** Pede a senha antes de gerar a chave: sem ela, quem pegou a sessão não liga o MFA (D-173). */

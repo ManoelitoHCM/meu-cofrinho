@@ -3,6 +3,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonButton, IonContent, IonInput, IonInputPasswordToggle, IonSpinner, IonText } from '@ionic/angular';
 
+import { ApiWakeUp } from '../../core/api/api-wake-up';
 import { LoginRequest } from '../../core/api/generated/models';
 import { problemMessage } from '../../core/api/problem-message';
 import { AuthService } from '../../core/auth/auth.service';
@@ -121,6 +122,11 @@ export class LoginPage {
   protected readonly needsCode = signal(false);
   protected readonly submitting = signal(false);
   protected readonly error = signal<string | null>(null);
+
+  constructor() {
+    // A API pode estar dormindo: acorda enquanto a pessoa digita (D-182).
+    inject(ApiWakeUp).wake();
+  }
 
   async submit(): Promise<void> {
     if (this.form.invalid) {

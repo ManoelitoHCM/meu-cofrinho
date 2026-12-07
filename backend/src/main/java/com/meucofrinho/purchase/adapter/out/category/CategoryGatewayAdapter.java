@@ -1,5 +1,6 @@
 package com.meucofrinho.purchase.adapter.out.category;
 
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.stereotype.Component;
@@ -19,5 +20,10 @@ class CategoryGatewayAdapter implements CategoryGateway {
     @Override
     public boolean exists(UUID userId, UUID categoryId) {
         return categoryService.exists(userId, categoryId);
+    }
+
+    @Override
+    public Map<UUID, String> namesById(UUID userId) {
+        return categoryService.namesById(userId);
     }
 }

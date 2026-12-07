@@ -4,7 +4,7 @@
  * <pre>
  * domain/        regras puras: parcelas, arredondamento, ciclo de fatura. Sem Spring, sem JPA.
  * application/   casos de uso (PurchaseService) e as portas de saída que eles precisam.
- * adapter/in/    quem chama a aplicação (controller REST).
+ * adapter/in/    quem chama a aplicação (controller REST, eventos do cartão, cópia dos dados).
  * adapter/out/   quem a aplicação chama (banco, módulos card e category).
  * </pre>
  *

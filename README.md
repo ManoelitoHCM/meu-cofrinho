@@ -24,7 +24,9 @@ parcela cai, quanto da fatura já está comprometido nos próximos meses e quant
 - **Metas de viagem:** valor, data e aportes, com a parcela do mês comparada com o que sobra no planejamento.
 - **Casal:** vínculo por código de convite. Cada um decide se mostra o próprio total gasto no mês, e nada além disso é compartilhado.
 - **Conta:**
-  - Verificação em duas etapas (app autenticador) e exclusão da conta com todos os dados.
+  - Troca de nome, e-mail e senha (e-mail e senha pedem a senha atual; trocar a senha tira os outros aparelhos da conta).
+  - Verificação em duas etapas (app autenticador).
+  - Cópia dos dados em planilhas (LGPD) e exclusão da conta com todos os dados.
   - Funciona como PWA e como app Android.
 
 ## Arquitetura
@@ -64,6 +66,8 @@ controller → service → repository.
   - Testes de ataque: token forjado, vencido ou adulterado, SQL injection, mass assignment e vazamento de dados internos.
   - Cada recurso tem testes de acesso aos dados de outra conta.
   - CSP sem script inline no site. No Android, o refresh token é cifrado com chave do Keystore.
+- **Cópia dos dados (LGPD):** cada módulo exporta só o que é dele, por uma interface comum (`UserDataExporter`), e o módulo de conta junta as planilhas num ZIP. Nenhum módulo lê as tabelas dos outros.
+- **Subida rápida com a API dormindo:** a imagem traz um arquivo CDS (Class Data Sharing) gerado no build, e a API sobe em cerca de 20 segundos em vez de 30.
 - **Banco versionado** com Flyway e regras de integridade no próprio banco: o vínculo do casal, por exemplo, só existe com as duas linhas, garantidas por uma chave estrangeira adiada.
 - **Publicação contínua:**
   - Todo push roda os testes.

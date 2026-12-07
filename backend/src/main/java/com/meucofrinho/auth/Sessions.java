@@ -7,7 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * Encerra sessões depois de uma mudança de segurança na conta (ligar ou desligar o MFA).
+ * Encerra sessões depois de uma mudança de segurança na conta (ligar ou desligar o MFA, trocar a senha).
  * Quem roubou uma sessão perde o acesso; o aparelho de quem fez a mudança continua logado (D-174).
  */
 @Component

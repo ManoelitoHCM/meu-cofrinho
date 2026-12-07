@@ -2,8 +2,10 @@ package com.meucofrinho.category;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
@@ -60,6 +62,13 @@ public class CategoryService {
     @Transactional(readOnly = true)
     public Page<Category> list(UUID userId, Pageable pageable) {
         return categoryRepository.findAllByUserId(userId, pageable);
+    }
+
+    /** Nome de cada categoria do usuário, pelo id, para outros módulos (são no máximo 100, UsageLimits). */
+    @Transactional(readOnly = true)
+    public Map<UUID, String> namesById(UUID userId) {
+        return categoryRepository.findAllByUserIdOrderByName(userId).stream()
+                .collect(Collectors.toMap(Category::getId, Category::getName));
     }
 
     @Transactional(readOnly = true)

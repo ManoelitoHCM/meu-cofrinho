@@ -1,8 +1,10 @@
 package com.meucofrinho.card;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -44,6 +46,12 @@ public class CardService {
     @Transactional(readOnly = true)
     public List<Card> listAll(UUID userId) {
         return cardRepository.findAllByUserIdOrderByName(userId);
+    }
+
+    /** Nome de cada cartão do usuário, pelo id, para outros módulos. */
+    @Transactional(readOnly = true)
+    public Map<UUID, String> namesById(UUID userId) {
+        return listAll(userId).stream().collect(Collectors.toMap(Card::getId, Card::getName));
     }
 
     /** Cartão de outro usuário responde 404, não 403: não confirmamos que o id existe. */
