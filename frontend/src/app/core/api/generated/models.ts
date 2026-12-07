@@ -29,6 +29,8 @@ export type { PageResponseCategoryResponse } from './models/page-response-catego
 export type { PageResponseFixedExpenseResponse } from './models/page-response-fixed-expense-response';
 export type { PageResponseIncomeResponse } from './models/page-response-income-response';
 export type { PageResponsePurchaseSummaryResponse } from './models/page-response-purchase-summary-response';
+export type { PageResponseTravelDepositResponse } from './models/page-response-travel-deposit-response';
+export type { PageResponseTravelGoalResponse } from './models/page-response-travel-goal-response';
 export type { PasswordConfirmationRequest } from './models/password-confirmation-request';
 export type { PlanningMonth } from './models/planning-month';
 export type { PlanningResponse } from './models/planning-response';
@@ -41,4 +43,8 @@ export type { RegisterRequest } from './models/register-request';
 export type { SavingsGoalRequest } from './models/savings-goal-request';
 export type { SavingsGoalResponse } from './models/savings-goal-response';
 export type { TokenResponse } from './models/token-response';
+export type { TravelDepositRequest } from './models/travel-deposit-request';
+export type { TravelDepositResponse } from './models/travel-deposit-response';
+export type { TravelGoalRequest } from './models/travel-goal-request';
+export type { TravelGoalResponse } from './models/travel-goal-response';
 export type { UserResponse } from './models/user-response';

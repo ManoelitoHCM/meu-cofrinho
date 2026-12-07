@@ -93,6 +93,16 @@ export const routes: Routes = [
           import('./features/planning/investment-simulator.page').then((m) => m.InvestmentSimulatorPage),
       },
       {
+        path: 'mais/viagens',
+        title: 'Metas de viagem',
+        loadComponent: () => import('./features/travel/travel-goals.page').then((m) => m.TravelGoalsPage),
+      },
+      {
+        path: 'mais/viagens/:id',
+        title: 'Meta de viagem',
+        loadComponent: () => import('./features/travel/travel-goal.page').then((m) => m.TravelGoalPage),
+      },
+      {
         path: 'mais/conta',
         title: 'Conta e segurança',
         loadComponent: () => import('./features/account/account.page').then((m) => m.AccountPage),

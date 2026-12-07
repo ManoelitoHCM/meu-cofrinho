@@ -23,7 +23,7 @@ import {
   RefresherCustomEvent,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, flagOutline, trendingUpOutline } from 'ionicons/icons';
+import { add, airplaneOutline, flagOutline, trendingUpOutline } from 'ionicons/icons';
 
 import { IncomeResponse, PlanningMonth } from '../../core/api/generated/models';
 import { problemMessage } from '../../core/api/problem-message';
@@ -163,6 +163,13 @@ import { SavingsGoalModal } from './savings-goal.modal';
               <p>Quanto o dinheiro guardado rende com o tempo</p>
             </ion-label>
           </ion-item>
+          <ion-item button routerLink="/mais/viagens">
+            <ion-icon slot="start" name="airplane-outline" color="primary" aria-hidden="true" />
+            <ion-label>
+              Metas de viagem
+              <p>Quanto guardar por mês para cada viagem</p>
+            </ion-label>
+          </ion-item>
         </ion-list>
 
         <ion-list inset>
@@ -219,7 +226,7 @@ export class PlanningPage {
   });
 
   constructor() {
-    addIcons({ add, flagOutline, trendingUpOutline });
+    addIcons({ add, airplaneOutline, flagOutline, trendingUpOutline });
   }
 
   protected schedule(income: IncomeResponse): string {

@@ -42,7 +42,7 @@ src/app/
   core/        serviços globais: cliente da API, autenticação, PWA e componentes de UI reutilizáveis
   layout/      navegação por abas
   features/    uma pasta por assunto (home, purchases, cards, categories, invoices, projection, fixed-expenses,
-               planning, more, auth, account, legal, not-found)
+               planning, travel, more, auth, account, legal, not-found)
 resources/         ícone do app em SVG (fonte dos PNGs de public/icons)
 src/environments/  URL da API por ambiente
 src/theme/         cores do app

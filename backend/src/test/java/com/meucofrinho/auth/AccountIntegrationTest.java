@@ -2,6 +2,7 @@ package com.meucofrinho.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -68,15 +69,34 @@ class AccountIntegrationTest {
         assertThat(post("/api/v1/fixed-expenses", """
                 {"name":"Streaming","amount":40.00,"dueDay":5,"frequency":"MONTHLY","startMonth":"2027-01",
                  "cardId":"%s"}""".formatted(cardId), authorization)).hasStatus(201);
+        assertThat(post("/api/v1/incomes",
+                "{\"name\":\"Salário\",\"amount\":5000.00,\"frequency\":\"MONTHLY\",\"startMonth\":\"2027-01\"}",
+                authorization)).hasStatus(201);
+        assertThat(mvc.put().uri("/api/v1/planning/savings-goal")
+                .header(HttpHeaders.AUTHORIZATION, authorization)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"mode\":\"PERCENT\",\"value\":10}")).hasStatusOk();
+        String goalId = read(post("/api/v1/travel-goals",
+                "{\"name\":\"Chile\",\"targetAmount\":8000.00,\"travelDate\":\"2099-07-15\"}", authorization), "$.id");
+        assertThat(post("/api/v1/travel-goals/" + goalId + "/deposits",
+                "{\"amount\":500.00,\"depositDate\":\"2026-01-05\"}", authorization)).hasStatus(201);
         UUID userId = jdbc.queryForObject("select id from users where email = ?", UUID.class, email);
 
         assertThat(delete(PASSWORD)).hasStatus(204);
 
         assertThat(jdbc.queryForObject("select count(*) from users where id = ?", Long.class, userId)).isZero();
-        for (String table : new String[] { "cards", "categories", "purchases", "fixed_expenses", "refresh_tokens" }) {
+        // Toda tabela com dono (coluna user_id), inclusive as que vierem depois: nenhuma pode guardar sobra da conta.
+        List<String> tables = jdbc.queryForList("""
+                select table_name from information_schema.columns
+                where table_schema = current_schema() and column_name = 'user_id'""", String.class);
+        assertThat(tables).contains("cards", "purchases", "incomes", "savings_goals", "travel_goals");
+        for (String table : tables) {
             assertThat(jdbc.queryForObject("select count(*) from " + table + " where user_id = ?", Long.class, userId))
                     .as(table).isZero();
         }
+        // Os aportes não têm user_id: vão junto com a meta.
+        assertThat(jdbc.queryForObject("select count(*) from travel_deposits where goal_id = ?", Long.class,
+                UUID.fromString(goalId))).isZero();
         assertThat(login()).hasStatus(401);
         assertThat(post("/api/v1/auth/refresh", "{\"refreshToken\":\"%s\"}".formatted(refreshToken), null))
                 .hasStatus(401);

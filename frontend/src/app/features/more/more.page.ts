@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonTitle, IonToolbar } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
+  airplaneOutline,
   checkmark,
   documentTextOutline,
   helpCircleOutline,
@@ -89,6 +90,13 @@ import { ACCENTS, ThemeService } from '../../core/ui/theme.service';
           <ion-icon slot="start" name="trending-up-outline" color="primary" aria-hidden="true" />
           <ion-label>Simulador de investimento</ion-label>
         </ion-item>
+        <ion-item button routerLink="/mais/viagens">
+          <ion-icon slot="start" name="airplane-outline" color="primary" aria-hidden="true" />
+          <ion-label>
+            Metas de viagem
+            <p>Quanto guardar por mês até a viagem</p>
+          </ion-label>
+        </ion-item>
       </ion-list>
 
       <ion-list inset>
@@ -167,6 +175,7 @@ export class MorePage {
 
   constructor() {
     addIcons({
+      airplaneOutline,
       checkmark,
       documentTextOutline,
       helpCircleOutline,
