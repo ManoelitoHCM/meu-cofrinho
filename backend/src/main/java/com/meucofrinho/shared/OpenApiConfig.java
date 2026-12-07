@@ -64,8 +64,12 @@ class OpenApiConfig {
      * então todo campo é obrigatório no contrato, menos os marcados com @Schema(nullable = true).
      * Sem isso o cliente TypeScript tipa tudo como opcional (accessToken?: string).
      * Os *Request ficam de fora: neles quem diz o que é obrigatório é o Bean Validation.
+     *
+     * O modelo do swagger-core usa Schema sem tipo genérico (Map<String, Schema>, List<Schema>),
+     * por isso os avisos de raw type são silenciados nestes três métodos.
      */
     @Bean
+    @SuppressWarnings({"rawtypes", "unchecked"})
     OpenApiCustomizer requiredResponseFields() {
         return openApi -> openApi.getComponents().getSchemas().forEach((name, schema) -> {
             if (name.endsWith("Request") || schema.getProperties() == null) {
@@ -87,6 +91,7 @@ class OpenApiConfig {
      * { "$ref": ..., "type": "null" }, e geradores ignoram o "type" ao lado do $ref.
      * A forma que o OpenAPI 3.1 entende é oneOf: [ $ref, { "type": "null" } ].
      */
+    @SuppressWarnings("rawtypes")
     private static Schema<?> nullableReference(String ref) {
         Schema<?> reference = new Schema<>().specVersion(SpecVersion.V31).$ref(ref);
         Schema<?> nullType = new Schema<>().specVersion(SpecVersion.V31);
@@ -94,6 +99,7 @@ class OpenApiConfig {
         return new Schema<>().specVersion(SpecVersion.V31).oneOf(List.<Schema>of(reference, nullType));
     }
 
+    @SuppressWarnings("rawtypes")
     private static boolean isNullable(Schema<?> property) {
         if (Boolean.TRUE.equals(property.getNullable())) {
             return true;

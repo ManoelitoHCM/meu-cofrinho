@@ -27,6 +27,8 @@ class MfaRecoveryCode {
     @Column(nullable = false, length = 64)
     private String codeHash;
 
+    // Só as consultas do repositório leem (...UsedAtIsNull); o código Java só grava.
+    @SuppressWarnings("unused")
     private Instant usedAt;
 
     @CreationTimestamp

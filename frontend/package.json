@@ -11,6 +11,7 @@
     "android:prod": "ng build && cap sync android",
     "android:reverse": "node scripts/adb-reverse.mjs",
     "android:open": "cap open android",
+    "android:install": "node scripts/android-install.mjs",
     "android:release": "node scripts/android-release.mjs",
     "android:assets": "npx --yes @capacitor/assets@4 generate --android --assetPath resources --iconBackgroundColor \"#1f8a5b\" --iconBackgroundColorDark \"#1f8a5b\" --splashBackgroundColor \"#ffffff\" --splashBackgroundColorDark \"#121212\"",
     "check:release": "node scripts/check-release.mjs",
