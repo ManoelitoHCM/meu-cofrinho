@@ -210,7 +210,7 @@ export class TravelGoalFormModal implements OnInit {
     }
     const request = toTravelGoalRequest(this.form.getRawValue());
     const goal = this.goal();
-    await this.run(async () => {
+    await this.feedback.run(this.busy, async () => {
       const saved = goal ? await this.service.update(goal.id, request) : await this.service.create(request);
       await this.modalController.dismiss(saved, 'saved');
     });
@@ -225,21 +225,10 @@ export class TravelGoalFormModal implements OnInit {
       destructive: true,
     });
     if (confirmed) {
-      await this.run(async () => {
+      await this.feedback.run(this.busy, async () => {
         await this.service.delete(goal.id);
         await this.modalController.dismiss(goal, 'deleted');
       });
-    }
-  }
-
-  private async run(action: () => Promise<void>): Promise<void> {
-    this.busy.set(true);
-    try {
-      await action();
-    } catch (error) {
-      await this.feedback.error(error);
-    } finally {
-      this.busy.set(false);
     }
   }
 }

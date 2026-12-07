@@ -163,7 +163,7 @@ export class CategoryFormModal implements OnInit {
     const { name, color } = this.form.getRawValue();
     const request = { name: name.trim(), color: color ?? undefined };
     const category = this.category();
-    await this.run(async () => {
+    await this.feedback.run(this.busy, async () => {
       const saved = category
         ? await this.categories.update(category.id, request)
         : await this.categories.create(request);
@@ -180,21 +180,10 @@ export class CategoryFormModal implements OnInit {
       destructive: true,
     });
     if (confirmed) {
-      await this.run(async () => {
+      await this.feedback.run(this.busy, async () => {
         await this.categories.delete(category.id);
         await this.modalController.dismiss(category, 'deleted');
       });
-    }
-  }
-
-  private async run(action: () => Promise<void>): Promise<void> {
-    this.busy.set(true);
-    try {
-      await action();
-    } catch (error) {
-      await this.feedback.error(error);
-    } finally {
-      this.busy.set(false);
     }
   }
 }

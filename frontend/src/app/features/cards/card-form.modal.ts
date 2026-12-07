@@ -229,7 +229,7 @@ export class CardFormModal implements OnInit {
     }
     const request = toCardRequest(this.form.getRawValue());
     const card = this.card();
-    await this.run(async () => {
+    await this.feedback.run(this.busy, async () => {
       const saved = card ? await this.cards.update(card.id, request) : await this.cards.create(request);
       await this.modalController.dismiss(saved, 'saved');
     });
@@ -244,22 +244,10 @@ export class CardFormModal implements OnInit {
       destructive: true,
     });
     if (confirmed) {
-      await this.run(async () => {
+      await this.feedback.run(this.busy, async () => {
         await this.cards.delete(card.id);
         await this.modalController.dismiss(card, 'deleted');
       });
-    }
-  }
-
-  /** Trava os botões enquanto a API responde e mostra o erro dela, se houver. */
-  private async run(action: () => Promise<void>): Promise<void> {
-    this.busy.set(true);
-    try {
-      await action();
-    } catch (error) {
-      await this.feedback.error(error);
-    } finally {
-      this.busy.set(false);
     }
   }
 }

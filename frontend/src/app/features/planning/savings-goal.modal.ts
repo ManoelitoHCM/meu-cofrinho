@@ -219,27 +219,16 @@ export class SavingsGoalModal implements OnInit {
       this.form.markAllAsTouched();
       return;
     }
-    await this.run(async () => {
+    await this.feedback.run(this.busy, async () => {
       const saved = await this.service.saveGoal(toSavingsGoalRequest(this.form.getRawValue()));
       await this.modalController.dismiss(saved, 'saved');
     });
   }
 
   protected async remove(): Promise<void> {
-    await this.run(async () => {
+    await this.feedback.run(this.busy, async () => {
       await this.service.deleteGoal();
       await this.modalController.dismiss(null, 'deleted');
     });
-  }
-
-  private async run(action: () => Promise<void>): Promise<void> {
-    this.busy.set(true);
-    try {
-      await action();
-    } catch (error) {
-      await this.feedback.error(error);
-    } finally {
-      this.busy.set(false);
-    }
   }
 }

@@ -315,13 +315,13 @@ export class CouplePage {
   }
 
   protected async createInvite(): Promise<void> {
-    await this.run(async () => {
+    await this.feedback.run(this.busy, async () => {
       this.newInvite.set(await this.service.createInvite());
     });
   }
 
   protected async cancelInvite(): Promise<void> {
-    await this.run(async () => {
+    await this.feedback.run(this.busy, async () => {
       await this.service.cancelInvite();
       this.newInvite.set(null);
       this.data.reload();
@@ -342,7 +342,7 @@ export class CouplePage {
     if (!this.codeComplete() || this.busy()) {
       return;
     }
-    await this.run(async () => {
+    await this.feedback.run(this.busy, async () => {
       const couple = await this.service.join(this.code.value);
       this.data.set(couple);
       this.code.reset();
@@ -352,7 +352,7 @@ export class CouplePage {
 
   protected async toggleSharing(event: ToggleCustomEvent): Promise<void> {
     const share = event.detail.checked;
-    await this.run(async () => {
+    await this.feedback.run(this.busy, async () => {
       this.data.set(await this.service.updateSharing(share));
     });
     // Se a API recusou, o botão volta para o que está gravado.
@@ -370,22 +370,11 @@ export class CouplePage {
     if (!confirmed) {
       return;
     }
-    await this.run(async () => {
+    await this.feedback.run(this.busy, async () => {
       await this.service.unlink();
       this.newInvite.set(null);
       this.data.reload();
       await this.feedback.success('Vínculo desfeito.');
     });
-  }
-
-  private async run(action: () => Promise<void>): Promise<void> {
-    this.busy.set(true);
-    try {
-      await action();
-    } catch (error) {
-      await this.feedback.error(error);
-    } finally {
-      this.busy.set(false);
-    }
   }
 }

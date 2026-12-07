@@ -484,7 +484,7 @@ export class IncomeFormModal implements OnInit {
     }
     const request = toIncomeRequest(this.form.getRawValue());
     const income = this.income();
-    await this.run(async () => {
+    await this.feedback.run(this.busy, async () => {
       const saved = income ? await this.service.update(income.id, request) : await this.service.create(request);
       await this.modalController.dismiss(saved, 'saved');
     });
@@ -499,21 +499,10 @@ export class IncomeFormModal implements OnInit {
       destructive: true,
     });
     if (confirmed) {
-      await this.run(async () => {
+      await this.feedback.run(this.busy, async () => {
         await this.service.delete(income.id);
         await this.modalController.dismiss(income, 'deleted');
       });
-    }
-  }
-
-  private async run(action: () => Promise<void>): Promise<void> {
-    this.busy.set(true);
-    try {
-      await action();
-    } catch (error) {
-      await this.feedback.error(error);
-    } finally {
-      this.busy.set(false);
     }
   }
 }

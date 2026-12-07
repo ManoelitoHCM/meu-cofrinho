@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, WritableSignal, inject } from '@angular/core';
 import { AlertController, ToastController } from '@ionic/angular';
 
 import { problemMessage } from '../api/problem-message';
@@ -11,7 +11,7 @@ export interface ConfirmOptions {
   destructive?: boolean;
 }
 
-/** Avisos rápidos (toast) e confirmações (alert) com a mesma cara em todas as telas. */
+/** Avisos rápidos (toast), confirmações (alert) e ações de tela com a mesma cara em todas as telas. */
 @Injectable({ providedIn: 'root' })
 export class FeedbackService {
   private readonly toasts = inject(ToastController);
@@ -24,6 +24,21 @@ export class FeedbackService {
   /** Mostra o detail do ProblemDetail que a API devolveu (já vem em português). */
   async error(error: unknown): Promise<void> {
     await this.toast(problemMessage(error), 'danger', 4000);
+  }
+
+  /**
+   * Roda uma ação de tela (salvar, apagar): liga o `busy` enquanto ela corre, para a tela mostrar o
+   * spinner e desabilitar o botão, e mostra o erro num toast se ela falhar. Nunca lança.
+   */
+  async run(busy: WritableSignal<boolean>, action: () => Promise<void>): Promise<void> {
+    busy.set(true);
+    try {
+      await action();
+    } catch (error) {
+      await this.error(error);
+    } finally {
+      busy.set(false);
+    }
   }
 
   /** Aviso de falha com texto próprio, quando o erro não veio da API. */

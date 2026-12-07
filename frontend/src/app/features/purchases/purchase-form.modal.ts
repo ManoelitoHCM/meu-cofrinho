@@ -291,7 +291,7 @@ export class PurchaseFormModal implements OnInit {
     }
     const request = toPurchaseRequest(this.form.getRawValue());
     const purchase = this.purchase();
-    await this.run(async () => {
+    await this.feedback.run(this.busy, async () => {
       const saved = purchase
         ? await this.purchases.update(purchase.id, request)
         : await this.purchases.create(request, this.idempotencyKey);
@@ -308,21 +308,10 @@ export class PurchaseFormModal implements OnInit {
       destructive: true,
     });
     if (confirmed) {
-      await this.run(async () => {
+      await this.feedback.run(this.busy, async () => {
         await this.purchases.delete(purchase.id);
         await this.modalController.dismiss(purchase, 'deleted');
       });
-    }
-  }
-
-  private async run(action: () => Promise<void>): Promise<void> {
-    this.busy.set(true);
-    try {
-      await action();
-    } catch (error) {
-      await this.feedback.error(error);
-    } finally {
-      this.busy.set(false);
     }
   }
 }

@@ -339,7 +339,7 @@ export class FixedExpenseFormModal implements OnInit {
     }
     const request = toFixedExpenseRequest(this.form.getRawValue());
     const expense = this.expense();
-    await this.run(async () => {
+    await this.feedback.run(this.busy, async () => {
       const saved = expense ? await this.service.update(expense.id, request) : await this.service.create(request);
       await this.modalController.dismiss(saved, 'saved');
     });
@@ -354,21 +354,10 @@ export class FixedExpenseFormModal implements OnInit {
       destructive: true,
     });
     if (confirmed) {
-      await this.run(async () => {
+      await this.feedback.run(this.busy, async () => {
         await this.service.delete(expense.id);
         await this.modalController.dismiss(expense, 'deleted');
       });
-    }
-  }
-
-  private async run(action: () => Promise<void>): Promise<void> {
-    this.busy.set(true);
-    try {
-      await action();
-    } catch (error) {
-      await this.feedback.error(error);
-    } finally {
-      this.busy.set(false);
     }
   }
 }
