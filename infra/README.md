@@ -18,7 +18,9 @@ API: https://meucofrinho-api.wittyflower-631239f5.brazilsouth.azurecontainerapps
 
 - **Container Apps:** cota grátis todo mês (180 mil vCPU-segundos, 360 mil GiB-segundos e 2 milhões de
   chamadas). A API dorme sem uso (zero réplicas) e só gasta enquanto acordada.
-- **PostgreSQL B1ms com 32 GB:** está entre os serviços grátis por 12 meses; depois, cerca de US$ 15 a 20 por mês.
+- **PostgreSQL B1ms com 32 GB:** está entre os serviços grátis por 12 meses (até dezembro de 2027); depois, uns
+  **US$ 32,50 por mês** na Brasil Sul: US$ 25,55 do processamento (US$ 0,035 por hora) e US$ 6,99 do disco
+  (US$ 0,2185 por GB). O crédito de estudante não cobre isso o ano inteiro.
 - **Log Analytics:** os primeiros 5 GB por mês são grátis; a API gera bem menos que isso.
 - **Assinatura Azure for Students** (a usada hoje): US$ 100 de crédito por ano, sem cartão; o que não for grátis
   sai do crédito. Se o crédito acabar, os recursos param até a renovação anual ou a troca para pagamento
@@ -140,12 +142,21 @@ A regra `0.0.0.0` ("permitir serviços do Azure") libera **qualquer** recurso do
 assinaturas, e não só o nosso Container App. O banco continua protegido pela senha forte, pelo TLS e pelo
 usuário da API sem privilégio de dono, mas a porta fica aberta para quem tem uma conta no Azure tentar.
 
-Para fechar de vez, há dois caminhos (decisão pendente):
+Decisão (D-178): **fica assim enquanto o app estiver na assinatura de estudante.** A senha é aleatória (24 bytes),
+a conexão exige TLS e o usuário da API não é dono das tabelas. Quando houver usuários pagantes, o caminho é a
+rede privada mantendo o banco atual (opção 3a). Preços de dezembro de 2026, por mês (730 horas):
 
-- **Firewall só com os IPs de saída do Container App:** grátis, mas sem VNet esses IPs não são garantidos
-  e podem mudar; se mudarem, a API perde o banco até alguém atualizar a regra.
-- **Rede privada (VNet):** banco e Container App na mesma rede, sem porta pública. É o recomendado, mas
-  exige recriar o servidor e o ambiente.
+| Opção | O que muda | Custo |
+| --- | --- | --- |
+| 1. Firewall com os IPs de saída atuais | Só a regra do banco | US$ 0, mas os IPs podem mudar e a API perde o banco |
+| 2. Firewall com IP fixo | Ambiente novo com rede própria + NAT Gateway | cerca de US$ 58 |
+| 3a. Rede privada, banco atual | Ambiente novo com rede própria + *private endpoint* no banco + DNS privado | cerca de US$ 30 |
+| 3b. Rede privada, banco novo | Ambiente novo + banco novo dentro da rede (copiando os dados) | cerca de US$ 22 |
+
+- O ambiente atual não muda de rede depois de criado: as opções 2 e 3 pedem um ambiente novo, e a URL da API
+  muda junto (atualizar o front e a CSP).
+- A rede própria cobra um balanceador de carga (US$ 18,25) e um IP público (US$ 3,65); é quase todo o custo
+  das opções 2 e 3. O *private endpoint* custa US$ 7,30, e o DNS privado, US$ 0,50.
 
 ## Monitoramento
 
