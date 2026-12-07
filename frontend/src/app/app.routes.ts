@@ -82,6 +82,17 @@ export const routes: Routes = [
           import('./features/fixed-expenses/fixed-expenses.page').then((m) => m.FixedExpensesPage),
       },
       {
+        path: 'mais/planejamento',
+        title: 'Planejamento',
+        loadComponent: () => import('./features/planning/planning.page').then((m) => m.PlanningPage),
+      },
+      {
+        path: 'mais/simulador',
+        title: 'Simulador de investimento',
+        loadComponent: () =>
+          import('./features/planning/investment-simulator.page').then((m) => m.InvestmentSimulatorPage),
+      },
+      {
         path: 'mais/conta',
         title: 'Conta e segurança',
         loadComponent: () => import('./features/account/account.page').then((m) => m.AccountPage),

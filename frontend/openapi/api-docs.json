@@ -109,6 +109,139 @@
         }
       }
     },
+    "/api/v1/planning/savings-goal": {
+      "put": {
+        "tags": [
+          "Planning"
+        ],
+        "operationId": "planningSaveSavingsGoal",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavingsGoalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavingsGoalResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Planning"
+        ],
+        "operationId": "planningDeleteSavingsGoal",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/incomes/{id}": {
+      "get": {
+        "tags": [
+          "Income"
+        ],
+        "operationId": "incomeGet",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncomeResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Income"
+        ],
+        "operationId": "incomeUpdate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncomeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncomeResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Income"
+        ],
+        "operationId": "incomeDelete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/fixed-expenses/{id}": {
       "get": {
         "tags": [
@@ -504,6 +637,93 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PurchaseResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/incomes": {
+      "get": {
+        "tags": [
+          "Income"
+        ],
+        "operationId": "incomeList",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Zero-based page index (0..N)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "The size of the page to be returned",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "default": [
+                "name,ASC"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseIncomeResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Income"
+        ],
+        "operationId": "incomeCreate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncomeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncomeResponse"
                 }
               }
             }
@@ -959,6 +1179,40 @@
         }
       }
     },
+    "/api/v1/planning": {
+      "get": {
+        "tags": [
+          "Planning"
+        ],
+        "operationId": "planningSummary",
+        "parameters": [
+          {
+            "name": "months",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 12,
+              "maximum": 24,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanningResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/invoices/projection": {
       "get": {
         "tags": [
@@ -986,6 +1240,26 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProjectionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invoices/current/categories": {
+      "get": {
+        "tags": [
+          "Invoice"
+        ],
+        "operationId": "invoiceCurrentCategories",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryTotalsResponse"
                 }
               }
             }
@@ -1150,26 +1424,6 @@
           }
         }
       }
-    },
-    "/api/v1/invoices/current/categories": {
-      "get": {
-        "tags": [
-          "Invoice"
-        ],
-        "operationId": "invoiceCurrentCategories",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CategoryTotalsResponse"
-                }
-              }
-            }
-          }
-        }
-      }
     }
   },
   "components": {
@@ -1280,6 +1534,129 @@
           "installments",
           "purchaseDate",
           "totalAmount"
+        ]
+      },
+      "SavingsGoalRequest": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "AMOUNT",
+              "PERCENT"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "mode",
+          "value"
+        ]
+      },
+      "SavingsGoalResponse": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "AMOUNT",
+              "PERCENT"
+            ]
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "mode",
+          "value"
+        ]
+      },
+      "IncomeRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0
+          },
+          "amount": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "MONTHLY",
+              "YEARLY"
+            ]
+          },
+          "paymentMonth": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 12,
+            "minimum": 1
+          },
+          "startMonth": {
+            "type": "string"
+          },
+          "endMonth": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "frequency",
+          "name",
+          "startMonth"
+        ]
+      },
+      "IncomeResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "MONTHLY",
+              "YEARLY"
+            ]
+          },
+          "paymentMonth": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "startMonth": {
+            "type": "string"
+          },
+          "endMonth": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "frequency",
+          "id",
+          "name",
+          "startMonth"
         ]
       },
       "FixedExpenseRequest": {
@@ -1798,6 +2175,61 @@
           "totalAmount"
         ]
       },
+      "PlanningMonth": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "income": {
+            "type": "number"
+          },
+          "committed": {
+            "type": "number"
+          },
+          "savingsTarget": {
+            "type": "number"
+          },
+          "leftover": {
+            "type": "number"
+          },
+          "freeToSpend": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "committed",
+          "freeToSpend",
+          "income",
+          "leftover",
+          "month",
+          "savingsTarget"
+        ]
+      },
+      "PlanningResponse": {
+        "type": "object",
+        "properties": {
+          "savingsGoal": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SavingsGoalResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "months": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanningMonth"
+            }
+          }
+        },
+        "required": [
+          "months"
+        ]
+      },
       "BudgetStatus": {
         "type": "object",
         "properties": {
@@ -1911,6 +2343,81 @@
           "fromMonth",
           "months",
           "toMonth"
+        ]
+      },
+      "CategoryTotal": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "total": {
+            "type": "number"
+          },
+          "itemCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "itemCount",
+          "total"
+        ]
+      },
+      "CategoryTotalsResponse": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryTotal"
+            }
+          }
+        },
+        "required": [
+          "categories",
+          "total"
+        ]
+      },
+      "PageResponseIncomeResponse": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IncomeResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "content",
+          "page",
+          "size",
+          "totalElements",
+          "totalPages"
         ]
       },
       "PageResponseFixedExpenseResponse": {
@@ -2222,47 +2729,6 @@
         },
         "required": [
           "password"
-        ]
-      },
-      "CategoryTotal": {
-        "type": "object",
-        "properties": {
-          "categoryId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid"
-          },
-          "total": {
-            "type": "number"
-          },
-          "itemCount": {
-            "type": "integer",
-            "format": "int32"
-          }
-        },
-        "required": [
-          "itemCount",
-          "total"
-        ]
-      },
-      "CategoryTotalsResponse": {
-        "type": "object",
-        "properties": {
-          "total": {
-            "type": "number"
-          },
-          "categories": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CategoryTotal"
-            }
-          }
-        },
-        "required": [
-          "categories",
-          "total"
         ]
       }
     },

@@ -11,6 +11,8 @@ import {
   pricetagsOutline,
   repeatOutline,
   shieldCheckmarkOutline,
+  trendingUpOutline,
+  walletOutline,
 } from 'ionicons/icons';
 
 import { AuthService } from '../../core/auth/auth.service';
@@ -73,6 +75,20 @@ import { ACCENTS, ThemeService } from '../../core/ui/theme.service';
             </ion-label>
           </ion-item>
         }
+      </ion-list>
+
+      <ion-list inset>
+        <ion-item button routerLink="/mais/planejamento">
+          <ion-icon slot="start" name="wallet-outline" color="primary" aria-hidden="true" />
+          <ion-label>
+            Planejamento
+            <p>Renda, meta de guardar e sobra do mês</p>
+          </ion-label>
+        </ion-item>
+        <ion-item button routerLink="/mais/simulador">
+          <ion-icon slot="start" name="trending-up-outline" color="primary" aria-hidden="true" />
+          <ion-label>Simulador de investimento</ion-label>
+        </ion-item>
       </ion-list>
 
       <ion-list inset>
@@ -159,6 +175,8 @@ export class MorePage {
       pricetagsOutline,
       repeatOutline,
       shieldCheckmarkOutline,
+      trendingUpOutline,
+      walletOutline,
     });
   }
 }
