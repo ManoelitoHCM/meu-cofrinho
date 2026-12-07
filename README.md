@@ -1,6 +1,6 @@
 # Meu Cofrinho
 
-App de controle de gastos no cartão de crédito: teto mensal, compras parceladas, projeção de 12 faturas, planejamento da sobra de cada mês e metas de viagem.
+App de controle de gastos no cartão de crédito: teto mensal, compras parceladas, projeção de 12 faturas, planejamento da sobra de cada mês metas de viagem e o total do mês compartilhado com o parceiro.
 
 ## Estrutura
 
@@ -100,6 +100,7 @@ Todas as rotas exigem `Authorization: Bearer <access token>` e só enxergam os d
 | Renda | `POST/GET /api/v1/incomes`, `GET/PUT/DELETE /api/v1/incomes/{id}` |
 | Planejamento | `GET /api/v1/planning?months=12`, `PUT/DELETE /api/v1/planning/savings-goal` |
 | Metas de viagem | `POST/GET /api/v1/travel-goals`, `GET/PUT/DELETE /api/v1/travel-goals/{id}`, `POST/GET /api/v1/travel-goals/{id}/deposits`, `DELETE /api/v1/travel-goals/{id}/deposits/{depositId}` |
+| Casal | `GET/DELETE /api/v1/couple`, `POST/DELETE /api/v1/couple/invite`, `POST /api/v1/couple/join`, `PUT /api/v1/couple/sharing` |
 
 Listagens aceitam `?page=0&size=20&sort=name,asc` (máximo de 100 itens por página).
 Compras aceitam também `?cardId=`, `?categoryId=` ou `?withoutCategory=true`, ordenação só por `purchaseDate`, `totalAmount` ou `description` (com desempate pelo `id`) e o header opcional `Idempotency-Key` no POST.

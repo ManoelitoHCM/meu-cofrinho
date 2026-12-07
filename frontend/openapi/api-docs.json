@@ -426,6 +426,36 @@
         }
       }
     },
+    "/api/v1/couple/sharing": {
+      "put": {
+        "tags": [
+          "Couple"
+        ],
+        "operationId": "coupleUpdateSharing",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoupleSharingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoupleResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/categories/{id}": {
       "get": {
         "tags": [
@@ -1106,6 +1136,67 @@
         }
       }
     },
+    "/api/v1/couple/join": {
+      "post": {
+        "tags": [
+          "Couple"
+        ],
+        "operationId": "coupleJoin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinCoupleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoupleResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/couple/invite": {
+      "post": {
+        "tags": [
+          "Couple"
+        ],
+        "operationId": "coupleCreateInvite",
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoupleInviteResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Couple"
+        ],
+        "operationId": "coupleCancelInvite",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/categories": {
       "get": {
         "tags": [
@@ -1551,6 +1642,37 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/couple": {
+      "get": {
+        "tags": [
+          "Couple"
+        ],
+        "operationId": "coupleGet",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoupleResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Couple"
+        ],
+        "operationId": "coupleUnlink",
+        "responses": {
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -2176,6 +2298,86 @@
           "startMonth"
         ]
       },
+      "CoupleSharingRequest": {
+        "type": "object",
+        "properties": {
+          "shareMonthlyTotal": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "shareMonthlyTotal"
+        ]
+      },
+      "CoupleMonth": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "myTotal": {
+            "type": "number"
+          },
+          "partnerTotal": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "coupleTotal": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "month",
+          "myTotal"
+        ]
+      },
+      "CoupleResponse": {
+        "type": "object",
+        "properties": {
+          "linked": {
+            "type": "boolean"
+          },
+          "partnerName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sharingMonthlyTotal": {
+            "type": "boolean"
+          },
+          "partnerSharingMonthlyTotal": {
+            "type": "boolean"
+          },
+          "inviteExpiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "month": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CoupleMonth"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "linked",
+          "partnerSharingMonthlyTotal",
+          "sharingMonthlyTotal"
+        ]
+      },
       "CategoryRequest": {
         "type": "object",
         "properties": {
@@ -2347,6 +2549,35 @@
           "amount",
           "depositDate",
           "id"
+        ]
+      },
+      "JoinCoupleRequest": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "CoupleInviteResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "code",
+          "expiresAt"
         ]
       },
       "RegisterRequest": {

@@ -21,6 +21,7 @@ import com.meucofrinho.auth.MfaDtos.MfaSetupResponse;
 import com.meucofrinho.auth.MfaDtos.MfaStatusResponse;
 import com.meucofrinho.shared.BusinessRuleException;
 import com.meucofrinho.shared.ConflictException;
+import com.meucofrinho.shared.Hashes;
 import com.meucofrinho.user.UserService;
 
 /**

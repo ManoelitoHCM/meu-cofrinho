@@ -21,6 +21,7 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 import com.jayway.jsonpath.JsonPath;
 import com.meucofrinho.TestcontainersConfiguration;
+import com.meucofrinho.shared.Hashes;
 
 /**
  * Testa os fluxos de ponta a ponta: HTTP -> Spring Security -> controller -> banco real.

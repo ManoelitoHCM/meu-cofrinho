@@ -15,6 +15,7 @@ import com.meucofrinho.auth.AuthDtos.LoginRequest;
 import com.meucofrinho.auth.AuthDtos.RegisterRequest;
 import com.meucofrinho.auth.AuthDtos.TokenResponse;
 import com.meucofrinho.category.CategoryService;
+import com.meucofrinho.shared.Hashes;
 import com.meucofrinho.shared.TooManyRequestsException;
 import com.meucofrinho.shared.UnauthorizedException;
 import com.meucofrinho.user.User;

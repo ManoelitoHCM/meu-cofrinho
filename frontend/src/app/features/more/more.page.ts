@@ -9,6 +9,7 @@ import {
   helpCircleOutline,
   lockClosedOutline,
   logOutOutline,
+  peopleOutline,
   pricetagsOutline,
   repeatOutline,
   shieldCheckmarkOutline,
@@ -97,6 +98,13 @@ import { ACCENTS, ThemeService } from '../../core/ui/theme.service';
             <p>Quanto guardar por mês até a viagem</p>
           </ion-label>
         </ion-item>
+        <ion-item button routerLink="/mais/casal">
+          <ion-icon slot="start" name="people-outline" color="primary" aria-hidden="true" />
+          <ion-label>
+            Casal
+            <p>O total do mês dos dois, se cada um quiser mostrar</p>
+          </ion-label>
+        </ion-item>
       </ion-list>
 
       <ion-list inset>
@@ -181,6 +189,7 @@ export class MorePage {
       helpCircleOutline,
       lockClosedOutline,
       logOutOutline,
+      peopleOutline,
       pricetagsOutline,
       repeatOutline,
       shieldCheckmarkOutline,

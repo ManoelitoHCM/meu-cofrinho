@@ -47,6 +47,18 @@ export type { FixedExpenseList$Params as FixedExpenseList$Params } from './fn/fi
 export { fixedExpenseList as fixedExpenseList } from './fn/fixed-expense/fixed-expense-list';
 export type { FixedExpenseCreate$Params as FixedExpenseCreate$Params } from './fn/fixed-expense/fixed-expense-create';
 export { fixedExpenseCreate as fixedExpenseCreate } from './fn/fixed-expense/fixed-expense-create';
+export type { CoupleUpdateSharing$Params as CoupleUpdateSharing$Params } from './fn/couple/couple-update-sharing';
+export { coupleUpdateSharing as coupleUpdateSharing } from './fn/couple/couple-update-sharing';
+export type { CoupleJoin$Params as CoupleJoin$Params } from './fn/couple/couple-join';
+export { coupleJoin as coupleJoin } from './fn/couple/couple-join';
+export type { CoupleCreateInvite$Params as CoupleCreateInvite$Params } from './fn/couple/couple-create-invite';
+export { coupleCreateInvite as coupleCreateInvite } from './fn/couple/couple-create-invite';
+export type { CoupleCancelInvite$Params as CoupleCancelInvite$Params } from './fn/couple/couple-cancel-invite';
+export { coupleCancelInvite as coupleCancelInvite } from './fn/couple/couple-cancel-invite';
+export type { CoupleGet$Params as CoupleGet$Params } from './fn/couple/couple-get';
+export { coupleGet as coupleGet } from './fn/couple/couple-get';
+export type { CoupleUnlink$Params as CoupleUnlink$Params } from './fn/couple/couple-unlink';
+export { coupleUnlink as coupleUnlink } from './fn/couple/couple-unlink';
 export type { CategoryGet$Params as CategoryGet$Params } from './fn/category/category-get';
 export { categoryGet as categoryGet } from './fn/category/category-get';
 export type { CategoryUpdate$Params as CategoryUpdate$Params } from './fn/category/category-update';

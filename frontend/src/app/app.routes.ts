@@ -103,6 +103,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/travel/travel-goal.page').then((m) => m.TravelGoalPage),
       },
       {
+        path: 'mais/casal',
+        title: 'Casal',
+        loadComponent: () => import('./features/couple/couple.page').then((m) => m.CouplePage),
+      },
+      {
         path: 'mais/conta',
         title: 'Conta e segurança',
         loadComponent: () => import('./features/account/account.page').then((m) => m.AccountPage),
