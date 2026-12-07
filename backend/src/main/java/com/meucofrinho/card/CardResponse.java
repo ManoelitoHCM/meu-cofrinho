@@ -10,8 +10,8 @@ public record CardResponse(
         CardBrand brand,
         BigDecimal creditLimit,
         @Schema(nullable = true) BigDecimal monthlyBudget,
-        int closingDay,
-        int dueDay) {
+        int dueDay,
+        int closingDaysBeforeDue) {
 
     static CardResponse from(Card card) {
         return new CardResponse(
@@ -20,7 +20,7 @@ public record CardResponse(
                 card.getBrand(),
                 card.getCreditLimit(),
                 card.getMonthlyBudget(),
-                card.getClosingDay(),
-                card.getDueDay());
+                card.getDueDay(),
+                card.getClosingDaysBeforeDue());
     }
 }

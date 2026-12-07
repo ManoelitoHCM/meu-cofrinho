@@ -1428,22 +1428,22 @@
             "type": "number",
             "exclusiveMinimum": 0
           },
-          "closingDay": {
-            "type": "integer",
-            "format": "int32",
-            "maximum": 31,
-            "minimum": 1
-          },
           "dueDay": {
             "type": "integer",
             "format": "int32",
             "maximum": 31,
             "minimum": 1
+          },
+          "closingDaysBeforeDue": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 15,
+            "minimum": 1
           }
         },
         "required": [
           "brand",
-          "closingDay",
+          "closingDaysBeforeDue",
           "creditLimit",
           "dueDay",
           "name"
@@ -1479,18 +1479,18 @@
               "null"
             ]
           },
-          "closingDay": {
+          "dueDay": {
             "type": "integer",
             "format": "int32"
           },
-          "dueDay": {
+          "closingDaysBeforeDue": {
             "type": "integer",
             "format": "int32"
           }
         },
         "required": [
           "brand",
-          "closingDay",
+          "closingDaysBeforeDue",
           "creditLimit",
           "dueDay",
           "id",

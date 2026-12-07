@@ -28,8 +28,8 @@ export interface CardFormValue {
   brand: CardBrand | null;
   creditLimit: number | string | null;
   monthlyBudget: number | string | null;
-  closingDay: number | string | null;
   dueDay: number | string | null;
+  closingDaysBeforeDue: number | string | null;
 }
 
 /**
@@ -43,8 +43,8 @@ export function toCardRequest(value: CardFormValue): CardRequest {
     brand: value.brand!,
     creditLimit: parseMoney(value.creditLimit) ?? 0,
     monthlyBudget: parseMoney(budget) ?? undefined,
-    closingDay: Number(value.closingDay),
     dueDay: Number(value.dueDay),
+    closingDaysBeforeDue: Number(value.closingDaysBeforeDue),
   };
 }
 
@@ -78,6 +78,11 @@ export function toCardRequest(value: CardFormValue): CardRequest {
     }
     .row > * {
       flex: 1;
+    }
+    .hint {
+      margin: -8px 4px 0;
+      font-size: 0.8rem;
+      color: var(--ion-color-medium);
     }
   `,
   template: `
@@ -134,15 +139,6 @@ export function toCardRequest(value: CardFormValue): CardRequest {
         />
         <div class="row">
           <ion-input
-            formControlName="closingDay"
-            label="Fecha no dia"
-            labelPlacement="stacked"
-            fill="outline"
-            type="number"
-            inputmode="numeric"
-            errorText="De 1 a 31."
-          />
-          <ion-input
             formControlName="dueDay"
             label="Vence no dia"
             labelPlacement="stacked"
@@ -151,7 +147,17 @@ export function toCardRequest(value: CardFormValue): CardRequest {
             inputmode="numeric"
             errorText="De 1 a 31."
           />
+          <ion-input
+            formControlName="closingDaysBeforeDue"
+            label="Fecha (dias antes)"
+            labelPlacement="stacked"
+            fill="outline"
+            type="number"
+            inputmode="numeric"
+            errorText="De 1 a 15."
+          />
         </div>
+        <p class="hint">Nubank, Santander e C6 fecham 7 dias antes do vencimento; Itaú, 8; outros, até 10.</p>
         <!-- Botão invisível: Enter no teclado envia o formulário. -->
         <button type="submit" hidden></button>
       </form>
@@ -187,8 +193,13 @@ export class CardFormModal implements OnInit {
     brand: this.fb.control<CardBrand | null>(null, Validators.required),
     creditLimit: this.fb.control<number | string | null>(null, [Validators.required, minMoney(0.01)]),
     monthlyBudget: this.fb.control<number | string | null>(null, minMoney(0.01)),
-    closingDay: this.fb.control<number | string | null>(null, this.day),
     dueDay: this.fb.control<number | string | null>(null, this.day),
+    // 7 dias é o mais comum (Nubank, Santander, C6).
+    closingDaysBeforeDue: this.fb.control<number | string | null>(7, [
+      Validators.required,
+      Validators.min(1),
+      Validators.max(15),
+    ]),
   });
 
   ngOnInit(): void {
@@ -201,8 +212,8 @@ export class CardFormModal implements OnInit {
         // Valores com 2 casas (5000.50), como a pessoa digitaria.
         creditLimit: formatMoney(card.creditLimit),
         monthlyBudget: card.monthlyBudget ? formatMoney(card.monthlyBudget) : null,
-        closingDay: card.closingDay,
         dueDay: card.dueDay,
+        closingDaysBeforeDue: card.closingDaysBeforeDue,
       });
     }
   }

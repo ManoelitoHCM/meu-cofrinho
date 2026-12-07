@@ -260,7 +260,7 @@ export class PurchaseFormModal implements OnInit {
     if (!card || !purchaseDate || !(total > 0) || !installmentCount) {
       return null;
     }
-    return previewInstallments(total, installmentCount, purchaseDate, card.closingDay);
+    return previewInstallments(total, installmentCount, purchaseDate, card);
   });
 
   ngOnInit(): void {

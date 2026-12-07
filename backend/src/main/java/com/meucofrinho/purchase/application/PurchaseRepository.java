@@ -1,5 +1,6 @@
 package com.meucofrinho.purchase.application;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -22,6 +23,9 @@ public interface PurchaseRepository {
     Optional<Purchase> findByIdAndUserId(UUID id, UUID userId);
 
     Optional<Purchase> findByIdempotencyKey(UUID userId, String idempotencyKey);
+
+    /** Todas as compras de um cartão, sem paginação (para recalcular as parcelas). */
+    List<Purchase> findAllByCard(UUID userId, UUID cardId);
 
     /** cardId opcional: null lista as compras de todos os cartões do usuário. */
     Page<Purchase> findAll(UUID userId, UUID cardId, Pageable pageable);

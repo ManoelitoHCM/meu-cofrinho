@@ -41,7 +41,7 @@ import com.nimbusds.jose.jwk.source.ImmutableSecret;
 class SecurityAttacksIntegrationTest {
 
     private static final String CARD = """
-            {"name":"%s","brand":"MASTERCARD","creditLimit":5000.00,"closingDay":3,"dueDay":10}""";
+            {"name":"%s","brand":"MASTERCARD","creditLimit":5000.00,"dueDay":10,"closingDaysBeforeDue":7}""";
 
     @Autowired
     MockMvcTester mvc;
@@ -147,7 +147,7 @@ class SecurityAttacksIntegrationTest {
         String attacker = registerAndGetAuthorization(mvc);
         String victim = registerAndGetAuthorization(mvc);
         String json = """
-                {"userId":"%s","name":"Plantado","brand":"VISA","creditLimit":100.00,"closingDay":1,"dueDay":10}"""
+                {"userId":"%s","name":"Plantado","brand":"VISA","creditLimit":100.00,"dueDay":10,"closingDaysBeforeDue":9}"""
                 .formatted(userIdOf(victim));
 
         assertThat(post("/api/v1/cards", json, attacker)).hasStatus(201);

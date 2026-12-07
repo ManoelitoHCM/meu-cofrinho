@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,15 +19,17 @@ import com.meucofrinho.shared.ResourceNotFoundException;
 public class CardService {
 
     private final CardRepository cardRepository;
+    private final ApplicationEventPublisher events;
 
-    CardService(CardRepository cardRepository) {
+    CardService(CardRepository cardRepository, ApplicationEventPublisher events) {
         this.cardRepository = cardRepository;
+        this.events = events;
     }
 
     @Transactional
     public Card create(UUID userId, CardRequest request) {
         Card card = new Card(userId, request.name(), request.brand(), request.creditLimit(),
-                request.monthlyBudget(), request.closingDay(), request.dueDay());
+                request.monthlyBudget(), request.dueDay(), request.closingDaysBeforeDue());
         return cardRepository.save(card);
     }
 
@@ -54,12 +57,22 @@ public class CardService {
         return cardRepository.findByIdAndUserId(cardId, userId);
     }
 
-    /** Sem save(): a entidade está gerenciada pelo JPA e as mudanças vão para o banco no commit. */
+    /**
+     * Sem save(): a entidade está gerenciada pelo JPA e as mudanças vão para o banco no commit.
+     *
+     * Se o vencimento ou o fechamento mudarem, avisa os outros módulos (CardBillingCycleChanged):
+     * o de compras recalcula em que fatura cai cada parcela. O evento é síncrono, na mesma transação:
+     * ou o cartão e as parcelas mudam juntos, ou nada muda.
+     */
     @Transactional
     public Card update(UUID userId, UUID cardId, CardRequest request) {
         Card card = getById(userId, cardId);
+        BillingCycle previousCycle = card.billingCycle();
         card.update(request.name(), request.brand(), request.creditLimit(),
-                request.monthlyBudget(), request.closingDay(), request.dueDay());
+                request.monthlyBudget(), request.dueDay(), request.closingDaysBeforeDue());
+        if (!card.billingCycle().equals(previousCycle)) {
+            events.publishEvent(new CardBillingCycleChanged(userId, cardId, card.billingCycle()));
+        }
         return card;
     }
 

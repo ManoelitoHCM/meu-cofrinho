@@ -34,7 +34,7 @@ class InvoiceIntegrationTest {
     /** Fecha dia 10, vence dia 17, teto de R$ 500 e limite de R$ 2.000. */
     private static final String CARD = """
             {"name":"Nubank","brand":"MASTERCARD","creditLimit":2000.00,
-             "monthlyBudget":500.00,"closingDay":10,"dueDay":17}""";
+             "monthlyBudget":500.00,"dueDay":17,"closingDaysBeforeDue":7}""";
 
     @Autowired
     MockMvcTester mvc;
@@ -49,7 +49,7 @@ class InvoiceIntegrationTest {
         cardId = read(post("/api/v1/cards", CARD), "$.id");
 
         LocalDate today = LocalDate.now(TimeConfig.ZONE);
-        openMonth = new BillingCycle(10, 17).statementMonthFor(today);
+        openMonth = new BillingCycle(17, 7).statementMonthFor(today);
 
         // R$ 300 em 3x (100 por mês) + R$ 450 à vista: a fatura aberta soma R$ 550 e estoura o teto.
         post("/api/v1/purchases", purchase("Notebook", "300.00", 3, today));

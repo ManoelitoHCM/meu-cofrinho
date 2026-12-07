@@ -24,7 +24,7 @@ class CardIntegrationTest {
 
     private static final String NUBANK = """
             {"name":"Nubank","brand":"MASTERCARD","creditLimit":5000.00,
-             "monthlyBudget":1500.00,"closingDay":3,"dueDay":10}""";
+             "monthlyBudget":1500.00,"dueDay":10,"closingDaysBeforeDue":7}""";
 
     @Autowired
     MockMvcTester mvc;
@@ -114,12 +114,12 @@ class CardIntegrationTest {
     @Test
     void shouldRejectInvalidFields() {
         String invalid = """
-                {"name":"","brand":"MASTERCARD","creditLimit":-1,"closingDay":32,"dueDay":0}""";
+                {"name":"","brand":"MASTERCARD","creditLimit":-1,"dueDay":0,"closingDaysBeforeDue":16}""";
 
         assertThat(post(invalid, authorization))
                 .hasStatus(400)
                 .bodyJson().extractingPath("$.errors").asMap()
-                .containsKeys("name", "creditLimit", "closingDay", "dueDay");
+                .containsKeys("name", "creditLimit", "dueDay", "closingDaysBeforeDue");
     }
 
     @Test

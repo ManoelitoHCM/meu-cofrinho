@@ -25,7 +25,7 @@ POST {{baseUrl}}/cards
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{"name": "Nubank", "brand": "MASTERCARD", "creditLimit": 5000.00, "monthlyBudget": 1500.00, "closingDay": 3, "dueDay": 10}
+{"name": "Nubank", "brand": "MASTERCARD", "creditLimit": 5000.00, "monthlyBudget": 1500.00, "dueDay": 10, "closingDaysBeforeDue": 7}
 
 > {% client.global.set("cardId", response.body.id); %}
 

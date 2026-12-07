@@ -16,6 +16,7 @@ public record CardRequest(
         @NotNull CardBrand brand,
         @NotNull @Positive @Digits(integer = 10, fraction = 2) BigDecimal creditLimit,
         @Positive @Digits(integer = 10, fraction = 2) BigDecimal monthlyBudget,
-        @NotNull @Min(1) @Max(31) Integer closingDay,
-        @NotNull @Min(1) @Max(31) Integer dueDay) {
+        @NotNull @Min(1) @Max(31) Integer dueDay,
+        // A fatura fecha N dias corridos antes do vencimento: 7 no Nubank, 8 no Itaú, até 10 em outros.
+        @NotNull @Min(1) @Max(BillingCycle.MAX_CLOSING_DAYS_BEFORE_DUE) Integer closingDaysBeforeDue) {
 }

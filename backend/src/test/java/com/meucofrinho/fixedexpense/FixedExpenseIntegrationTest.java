@@ -26,7 +26,7 @@ class FixedExpenseIntegrationTest {
             {"name":"Aluguel","amount":1500.00,"dueDay":5,"frequency":"MONTHLY","startMonth":"2027-01"}""";
 
     private static final String CARD = """
-            {"name":"Nubank","brand":"MASTERCARD","creditLimit":5000.00,"closingDay":3,"dueDay":10}""";
+            {"name":"Nubank","brand":"MASTERCARD","creditLimit":5000.00,"dueDay":10,"closingDaysBeforeDue":7}""";
 
     @Autowired
     MockMvcTester mvc;

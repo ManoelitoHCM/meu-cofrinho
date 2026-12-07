@@ -60,6 +60,14 @@ public final class Purchase {
         apply(details, cycle);
     }
 
+    /**
+     * O ciclo do cartão mudou: refaz em que fatura cai cada parcela. Valores e quantidade de parcelas
+     * não mudam, só os meses.
+     */
+    public void recalculateInstallments(BillingCycle cycle) {
+        this.installments = buildInstallments(totalAmount, installments.size(), cycle.statementMonthFor(purchaseDate));
+    }
+
     private void apply(PurchaseDetails details, BillingCycle cycle) {
         int count = details.installmentCount();
         if (count < 1 || count > MAX_INSTALLMENTS) {

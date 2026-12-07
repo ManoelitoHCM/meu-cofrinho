@@ -60,7 +60,7 @@ class AccountIntegrationTest {
     @Test
     void shouldDeleteAccountAndAllItsData() throws Exception {
         String cardId = read(post("/api/v1/cards",
-                "{\"name\":\"Nubank\",\"brand\":\"MASTERCARD\",\"creditLimit\":5000.00,\"closingDay\":3,\"dueDay\":10}",
+                "{\"name\":\"Nubank\",\"brand\":\"MASTERCARD\",\"creditLimit\":5000.00,\"dueDay\":10,\"closingDaysBeforeDue\":7}",
                 authorization), "$.id");
         assertThat(post("/api/v1/purchases", """
                 {"cardId":"%s","description":"Notebook","totalAmount":3000.00,

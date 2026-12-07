@@ -3,7 +3,7 @@
 
 export interface CardResponse {
   brand: 'VISA' | 'MASTERCARD' | 'ELO' | 'AMERICAN_EXPRESS' | 'HIPERCARD' | 'OTHER';
-  closingDay: number;
+  closingDaysBeforeDue: number;
   creditLimit: number;
   dueDay: number;
   id: string;

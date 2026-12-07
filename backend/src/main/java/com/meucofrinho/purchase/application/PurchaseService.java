@@ -67,6 +67,18 @@ public class PurchaseService {
         return purchaseRepository.save(purchase);
     }
 
+    /**
+     * Chamado quando o vencimento ou o fechamento do cartão mudam: todas as compras do cartão,
+     * inclusive as de faturas passadas, passam a seguir o ciclo novo.
+     */
+    @Transactional
+    public void recalculateInstallments(UUID userId, UUID cardId, BillingCycle cycle) {
+        for (Purchase purchase : purchaseRepository.findAllByCard(userId, cardId)) {
+            purchase.recalculateInstallments(cycle);
+            purchaseRepository.save(purchase);
+        }
+    }
+
     @Transactional
     public void delete(UUID userId, UUID purchaseId) {
         purchaseRepository.delete(getById(userId, purchaseId));

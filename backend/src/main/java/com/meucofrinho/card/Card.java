@@ -49,10 +49,11 @@ public class Card {
     private BigDecimal monthlyBudget;
 
     @Column(nullable = false)
-    private int closingDay;
-
-    @Column(nullable = false)
     private int dueDay;
+
+    /** A fatura fecha N dias corridos antes do vencimento (ver BillingCycle). */
+    @Column(nullable = false)
+    private int closingDaysBeforeDue;
 
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
@@ -66,18 +67,18 @@ public class Card {
     }
 
     Card(UUID userId, String name, CardBrand brand, BigDecimal creditLimit,
-            BigDecimal monthlyBudget, int closingDay, int dueDay) {
+            BigDecimal monthlyBudget, int dueDay, int closingDaysBeforeDue) {
         this.userId = userId;
-        apply(name, brand, creditLimit, monthlyBudget, closingDay, dueDay);
+        apply(name, brand, creditLimit, monthlyBudget, dueDay, closingDaysBeforeDue);
     }
 
     void update(String name, CardBrand brand, BigDecimal creditLimit,
-            BigDecimal monthlyBudget, int closingDay, int dueDay) {
-        apply(name, brand, creditLimit, monthlyBudget, closingDay, dueDay);
+            BigDecimal monthlyBudget, int dueDay, int closingDaysBeforeDue) {
+        apply(name, brand, creditLimit, monthlyBudget, dueDay, closingDaysBeforeDue);
     }
 
     private void apply(String name, CardBrand brand, BigDecimal creditLimit,
-            BigDecimal monthlyBudget, int closingDay, int dueDay) {
+            BigDecimal monthlyBudget, int dueDay, int closingDaysBeforeDue) {
         BigDecimal normalizedLimit = MoneyUtils.normalize(creditLimit);
         BigDecimal normalizedBudget = monthlyBudget == null ? null : MoneyUtils.normalize(monthlyBudget);
 
@@ -89,8 +90,8 @@ public class Card {
         this.brand = brand;
         this.creditLimit = normalizedLimit;
         this.monthlyBudget = normalizedBudget;
-        this.closingDay = closingDay;
         this.dueDay = dueDay;
+        this.closingDaysBeforeDue = closingDaysBeforeDue;
     }
 
     public UUID getId() {
@@ -117,15 +118,15 @@ public class Card {
         return monthlyBudget;
     }
 
-    public int getClosingDay() {
-        return closingDay;
-    }
-
     public int getDueDay() {
         return dueDay;
     }
 
+    public int getClosingDaysBeforeDue() {
+        return closingDaysBeforeDue;
+    }
+
     public BillingCycle billingCycle() {
-        return new BillingCycle(closingDay, dueDay);
+        return new BillingCycle(dueDay, closingDaysBeforeDue);
     }
 }

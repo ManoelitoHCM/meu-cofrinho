@@ -33,7 +33,7 @@ describe('CardService', () => {
   });
 
   it('should update a card with PUT on its id', async () => {
-    const body = { name: 'Inter', brand: 'VISA' as const, creditLimit: 1000, closingDay: 1, dueDay: 8 };
+    const body = { name: 'Inter', brand: 'VISA' as const, creditLimit: 1000, dueDay: 8, closingDaysBeforeDue: 7 };
     const saved = service.update('c1', body);
 
     const request = http.expectOne(`${API}/api/v1/cards/c1`);

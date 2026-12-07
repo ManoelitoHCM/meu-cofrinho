@@ -101,7 +101,7 @@ import { CardService } from './card.service';
               <ion-icon slot="start" name="card-outline" color="primary" aria-hidden="true" />
               <ion-label>
                 <h2>{{ card.name }}</h2>
-                <p>{{ brands[card.brand] }} · fecha dia {{ card.closingDay }} · vence dia {{ card.dueDay }}</p>
+                <p>{{ brands[card.brand] }} · vence dia {{ card.dueDay }} · fecha {{ card.closingDaysBeforeDue }} dias antes</p>
                 @if (card.monthlyBudget) {
                   <p>Teto: <span class="money">{{ card.monthlyBudget | currency }}</span></p>
                 }

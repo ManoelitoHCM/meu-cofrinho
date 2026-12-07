@@ -10,63 +10,85 @@ import org.junit.jupiter.api.Test;
 
 class BillingCycleTest {
 
-    /** Fecha dia 10, vence dia 17 do mesmo mês. */
-    private final BillingCycle closes10Due17 = new BillingCycle(10, 17);
+    /** Vence dia 17 e fecha 7 dias antes: o fechamento cai sempre no dia 10 do mesmo mês. */
+    private final BillingCycle due17 = new BillingCycle(17, 7);
+
+    /** Vence dia 5 e fecha 7 dias antes (como o Nubank): o fechamento cai no mês anterior ao vencimento. */
+    private final BillingCycle due5 = new BillingCycle(5, 7);
 
     @Test
-    void shouldUseSameMonthWhenPurchaseIsBeforeClosingDay() {
-        assertThat(closes10Due17.statementMonthFor(LocalDate.of(2027, 3, 9))).isEqualTo(YearMonth.of(2027, 3));
+    void shouldUseSameMonthWhenPurchaseIsBeforeClosing() {
+        assertThat(due17.statementMonthFor(LocalDate.of(2027, 3, 9))).isEqualTo(YearMonth.of(2027, 3));
     }
 
     @Test
     void shouldUseNextMonthWhenPurchaseIsOnClosingDay() {
-        assertThat(closes10Due17.statementMonthFor(LocalDate.of(2027, 3, 10))).isEqualTo(YearMonth.of(2027, 4));
-    }
-
-    @Test
-    void shouldUseNextMonthWhenPurchaseIsAfterClosingDay() {
-        assertThat(closes10Due17.statementMonthFor(LocalDate.of(2027, 3, 25))).isEqualTo(YearMonth.of(2027, 4));
+        assertThat(due17.statementMonthFor(LocalDate.of(2027, 3, 10))).isEqualTo(YearMonth.of(2027, 4));
     }
 
     @Test
     void shouldRollOverToNextYear() {
-        assertThat(closes10Due17.statementMonthFor(LocalDate.of(2027, 12, 15))).isEqualTo(YearMonth.of(2028, 1));
+        assertThat(due17.statementMonthFor(LocalDate.of(2027, 12, 15))).isEqualTo(YearMonth.of(2028, 1));
     }
 
-    /** Fechamento no dia 31: em fevereiro de 2027 (28 dias), fecha no dia 28. */
     @Test
-    void shouldCloseOnLastDayWhenMonthIsShorter() {
-        BillingCycle closesOn31 = new BillingCycle(31, 10);
+    void shouldDueInSameMonthWhenClosingAndDueAreInTheSameMonth() {
+        assertThat(due17.closingDateOf(YearMonth.of(2027, 3))).isEqualTo(LocalDate.of(2027, 3, 10));
+        assertThat(due17.dueDateOf(YearMonth.of(2027, 3))).isEqualTo(LocalDate.of(2027, 3, 17));
+    }
 
-        assertThat(closesOn31.closingDateOf(YearMonth.of(2027, 2))).isEqualTo(LocalDate.of(2027, 2, 28));
-        assertThat(closesOn31.statementMonthFor(LocalDate.of(2027, 2, 27))).isEqualTo(YearMonth.of(2027, 2));
-        assertThat(closesOn31.statementMonthFor(LocalDate.of(2027, 2, 28))).isEqualTo(YearMonth.of(2027, 3));
+    /** O fechamento acompanha o tamanho do mês anterior ao vencimento: 29/03, 28/04 e 26/02. */
+    @Test
+    void shouldMoveClosingDateWithTheLengthOfTheMonth() {
+        assertThat(due5.closingDateOf(YearMonth.of(2027, 3))).isEqualTo(LocalDate.of(2027, 3, 29));
+        assertThat(due5.closingDateOf(YearMonth.of(2027, 4))).isEqualTo(LocalDate.of(2027, 4, 28));
+        assertThat(due5.closingDateOf(YearMonth.of(2027, 2))).isEqualTo(LocalDate.of(2027, 2, 26));
+        assertThat(due5.dueDateOf(YearMonth.of(2027, 2))).isEqualTo(LocalDate.of(2027, 3, 5));
+    }
+
+    /** O caso de fevereiro: com o dia de fechamento fixo, 26 e 27/02 entravam na fatura errada. */
+    @Test
+    void shouldPutFebruaryPurchasesAfterClosingInTheNextStatement() {
+        assertThat(due5.statementMonthFor(LocalDate.of(2027, 2, 25))).isEqualTo(YearMonth.of(2027, 2));
+        assertThat(due5.statementMonthFor(LocalDate.of(2027, 2, 26))).isEqualTo(YearMonth.of(2027, 3));
+        assertThat(due5.statementMonthFor(LocalDate.of(2027, 2, 27))).isEqualTo(YearMonth.of(2027, 3));
     }
 
     @Test
     void shouldHandleLeapYear() {
-        assertThat(new BillingCycle(31, 10).closingDateOf(YearMonth.of(2028, 2))).isEqualTo(LocalDate.of(2028, 2, 29));
+        assertThat(due5.closingDateOf(YearMonth.of(2028, 2))).isEqualTo(LocalDate.of(2028, 2, 27));
     }
 
-    @Test
-    void shouldDueInSameMonthWhenDueDayIsAfterClosingDay() {
-        assertThat(closes10Due17.dueDateOf(YearMonth.of(2027, 3))).isEqualTo(LocalDate.of(2027, 3, 17));
-    }
-
-    /** Fecha dia 25, vence dia 5: a fatura que fecha em março vence em abril. */
-    @Test
-    void shouldDueInNextMonthWhenDueDayIsBeforeClosingDay() {
-        assertThat(new BillingCycle(25, 5).dueDateOf(YearMonth.of(2027, 3))).isEqualTo(LocalDate.of(2027, 4, 5));
-    }
-
+    /** Vencimento dia 31: em fevereiro vence no último dia, e o fechamento conta a partir dele. */
     @Test
     void shouldDueOnLastDayWhenMonthIsShorter() {
-        assertThat(new BillingCycle(20, 31).dueDateOf(YearMonth.of(2027, 2))).isEqualTo(LocalDate.of(2027, 2, 28));
+        BillingCycle due31 = new BillingCycle(31, 7);
+
+        assertThat(due31.dueDateOf(YearMonth.of(2027, 2))).isEqualTo(LocalDate.of(2027, 2, 28));
+        assertThat(due31.closingDateOf(YearMonth.of(2027, 2))).isEqualTo(LocalDate.of(2027, 2, 21));
+    }
+
+    /** Cada mês tem exatamente um fechamento, sempre depois do anterior: nenhuma compra fica sem fatura. */
+    @Test
+    void shouldHaveOneClosingPerMonthForEveryValidConfiguration() {
+        for (int dueDay = 1; dueDay <= 31; dueDay++) {
+            for (int daysBefore = 1; daysBefore <= BillingCycle.MAX_CLOSING_DAYS_BEFORE_DUE; daysBefore++) {
+                BillingCycle cycle = new BillingCycle(dueDay, daysBefore);
+                YearMonth month = YearMonth.of(2027, 1);
+                for (int i = 0; i < 24; i++, month = month.plusMonths(1)) {
+                    LocalDate closing = cycle.closingDateOf(month);
+                    assertThat(YearMonth.from(closing)).isEqualTo(month);
+                    assertThat(cycle.closingDateOf(month.plusMonths(1))).isAfter(closing);
+                }
+            }
+        }
     }
 
     @Test
-    void shouldRejectInvalidDays() {
-        assertThatThrownBy(() -> new BillingCycle(0, 10)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new BillingCycle(10, 32)).isInstanceOf(IllegalArgumentException.class);
+    void shouldRejectInvalidValues() {
+        assertThatThrownBy(() -> new BillingCycle(0, 7)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new BillingCycle(32, 7)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new BillingCycle(10, 0)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new BillingCycle(10, 16)).isInstanceOf(IllegalArgumentException.class);
     }
 }

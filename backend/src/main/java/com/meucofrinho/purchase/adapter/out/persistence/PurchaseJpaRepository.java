@@ -1,5 +1,6 @@
 package com.meucofrinho.purchase.adapter.out.persistence;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -16,4 +17,6 @@ interface PurchaseJpaRepository extends JpaRepository<PurchaseJpaEntity, UUID> {
     Page<PurchaseJpaEntity> findAllByUserId(UUID userId, Pageable pageable);
 
     Page<PurchaseJpaEntity> findAllByUserIdAndCardId(UUID userId, UUID cardId, Pageable pageable);
+
+    List<PurchaseJpaEntity> findAllByUserIdAndCardIdOrderByPurchaseDate(UUID userId, UUID cardId);
 }

@@ -24,9 +24,9 @@ import com.meucofrinho.TestcontainersConfiguration;
 @Import(TestcontainersConfiguration.class)
 class PurchaseIntegrationTest {
 
-    /** Cartão que fecha dia 3: compra em 10/12/2026 cai na fatura de janeiro de 2027. */
+    /** Cartão que vence dia 10 e fecha 7 dias antes (dia 3): compra em 10/12/2026 cai na fatura de janeiro de 2027. */
     private static final String CARD = """
-            {"name":"Nubank","brand":"MASTERCARD","creditLimit":5000.00,"closingDay":3,"dueDay":10}""";
+            {"name":"Nubank","brand":"MASTERCARD","creditLimit":5000.00,"dueDay":10,"closingDaysBeforeDue":7}""";
 
     @Autowired
     MockMvcTester mvc;
@@ -73,6 +73,19 @@ class PurchaseIntegrationTest {
         assertThat(put("/api/v1/purchases/" + id, purchase(cardId, "100.00", 2)))
                 .hasStatusOk()
                 .bodyJson().extractingPath("$.installments[1].amount").isEqualTo(50.0);
+    }
+
+    /** Mudar o vencimento do cartão recalcula a fatura das compras já lançadas (D-156). */
+    @Test
+    void shouldRecalculateInstallmentsWhenCardBillingCycleChanges() throws Exception {
+        String id = read(post("/api/v1/purchases", purchase(cardId, "100.00", 2), authorization), "$.id");
+
+        // Vencimento dia 20, fecha dia 13: a compra de 10/12 passa a cair na fatura de dezembro.
+        assertThat(put("/api/v1/cards/" + cardId, CARD.replace("\"dueDay\":10", "\"dueDay\":20"))).hasStatusOk();
+
+        MvcTestResult result = get("/api/v1/purchases/" + id);
+        assertThat(result).bodyJson().extractingPath("$.installments[0].statementMonth").isEqualTo("2026-12");
+        assertThat(result).bodyJson().extractingPath("$.installments[1].statementMonth").isEqualTo("2027-01");
     }
 
     @Test

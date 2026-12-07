@@ -47,6 +47,13 @@ class PurchasePersistenceAdapter implements PurchaseRepository {
     }
 
     @Override
+    public List<Purchase> findAllByCard(UUID userId, UUID cardId) {
+        return jpaRepository.findAllByUserIdAndCardIdOrderByPurchaseDate(userId, cardId).stream()
+                .map(PurchasePersistenceAdapter::toDomain)
+                .toList();
+    }
+
+    @Override
     public Page<Purchase> findAll(UUID userId, UUID cardId, Pageable pageable) {
         Page<PurchaseJpaEntity> page = cardId == null
                 ? jpaRepository.findAllByUserId(userId, pageable)
