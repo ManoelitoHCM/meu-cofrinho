@@ -8,7 +8,7 @@ const problems = [];
 // 1. O e-mail de contato ainda é o marcador (aparece no menu Mais, na política, nos termos e no SECURITY.md).
 for (const path of ['src/app/core/contact.ts', '../SECURITY.md']) {
   if (read(path).includes('[EMAIL DE CONTATO]')) {
-    problems.push(`Troque o marcador [EMAIL DE CONTATO] em ${path.replace('../', '')} pelo e-mail de contato real.`);
+    problems.push(`Troque o marcador [EMAIL DE CONTATO] em ${path.replaceAll('../', '')} pelo e-mail de contato real.`);
   }
 }
 

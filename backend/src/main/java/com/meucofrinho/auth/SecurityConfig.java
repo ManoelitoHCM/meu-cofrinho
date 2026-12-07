@@ -42,7 +42,8 @@ class SecurityConfig {
         http
                 // Usa o bean CorsConfigurationSource abaixo; responde o preflight (OPTIONS) do navegador.
                 .cors(Customizer.withDefaults())
-                // API sem cookie de sessão: o token vai no header, então CSRF não se aplica.
+                // API sem cookie de sessão: o token vai no header, então CSRF não se aplica. O CodeQL acusa
+                // isto em qualquer API; o teste shouldNotAuthenticateThroughCookies prova o motivo (D-188).
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth

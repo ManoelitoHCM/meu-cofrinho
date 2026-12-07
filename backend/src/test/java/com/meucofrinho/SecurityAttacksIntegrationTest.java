@@ -31,6 +31,8 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
+import jakarta.servlet.http.Cookie;
+
 /**
  * Fase de ataque: cada teste faz o papel de alguém tentando quebrar a API e confere que ela resiste.
  * Os testes de cada recurso já cobrem o acesso a dados de outra pessoa (shouldNotAccessAnotherUsers...).
@@ -207,6 +209,28 @@ class SecurityAttacksIntegrationTest {
                 .hasValue("X-Content-Type-Options", "nosniff")
                 .hasValue("X-Frame-Options", "DENY");
         assertThat(result.getResponse().getHeader(HttpHeaders.CACHE_CONTROL)).contains("no-store");
+    }
+
+    /**
+     * CSRF: um site malicioso faz o navegador da vítima chamar a API, e o navegador anexa sozinho os cookies.
+     * Aqui não há cookie para anexar (o login não cria nenhum), e um token mandado como cookie não autentica:
+     * só vale o header Authorization, que outro site não consegue pôr. Por isso o CSRF do Spring fica desligado.
+     */
+    @Test
+    void shouldNotAuthenticateThroughCookies() throws Exception {
+        MvcTestResult login = mvc.post().uri("/api/v1/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"Teste\",\"email\":\"csrf-%s@teste.com\",\"password\":\"senha-forte-123\"}"
+                        .formatted(System.nanoTime()))
+                .exchange();
+        assertThat(login).hasStatus(201).doesNotContainHeader(HttpHeaders.SET_COOKIE);
+
+        String accessToken = read(login, "$.accessToken");
+        assertThat(mvc.post().uri("/api/v1/cards")
+                .cookie(new Cookie("access_token", accessToken))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(CARD.formatted("CSRF")))
+                .hasStatus(401);
     }
 
     private String userIdOf(String authorization) throws Exception {
