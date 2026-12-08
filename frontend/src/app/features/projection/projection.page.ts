@@ -3,6 +3,8 @@ import { Component, Injector, computed, inject, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   IonButton,
+  IonCard,
+  IonCardContent,
   IonContent,
   IonHeader,
   IonItem,
@@ -23,11 +25,14 @@ import { StatementMonthPipe } from '../../core/ui/statement-month.pipe';
 import { InvoiceService } from '../invoices/invoice.service';
 import { savingsByMonth } from '../planning/planning';
 import { PlanningService } from '../planning/planning.service';
+import { monthOf } from '../report/report-text';
+import { chartOf } from './projection-chart';
 
 /**
  * Próximos 12 meses: quanto sai em cada um (parcelas, contas fixas e o que o planejamento
  * separa para guardar, D-198).
- * Barras em CSS, sem biblioteca de gráfico: horizontais leem bem no celular.
+ * No topo, o gráfico do total e dos cartões, com o mês mais pesado (D-210). Embaixo, uma linha por
+ * mês com as barras em CSS (horizontais leem bem no celular) e a marca do teto.
  * Tocar num mês abre a tela do mês (/projecao/2027-03) com as compras e contas de cada cartão.
  */
 @Component({
@@ -42,6 +47,8 @@ import { PlanningService } from '../planning/planning.service';
     IonContent,
     IonRefresher,
     IonRefresherContent,
+    IonCard,
+    IonCardContent,
     IonItem,
     IonList,
     IonButton,
@@ -49,40 +56,127 @@ import { PlanningService } from '../planning/planning.service';
     IonText,
   ],
   styles: `
+    ion-card-content {
+      padding: 20px;
+    }
+    ion-card-content p.label {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--ion-color-medium);
+    }
+    ion-card-content p.heaviest {
+      margin: 2px 0 0;
+      font-size: 1.75rem;
+      line-height: 1.15;
+      color: var(--ion-text-color);
+    }
+    .chart {
+      position: relative;
+      height: 160px;
+      margin-top: 16px;
+    }
+    .chart svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .chart path {
+      fill: none;
+      vector-effect: non-scaling-stroke;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .chart .total {
+      stroke: var(--app-text-muted);
+      stroke-width: 2;
+    }
+    .chart .cards {
+      stroke: var(--ion-color-primary);
+      stroke-width: 2.5;
+    }
+    .chart .area {
+      fill: rgba(var(--ion-color-primary-rgb), 0.08);
+      stroke: none;
+    }
+    .dot {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      margin: -5px 0 0 -5px;
+      border-radius: 50%;
+      background: var(--app-surface);
+      box-shadow: inset 0 0 0 2px var(--ion-color-danger);
+    }
+    .axis {
+      position: relative;
+      height: 16px;
+      margin-top: 8px;
+      font-size: 0.6875rem;
+      color: var(--app-text-muted);
+    }
+    .axis span {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+    }
     .legend {
       display: flex;
       flex-wrap: wrap;
       gap: 4px 16px;
-      padding: 12px 20px 4px;
-      font-size: 0.8rem;
+      margin-top: 12px;
+      font-size: 0.8125rem;
       color: var(--ion-color-medium);
     }
-    .legend span::before {
-      content: '';
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend i {
+      display: inline-block;
+      width: 12px;
+      height: 0;
+      border-top: 2px solid var(--swatch);
+    }
+    .dot-legend {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 2px var(--ion-color-danger);
+    }
+    .legend i.mark {
+      width: 2px;
+      height: 12px;
+      border-top: 0;
+      border-radius: 1px;
+      background: var(--ion-text-color);
+    }
+    .legend b {
       display: inline-block;
       width: 10px;
       height: 10px;
-      margin-inline-end: 6px;
-      border-radius: 2px;
+      border-radius: 3px;
       background: var(--swatch);
+    }
+    .bars-legend {
+      margin: 20px 20px 0;
     }
     .month-list {
       margin: 8px 16px 16px;
-      border-radius: var(--app-radius);
-      box-shadow: var(--app-shadow);
-      border: 1px solid var(--app-border);
-      overflow: hidden;
     }
     .month {
       width: 100%;
-      padding: 10px 0;
+      padding: 12px 0;
     }
     .month-header {
       display: flex;
       justify-content: space-between;
-      margin-bottom: 6px;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
     }
     .month-header strong {
+      font-weight: 500;
       text-transform: capitalize;
     }
     .over {
@@ -91,10 +185,11 @@ import { PlanningService } from '../planning/planning.service';
     .track {
       position: relative;
       display: flex;
-      height: 10px;
-      border-radius: 5px;
-      background: var(--ion-color-light);
-      overflow: hidden;
+      gap: 2px;
+      height: 6px;
+    }
+    .track div {
+      border-radius: 3px;
     }
     .cards {
       background: var(--ion-color-primary);
@@ -103,17 +198,18 @@ import { PlanningService } from '../planning/planning.service';
       background: var(--ion-color-danger);
     }
     .others {
-      background: var(--ion-color-tertiary);
+      background: var(--app-series-neutral);
     }
     .savings {
-      background: var(--ion-color-success);
+      background: var(--app-coin);
     }
     .budget-mark {
       position: absolute;
-      top: 0;
-      bottom: 0;
+      top: -3px;
+      bottom: -3px;
       width: 2px;
-      background: var(--ion-color-dark);
+      border-radius: 1px;
+      background: var(--ion-text-color);
     }
   `,
   template: `
@@ -129,16 +225,47 @@ import { PlanningService } from '../planning/planning.service';
       </ion-refresher>
 
       @if (projection.value(); as data) {
-        <div class="legend">
-          <span style="--swatch: var(--ion-color-primary)">Cartões</span>
-          <span style="--swatch: var(--ion-color-tertiary)">Contas fora do cartão</span>
+        @if (chart(); as chart) {
+          <ion-card>
+            <ion-card-content>
+              <p class="label">Mês mais pesado · {{ chart.heaviest.statementMonth | statementMonth }}</p>
+              <p class="heaviest figure">{{ total(chart.heaviest) | currency }}</p>
+              <div class="chart">
+                <svg [attr.viewBox]="'0 0 ' + chart.width + ' ' + chart.height" preserveAspectRatio="none" aria-hidden="true">
+                  <path class="area" [attr.d]="chart.cardsArea" />
+                  <path class="total" [attr.d]="chart.total" />
+                  <path class="cards" [attr.d]="chart.cards" />
+                </svg>
+                @for (dot of chart.overBudget; track dot.left) {
+                  <span class="dot" [style.left.%]="dot.left" [style.top.%]="dot.top"></span>
+                }
+              </div>
+              <div class="axis" aria-hidden="true">
+                @for (tick of chart.ticks; track tick.left) {
+                  <span [style.left.%]="tick.left">{{ tick.label }}</span>
+                }
+              </div>
+              <div class="legend">
+                <span><i style="--swatch: var(--app-text-muted)"></i>Total</span>
+                <span><i style="--swatch: var(--ion-color-primary)"></i>Cartões</span>
+                @if (chart.overBudget.length > 0) {
+                  <span><span class="dot-legend"></span>Cartões acima do teto</span>
+                }
+              </div>
+            </ion-card-content>
+          </ion-card>
+        }
+
+        <div class="legend bars-legend">
+          <span><b style="--swatch: var(--ion-color-primary)"></b>Cartões</span>
+          <span><b style="--swatch: var(--app-series-neutral)"></b>Contas fora do cartão</span>
           @if (hasSavings()) {
-            <span style="--swatch: var(--ion-color-success)">Guardar</span>
+            <span><span class="coin" aria-hidden="true"></span>Guardar</span>
           }
-          <span style="--swatch: var(--ion-color-dark)">Teto</span>
+          <span><i class="mark"></i>Teto</span>
         </div>
 
-        <ion-list class="month-list" lines="full">
+        <ion-list class="month-list" inset lines="full">
           @for (month of data.months; track month.statementMonth) {
             <ion-item button detail [routerLink]="['/projecao', month.statementMonth]">
               <div class="month">
@@ -203,6 +330,12 @@ export class ProjectionPage {
   protected readonly hasSavings = computed(() =>
     Array.from(this.projection.value()?.savings.values() ?? []).some((value) => value > 0),
   );
+
+  /** O gráfico do topo: total e cartões de cada mês, o teto e o mês mais pesado. */
+  protected readonly chart = computed(() => {
+    const months = this.projection.value()?.months ?? [];
+    return chartOf(months, (month) => this.total(month), (month) => monthOf(month).slice(0, 3));
+  });
 
   /** Escala das barras: o maior valor entre totais e tetos vira 100%. */
   private readonly scale = computed(() => {

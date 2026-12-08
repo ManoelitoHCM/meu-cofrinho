@@ -39,6 +39,8 @@
               "node_modules/@ionic/angular/css/flex-utils.css",
               "node_modules/@ionic/angular/css/display.css",
               "node_modules/@ionic/angular/css/palettes/dark.system.css",
+              "node_modules/@fontsource-variable/dm-sans/index.css",
+              "node_modules/@fontsource-variable/bricolage-grotesque/index.css",
               "src/styles.scss"
             ],
             "outputPath": "www"

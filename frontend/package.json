@@ -37,6 +37,8 @@
     "@capacitor/filesystem": "^9.0.0",
     "@capacitor/local-notifications": "^9.0.0",
     "@capacitor/share": "^9.0.2",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
+    "@fontsource-variable/dm-sans": "^5.3.1",
     "@ionic/angular": "^9.0.15",
     "capacitor-secure-storage-plugin": "^0.15.0",
     "ionicons": "^8.1.1",

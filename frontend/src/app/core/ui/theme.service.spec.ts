@@ -8,12 +8,12 @@ describe('ThemeService', () => {
     delete document.documentElement.dataset['accent'];
   });
 
-  it('should use blue when nothing was chosen', () => {
+  it('should use green, the piggy bank color, when nothing was chosen', () => {
     const theme = TestBed.inject(ThemeService);
     theme.restore();
 
-    expect(theme.accent()).toBe('blue');
-    expect(document.documentElement.dataset['accent']).toBe('blue');
+    expect(theme.accent()).toBe('green');
+    expect(document.documentElement.dataset['accent']).toBe('green');
   });
 
   it('should apply and remember the chosen accent', () => {
@@ -29,6 +29,6 @@ describe('ThemeService', () => {
 
     TestBed.resetTestingModule();
     localStorage.setItem('meu-cofrinho.accent', 'neon');
-    expect(TestBed.inject(ThemeService).accent()).toBe('blue');
+    expect(TestBed.inject(ThemeService).accent()).toBe('green');
   });
 });

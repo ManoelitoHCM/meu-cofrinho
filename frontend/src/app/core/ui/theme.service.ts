@@ -2,8 +2,8 @@ import { Injectable, signal } from '@angular/core';
 
 /** Cores de destaque oferecidas em Perfil › Cor do app. Os ids batem com $accents em theme/variables.scss. */
 export const ACCENTS = [
+  { id: 'green', label: 'Verde', color: '#1b7a50' },
   { id: 'blue', label: 'Azul', color: '#1f6fd1' },
-  { id: 'green', label: 'Verde', color: '#1f8a5b' },
   { id: 'purple', label: 'Roxo', color: '#6a45d1' },
   { id: 'teal', label: 'Petróleo', color: '#0e7c7e' },
   { id: 'orange', label: 'Laranja', color: '#c2541b' },
@@ -12,7 +12,7 @@ export const ACCENTS = [
 
 export type AccentId = (typeof ACCENTS)[number]['id'];
 
-export const DEFAULT_ACCENT: AccentId = 'blue';
+export const DEFAULT_ACCENT: AccentId = 'green';
 const STORAGE_KEY = 'meu-cofrinho.accent';
 
 /**

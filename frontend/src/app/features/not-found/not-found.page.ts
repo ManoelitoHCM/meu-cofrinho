@@ -22,9 +22,10 @@ import { IonButton, IonContent } from '@ionic/angular';
     }
     .code {
       margin: 0;
+      font-family: var(--app-font-display);
       font-size: 4rem;
-      font-weight: 800;
-      letter-spacing: -0.04em;
+      font-weight: 500;
+      letter-spacing: -0.02em;
       color: var(--ion-color-primary);
     }
     h1 {

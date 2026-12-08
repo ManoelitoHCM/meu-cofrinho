@@ -91,7 +91,7 @@ import { formatInviteCode, isInviteCodeComplete } from './invite-code';
     .invite .code {
       font-family: monospace;
       font-size: 2rem;
-      font-weight: 700;
+      font-weight: 600;
       letter-spacing: 0.15em;
       margin: 0;
     }
