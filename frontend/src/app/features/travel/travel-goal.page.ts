@@ -32,7 +32,7 @@ import { FeedbackService } from '../../core/ui/feedback.service';
 import { formatMoney } from '../../core/ui/money';
 import { reloadAndWait } from '../../core/ui/reload';
 import { DepositModal } from './deposit.modal';
-import { monthsLabel, progressOf, savedByOthers, shareLabel } from './travel';
+import { monthsLabel, partLabel, progressOf, savedByOthers, shareLabel } from './travel';
 import { TravelGoalFormModal } from './travel-goal-form.modal';
 import { TravelGoalService } from './travel-goal.service';
 
@@ -170,7 +170,7 @@ import { TravelGoalService } from './travel-goal.service';
               <ion-item>
                 <ion-label>
                   Sua parte
-                  <p>Metade da parcela; {{ value.goal.partnerName }} guarda a outra</p>
+                  <p>{{ partLabel(value.goal) }}</p>
                 </ion-label>
                 <ion-note slot="end" class="money">{{ value.goal.myMonthlyAmount | currency }}</ion-note>
               </ion-item>
@@ -240,6 +240,7 @@ export class TravelGoalPage {
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
 
+  protected readonly partLabel = partLabel;
   protected readonly data = resource({
     params: () => ({ id: this.id() }),
     loader: async ({ params }) => {

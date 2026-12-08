@@ -7,6 +7,7 @@ export interface TravelGoalResponse {
   monthlyAmount: number;
   monthsLeft: number;
   myMonthlyAmount: number;
+  mySharePercent?: (number | null);
   name: string;
   partnerName?: (string | null);
   remaining: number;

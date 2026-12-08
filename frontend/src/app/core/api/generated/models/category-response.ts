@@ -5,4 +5,5 @@ export interface CategoryResponse {
   color?: (string | null);
   id: string;
   name: string;
+  sharedWithCouple: boolean;
 }

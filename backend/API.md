@@ -182,7 +182,9 @@ cada parcela.
 | PUT | `/categories/{id}` | 200 `CategoryResponse` |
 | DELETE | `/categories/{id}` | 204. As compras e contas dela ficam sem categoria |
 
-**CategoryRequest:** `name` (obrigatório, até 50) e `color` (opcional, `#RRGGBB`).
+**CategoryRequest:** `name` (obrigatório, até 50), `color` (opcional, `#RRGGBB`) e `sharedWithCouple` (opcional):
+categoria de gastos divididos, que entra no [acerto do casal](#acerto-do-mês). Sem o campo, a categoria nova não é do
+casal e a que já existe continua como estava. **CategoryResponse:** `id`, `name`, `color` e `sharedWithCouple`.
 
 ## Compras
 
@@ -429,15 +431,18 @@ futura). No aporte, `mine` diz se foi você quem guardou.
   - `mine`: você criou a meta (só quem criou altera e apaga);
   - `shared`: dividida agora, e `partnerName`: com quem (o nome, nunca o e-mail). Se o casal é desfeito, a meta
     volta a ser só de quem a criou, e um parceiro novo não a herda;
-  - `myMonthlyAmount`: a sua parte da parcela (a metade, arredondada para cima; sem divisão, a parcela inteira);
+  - `myMonthlyAmount`: a sua parte da parcela, arredondada para cima: a metade ou, quando os dois aceitaram dividir
+    pela renda (`PUT /couple/income-split`), a proporção da renda do mês atual; sem divisão, a parcela inteira;
+  - `mySharePercent`: a sua parte em porcentagem (50, ou 60 pela renda); `null` se a meta não é dividida;
   - `savedByMe` e `savedByMeThisMonth`: o que você guardou. Os aportes do parceiro continuam na meta mesmo depois
     de desfeito o casal; saem só se ele excluir a conta.
 
 ## Casal
 
 Nenhuma rota recebe o id do parceiro: ele vem do vínculo de quem está logado. O que dá para compartilhar é o
-**total gasto do mês**, que cada um decide se mostra (começa desligado), e as **metas de viagem** que cada um
-escolhe dividir (ver [Metas de viagem](#metas-de-viagem)). Desfazer o vínculo encerra os dois na hora.
+**total gasto do mês**, que cada um decide se mostra (começa desligado), as **metas de viagem** que cada um
+escolhe dividir (ver [Metas de viagem](#metas-de-viagem)) e o **acerto do mês** (abaixo). Desfazer o vínculo encerra
+tudo na hora.
 
 | Método | Rota | Corpo | Resposta |
 | --- | --- | --- | --- |
@@ -446,6 +451,8 @@ escolhe dividir (ver [Metas de viagem](#metas-de-viagem)). Desfazer o vínculo e
 | DELETE | `/couple/invite` | | 204: cancela o convite em aberto |
 | POST | `/couple/join` | `{"code": "ABCD-EFGH"}` | 200 `CoupleResponse`. Aceita minúsculas e sem traço. Código errado, vencido ou já usado: 422. Depois de 5 erros: 429 |
 | PUT | `/couple/sharing` | `{"shareMonthlyTotal": true}` | 200 `CoupleResponse`. 409 sem vínculo |
+| PUT | `/couple/income-split` | `{"shareIncome": true}` | 200 `CoupleResponse`: aceita dividir pela renda. Só vale com os dois. 409 sem vínculo |
+| GET | `/couple/settlement?month=2026-11` | | 200 `SettlementResponse`. Sem `month`, o mês atual. Mês que ainda não começou: 422. 409 sem vínculo |
 | DELETE | `/couple` | | 204: desfaz o vínculo para os dois |
 
 **CoupleResponse**
@@ -456,6 +463,8 @@ escolhe dividir (ver [Metas de viagem](#metas-de-viagem)). Desfazer o vínculo e
   "partnerName": "Ana",
   "sharingMonthlyTotal": true,
   "partnerSharingMonthlyTotal": false,
+  "sharingIncome": true,
+  "partnerSharingIncome": false,
   "inviteExpiresAt": null,
   "month": {
     "month": "2026-12",
@@ -468,3 +477,37 @@ escolhe dividir (ver [Metas de viagem](#metas-de-viagem)). Desfazer o vínculo e
 
 `partnerTotal` só vem quando o parceiro compartilha, e `coupleTotal` só quando os dois totais estão à vista. Sem
 vínculo, `linked` é `false`, `month` é `null` e `inviteExpiresAt` mostra até quando vale o convite em aberto.
+`sharingIncome` e `partnerSharingIncome` dizem quem aceitou dividir pela renda.
+
+### Acerto do mês
+
+Cada um marca as próprias categorias como "do casal" (`sharedWithCouple`). O que cada um gastou nelas no mês é o que
+pagou pelos dois, com a regra de mês da projeção (faturas que fecham no mês e contas fora do cartão). Do parceiro, só
+o total aparece: nem as categorias nem as compras dele.
+
+**SettlementResponse**
+
+```json
+{
+  "month": "2026-11",
+  "partnerName": "Bruno",
+  "myCategoriesChosen": true,
+  "partnerCategoriesChosen": true,
+  "myPaid": 300.00,
+  "myCategories": [{ "categoryId": "…", "name": "Mercado", "total": 300.00 }],
+  "partnerPaid": 100.00,
+  "incomeSplitAgreed": true,
+  "byIncome": true,
+  "mySharePercent": 60.00,
+  "myPart": 240.00,
+  "partnerPart": 160.00,
+  "balance": 60.00
+}
+```
+
+- `partnerPaid` só vem se o parceiro marcou alguma categoria; `mySharePercent`, `myPart`, `partnerPart` e `balance`,
+  só quando os dois marcaram.
+- `balance` positivo: o parceiro deve a você; negativo: você deve ao parceiro. Os dois lados veem o mesmo saldo com o
+  sinal trocado, e as partes somam o total pago.
+- **Divisão:** meio a meio, a não ser que os dois tenham aceitado dividir pela renda (`incomeSplitAgreed`) e os dois
+  tenham renda no mês (a renda líquida do planejamento). Aí `byIncome` é `true` e a parte de cada um segue a renda.

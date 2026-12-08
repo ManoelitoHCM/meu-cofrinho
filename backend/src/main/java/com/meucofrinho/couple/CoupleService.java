@@ -38,7 +38,21 @@ class CoupleService {
     /** O mesmo aviso para código errado, vencido ou já usado: não ajuda quem tenta adivinhar. */
     private static final String INVALID_CODE = "Código inválido ou vencido. Peça um novo para a outra pessoa.";
 
-    private record Pair(CoupleLink mine, CoupleLink theirs) {
+    /** O vínculo de quem está logado (mine) e o lado do parceiro (theirs). */
+    record Pair(CoupleLink mine, CoupleLink theirs) {
+
+        UUID userId() {
+            return mine.getUserId();
+        }
+
+        UUID partnerId() {
+            return mine.getPartnerId();
+        }
+
+        /** Dividir pela renda só vale quando os dois aceitaram (D-204). */
+        boolean bothShareIncome() {
+            return mine.isShareIncomeRatio() && theirs.isShareIncomeRatio();
+        }
     }
 
     private final CoupleLinkRepository links;
@@ -126,9 +140,18 @@ class CoupleService {
 
     @Transactional
     CoupleResponse updateSharing(UUID userId, boolean share) {
-        Pair pair = pairOf(userId).orElseThrow(() -> new ConflictException("Você não está vinculado a ninguém."));
+        Pair pair = requirePair(userId);
         pair.mine().setShareMonthlyTotal(share);
         log.info("Usuário {} {} o total do mês", userId, share ? "passou a compartilhar" : "parou de compartilhar");
+        return linkedResponse(pair);
+    }
+
+    /** Aceitar dividir pela renda vale para o acerto e para as metas de viagem, e só com os dois (D-204). */
+    @Transactional
+    CoupleResponse updateIncomeSplit(UUID userId, boolean share) {
+        Pair pair = requirePair(userId);
+        pair.mine().setShareIncomeRatio(share);
+        log.info("Usuário {} {} dividir pela renda", userId, share ? "aceitou" : "deixou de aceitar");
         return linkedResponse(pair);
     }
 
@@ -151,10 +174,14 @@ class CoupleService {
     }
 
     /** O vínculo de quem está logado e o lado do parceiro, que precisa apontar de volta. */
-    private Optional<Pair> pairOf(UUID userId) {
+    Optional<Pair> pairOf(UUID userId) {
         return links.findById(userId).flatMap(mine -> links.findById(mine.getPartnerId())
                 .filter(theirs -> theirs.getPartnerId().equals(userId))
                 .map(theirs -> new Pair(mine, theirs)));
+    }
+
+    Pair requirePair(UUID userId) {
+        return pairOf(userId).orElseThrow(() -> new ConflictException("Você não está vinculado a ninguém."));
     }
 
     private CoupleResponse linkedResponse(Pair pair) {
@@ -166,7 +193,7 @@ class CoupleService {
         BigDecimal coupleTotal = partnerTotal == null ? null : MoneyUtils.normalize(mine.total().add(partnerTotal));
         CoupleMonth month = new CoupleMonth(mine.month().toString(), mine.total(), partnerTotal, coupleTotal);
         return CoupleResponse.linked(users.getById(partnerId).getName(), pair.mine().isShareMonthlyTotal(),
-                partnerShares, month);
+                partnerShares, pair.mine().isShareIncomeRatio(), pair.theirs().isShareIncomeRatio(), month);
     }
 
     private MonthlyCommitment thisMonth(UUID userId) {

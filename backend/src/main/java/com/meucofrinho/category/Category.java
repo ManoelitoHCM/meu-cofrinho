@@ -31,6 +31,10 @@ public class Category {
     @Column(length = 7)
     private String color;
 
+    /** Categoria dividida com o parceiro: o total do mês entra no acerto do casal (D-203). */
+    @Column(nullable = false)
+    private boolean sharedWithCouple;
+
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
@@ -66,5 +70,13 @@ public class Category {
 
     public String getColor() {
         return color;
+    }
+
+    public boolean isSharedWithCouple() {
+        return sharedWithCouple;
+    }
+
+    void setSharedWithCouple(boolean sharedWithCouple) {
+        this.sharedWithCouple = sharedWithCouple;
     }
 }

@@ -1,5 +1,6 @@
 package com.meucofrinho.couple;
 
+import java.time.YearMonth;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -9,6 +10,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -25,9 +27,11 @@ import jakarta.validation.Valid;
 class CoupleController {
 
     private final CoupleService service;
+    private final SettlementService settlements;
 
-    CoupleController(CoupleService service) {
+    CoupleController(CoupleService service, SettlementService settlements) {
         this.service = service;
+        this.settlements = settlements;
     }
 
     @GetMapping
@@ -55,6 +59,17 @@ class CoupleController {
     @PutMapping("/sharing")
     CoupleResponse updateSharing(@CurrentUserId UUID userId, @Valid @RequestBody CoupleSharingRequest request) {
         return service.updateSharing(userId, request.shareMonthlyTotal());
+    }
+
+    @PutMapping("/income-split")
+    CoupleResponse updateIncomeSplit(@CurrentUserId UUID userId, @Valid @RequestBody CoupleIncomeSplitRequest request) {
+        return service.updateIncomeSplit(userId, request.shareIncome());
+    }
+
+    /** O acerto do mês (padrão: o mês atual). Mês que ainda não começou: 422. */
+    @GetMapping("/settlement")
+    SettlementResponse settlement(@CurrentUserId UUID userId, @RequestParam(required = false) YearMonth month) {
+        return settlements.settlement(userId, month);
     }
 
     @DeleteMapping

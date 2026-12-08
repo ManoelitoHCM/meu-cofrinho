@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
+import com.meucofrinho.shared.MoneyUtils;
+
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -12,7 +14,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
  *
  * Meta do casal (D-190): mine diz se quem vê criou a meta (só quem criou altera e apaga); shared, se
  * está dividida agora, com partnerName. myMonthlyAmount é a parte de quem vê (metade da parcela na meta
- * dividida), e savedByMe / savedByMeThisMonth, o que essa pessoa guardou.
+ * dividida), e savedByMe / savedByMeThisMonth, o que essa pessoa guardou. mySharePercent: a parte dela
+ * na meta dividida, 50 ou a proporção da renda quando os dois aceitam (D-204); null se não é dividida.
  */
 record TravelGoalResponse(
         UUID id,
@@ -30,7 +33,8 @@ record TravelGoalResponse(
         @Schema(nullable = true) String partnerName,
         BigDecimal myMonthlyAmount,
         BigDecimal savedByMe,
-        BigDecimal savedByMeThisMonth) {
+        BigDecimal savedByMeThisMonth,
+        @Schema(nullable = true) BigDecimal mySharePercent) {
 
     static TravelGoalResponse from(TravelGoal goal, TravelGoalCalculator.Progress progress, DepositTotals totals,
             GoalViewer viewer) {
@@ -51,6 +55,7 @@ record TravelGoalResponse(
                 shared ? viewer.partnerName() : null,
                 progress.myMonthlyAmount(),
                 totals.savedByMe(),
-                totals.savedByMeThisMonth());
+                totals.savedByMeThisMonth(),
+                shared ? MoneyUtils.normalize(viewer.coupleShare().movePointRight(2)) : null);
     }
 }

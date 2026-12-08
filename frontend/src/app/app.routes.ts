@@ -133,6 +133,16 @@ export const routes: Routes = [
         title: 'Casal',
         loadComponent: () => import('./features/couple/couple.page').then((m) => m.CouplePage),
       },
+      {
+        path: 'planejar/casal/acerto',
+        title: 'Acerto do casal',
+        loadComponent: () => import('./features/couple/settlement.page').then((m) => m.SettlementPage),
+      },
+      {
+        path: 'planejar/casal/acerto/:month',
+        title: 'Acerto do casal',
+        loadComponent: () => import('./features/couple/settlement.page').then((m) => m.SettlementPage),
+      },
       // Endereços antigos da aba Mais (links salvos, PWA aberto antes da troca).
       { path: 'mais', redirectTo: 'inicio/perfil', pathMatch: 'full' },
       { path: 'mais/conta', redirectTo: 'inicio/perfil/conta' },

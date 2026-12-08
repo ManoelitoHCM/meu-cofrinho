@@ -2,6 +2,7 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, Injector, inject, resource, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import {
   IonButton,
   IonContent,
@@ -25,7 +26,7 @@ import {
   ToggleCustomEvent,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { copyOutline, peopleOutline } from 'ionicons/icons';
+import { copyOutline, peopleOutline, swapHorizontalOutline } from 'ionicons/icons';
 
 import { CoupleInviteResponse } from '../../core/api/generated/models';
 import { problemMessage } from '../../core/api/problem-message';
@@ -47,6 +48,7 @@ import { formatInviteCode, isInviteCodeComplete } from './invite-code';
     CurrencyPipe,
     DatePipe,
     ReactiveFormsModule,
+    RouterLink,
     StatementMonthPipe,
     IonHeader,
     IonToolbar,
@@ -160,6 +162,16 @@ import { formatInviteCode, isInviteCodeComplete } from './invite-code';
           </ion-list>
 
           <ion-list inset>
+            <ion-item button lines="none" routerLink="/planejar/casal/acerto">
+              <ion-icon slot="start" name="swap-horizontal-outline" color="primary" aria-hidden="true" />
+              <ion-label>
+                Acerto do mês
+                <p>Quem pagou o quê nas contas divididas e quem deve a quem</p>
+              </ion-label>
+            </ion-item>
+          </ion-list>
+
+          <ion-list inset>
             <ion-item lines="none">
               <ion-toggle
                 [checked]="couple.sharingMonthlyTotal"
@@ -175,6 +187,7 @@ import { formatInviteCode, isInviteCodeComplete } from './invite-code';
             <p class="footnote">
               {{ couple.partnerName }} vê só o seu total do mês: as faturas que fecham no mês e as contas pagas fora do
               cartão. Cartões, compras e renda nunca aparecem. O total do casal só aparece para quem vê o total do outro.
+              No acerto, cada um vê o total do outro nas categorias do casal.
             </p>
           </ion-text>
 
@@ -188,8 +201,8 @@ import { formatInviteCode, isInviteCodeComplete } from './invite-code';
             <ion-icon name="people-outline" color="medium" aria-hidden="true" />
             <ion-text color="medium">
               <p>
-                Junte sua conta com a de outra pessoa para ver os gastos do mês dos dois. Cada um escolhe se mostra o
-                próprio total; cartões, compras e renda nunca aparecem para o outro.
+                Junte sua conta com a de outra pessoa para ver os gastos do mês dos dois e acertar as contas divididas.
+                Cada um escolhe o que mostra; cartões, compras e renda nunca aparecem para o outro.
               </p>
             </ion-text>
           </div>
@@ -294,7 +307,7 @@ export class CouplePage {
   }
 
   constructor() {
-    addIcons({ copyOutline, peopleOutline });
+    addIcons({ copyOutline, peopleOutline, swapHorizontalOutline });
   }
 
   protected errorMessage(): string {

@@ -49,7 +49,8 @@ import { legalBackHref } from './legal-back';
           </li>
           <li>
             <strong>Casal, se você se vincular a alguém:</strong> com quem você está vinculado, se escolheu mostrar o
-            seu total do mês e quais metas de viagem você dividiu com essa pessoa.
+            seu total do mês, quais metas de viagem você dividiu com essa pessoa, quais categorias você marcou como "do
+            casal" e se aceitou dividir as contas pela renda.
           </li>
           <li>
             <strong>Aportes nas metas de viagem divididas:</strong> quem guardou cada valor. Se você excluir a conta,
@@ -81,6 +82,13 @@ import { legalBackHref } from './legal-back';
           uma meta de viagem com ela, ela vê essa meta (nome, valor e data) e os aportes que cada um fez nela. Nunca o
           seu e-mail, compras, cartões, rendas ou as metas que você não dividiu. Desfazer o vínculo encerra isso na
           hora; os aportes que a outra pessoa já fez continuam na sua meta.
+        </p>
+        <p>
+          No acerto do mês, a outra pessoa vê o total que você gastou nas categorias que você marcou como "do casal",
+          nunca as compras nem as outras categorias. Se vocês dois aceitarem dividir pela renda, cada um vê a
+          porcentagem de cada um no mês, calculada pela renda que vocês cadastraram no Planejamento. A renda em si não
+          aparece, mas a porcentagem, junto com a própria renda, permite à outra pessoa calcular a sua. Por isso só
+          vale com o aceite dos dois, e qualquer um pode desligar.
         </p>
         <p>
           Em "Enviar pelo WhatsApp", no fechamento do mês, o app monta um resumo só com totais (sem a lista de

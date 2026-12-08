@@ -14,7 +14,10 @@ import com.meucofrinho.shared.MoneyUtils;
  */
 final class TravelGoalCalculator {
 
-    /** myMonthlyAmount: a parte de quem está vendo; na meta dividida, metade da parcela (D-190). */
+    /**
+     * myMonthlyAmount: a parte de quem está vendo; na meta dividida, metade da parcela (D-190) ou a
+     * proporção da renda, quando os dois aceitam (D-204).
+     */
     record Progress(
             BigDecimal saved,
             BigDecimal remaining,
@@ -26,13 +29,13 @@ final class TravelGoalCalculator {
     }
 
     private static final BigDecimal ZERO = MoneyUtils.normalize(BigDecimal.ZERO);
-    private static final BigDecimal TWO = BigDecimal.valueOf(2);
 
     private TravelGoalCalculator() {
     }
 
+    /** myShare: a fração da parcela que é de quem está vendo (1 na meta que não é dividida). */
     static Progress progress(BigDecimal target, LocalDate travelDate, DepositTotals totals, LocalDate today,
-            boolean shared) {
+            BigDecimal myShare) {
         BigDecimal saved = totals.saved();
         BigDecimal remaining = atLeastZero(target.subtract(saved));
 
@@ -54,9 +57,8 @@ final class TravelGoalCalculator {
         BigDecimal monthlyAmount = remainingAtMonthStart.divide(
                 BigDecimal.valueOf(Math.max(1, monthsLeft)), MoneyUtils.SCALE, RoundingMode.UP);
 
-        // Dividida: cada um guarda metade, também arredondada para cima (as duas metades cobrem a parcela).
-        BigDecimal myMonthlyAmount = shared ? monthlyAmount.divide(TWO, MoneyUtils.SCALE, RoundingMode.UP)
-                : monthlyAmount;
+        // Dividida: cada um guarda a sua parte, também arredondada para cima (as duas cobrem a parcela).
+        BigDecimal myMonthlyAmount = monthlyAmount.multiply(myShare).setScale(MoneyUtils.SCALE, RoundingMode.UP);
 
         return new Progress(saved, remaining, totals.savedThisMonth(), monthlyAmount, myMonthlyAmount, monthsLeft,
                 TravelGoalStatus.ACTIVE);

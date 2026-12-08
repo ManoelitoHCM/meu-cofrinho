@@ -8,7 +8,9 @@ import {
   IonHeader,
   IonInput,
   IonSpinner,
+  IonText,
   IonTitle,
+  IonToggle,
   IonToolbar,
   ModalController,
 } from '@ionic/angular';
@@ -32,6 +34,8 @@ import { CategoryService } from './category.service';
     IonInput,
     IonFooter,
     IonSpinner,
+    IonText,
+    IonToggle,
   ],
   styles: `
     .label {
@@ -56,6 +60,13 @@ import { CategoryService } from './category.service';
     .swatch.none {
       background: transparent;
       border: 2px dashed var(--ion-color-medium);
+    }
+    .couple {
+      margin-top: 24px;
+    }
+    .couple-hint {
+      margin: 4px 0 0;
+      font-size: 0.8rem;
     }
     .swatch[aria-pressed='true'] {
       box-shadow:
@@ -93,6 +104,15 @@ import { CategoryService } from './category.service';
           [maxlength]="50"
           errorText="Informe o nome da categoria."
         />
+        <div class="couple">
+          <ion-toggle formControlName="sharedWithCouple" justify="space-between">Do casal</ion-toggle>
+          <ion-text color="medium">
+            <p class="couple-hint">
+              Para gastos divididos, como mercado e casa. O total do mês nesta categoria entra no acerto do casal
+              (Planejar › Casal), e quem está vinculado a você vê esse total. As compras, não.
+            </p>
+          </ion-text>
+        </div>
         <button type="submit" hidden></button>
       </form>
 
@@ -142,12 +162,17 @@ export class CategoryFormModal implements OnInit {
   protected readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(50)]],
     color: this.fb.control<string | null>(CATEGORY_COLORS[0]),
+    sharedWithCouple: [false],
   });
 
   ngOnInit(): void {
     const category = this.category();
     if (category) {
-      this.form.setValue({ name: category.name, color: category.color ?? null });
+      this.form.setValue({
+        name: category.name,
+        color: category.color ?? null,
+        sharedWithCouple: category.sharedWithCouple,
+      });
     }
   }
 
@@ -160,8 +185,8 @@ export class CategoryFormModal implements OnInit {
       this.form.markAllAsTouched();
       return;
     }
-    const { name, color } = this.form.getRawValue();
-    const request = { name: name.trim(), color: color ?? undefined };
+    const { name, color, sharedWithCouple } = this.form.getRawValue();
+    const request = { name: name.trim(), color: color ?? undefined, sharedWithCouple };
     const category = this.category();
     await this.feedback.run(this.busy, async () => {
       const saved = category

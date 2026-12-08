@@ -29,6 +29,10 @@ class CoupleLink {
     @Column(nullable = false)
     private boolean shareMonthlyTotal;
 
+    /** Aceita dividir o acerto e as metas de viagem pela renda. Só vale com os dois aceitando (D-204). */
+    @Column(nullable = false)
+    private boolean shareIncomeRatio;
+
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
@@ -63,5 +67,13 @@ class CoupleLink {
 
     void setShareMonthlyTotal(boolean shareMonthlyTotal) {
         this.shareMonthlyTotal = shareMonthlyTotal;
+    }
+
+    boolean isShareIncomeRatio() {
+        return shareIncomeRatio;
+    }
+
+    void setShareIncomeRatio(boolean shareIncomeRatio) {
+        this.shareIncomeRatio = shareIncomeRatio;
     }
 }

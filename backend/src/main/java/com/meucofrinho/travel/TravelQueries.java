@@ -19,7 +19,8 @@ public class TravelQueries {
 
     /**
      * A parcela de uma meta e o último mês em que se guarda para ela (o mês antes da viagem).
-     * Na meta dividida com o parceiro (shared), monthlyAmount é a parte de quem pergunta: a metade (D-190).
+     * Na meta dividida com o parceiro (shared), monthlyAmount é a parte de quem pergunta: a metade (D-190)
+     * ou a proporção da renda, quando os dois aceitam (D-204).
      */
     public record MonthlySaving(String goalName, BigDecimal monthlyAmount, YearMonth lastMonth, boolean shared) {
     }

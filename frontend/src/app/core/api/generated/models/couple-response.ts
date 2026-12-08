@@ -7,6 +7,8 @@ export interface CoupleResponse {
   linked: boolean;
   month?: (CoupleMonth | null);
   partnerName?: (string | null);
+  partnerSharingIncome: boolean;
   partnerSharingMonthlyTotal: boolean;
+  sharingIncome: boolean;
   sharingMonthlyTotal: boolean;
 }

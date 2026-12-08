@@ -2,6 +2,7 @@ import {
   describeProgress,
   monthlyTotal,
   monthsLabel,
+  partLabel,
   planFit,
   planFitMessage,
   previewMonthly,
@@ -149,6 +150,14 @@ describe('planFit', () => {
     expect(planFit(800, { income: 0, leftover: -1500, savingsTarget: 0 })).toBe('no-income');
     expect(planFit(800, undefined)).toBe('no-income');
     expect(planFitMessage(800, undefined)).toContain('Cadastre sua renda');
+  });
+});
+
+describe('partLabel', () => {
+  it('should say half or the income share (D-204)', () => {
+    expect(partLabel({ mySharePercent: 50, partnerName: 'Ana' })).toBe('Metade da parcela; Ana guarda a outra');
+    expect(partLabel({ mySharePercent: null, partnerName: 'Ana' })).toBe('Metade da parcela; Ana guarda a outra');
+    expect(partLabel({ mySharePercent: 60, partnerName: 'Ana' })).toBe('60% da parcela, pela renda; Ana guarda o resto');
   });
 });
 

@@ -1,5 +1,6 @@
 import { PlanningMonth, TravelGoalResponse } from '../../core/api/generated/models';
 import { formatMoney } from '../../core/ui/money';
+import { percent } from '../couple/settlement';
 
 /** "1 mês", "7 meses". */
 export function monthsLabel(months: number): string {
@@ -41,6 +42,18 @@ export function shareLabel(
 }
 
 /**
+ * Como a parcela se divide na meta dividida: "Metade da parcela; Ana guarda a outra" ou, quando os dois
+ * aceitaram dividir pela renda, "60% da parcela, pela renda; Ana guarda o resto" (D-204).
+ */
+export function partLabel(goal: Pick<TravelGoalResponse, 'mySharePercent' | 'partnerName'>): string {
+  const mine = goal.mySharePercent ?? 50;
+  if (mine === 50) {
+    return `Metade da parcela; ${goal.partnerName} guarda a outra`;
+  }
+  return `${percent(mine)} da parcela, pela renda; ${goal.partnerName} guarda o resto`;
+}
+
+/**
  * Quanto os outros guardaram na meta: o parceiro ou, depois de desfeito o casal, quem já foi parceiro
  * (os aportes dele continuam na meta).
  */
@@ -67,7 +80,7 @@ export function previewMonthly(
   return { monthsLeft, monthly: Math.ceil(cents / Math.max(1, monthsLeft)) / 100 };
 }
 
-/** A parte de cada um na meta dividida: metade, arredondada para cima como na API (D-190). */
+/** Prévia de uma meta nova dividida: metade, arredondada para cima como na API (D-190). */
 export function splitInHalf(amount: number): number {
   return Math.ceil(Math.round(amount * 100) / 2) / 100;
 }

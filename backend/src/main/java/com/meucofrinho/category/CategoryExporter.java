@@ -21,8 +21,9 @@ class CategoryExporter implements UserDataExporter {
     @Override
     public List<CsvFile> export(UUID userId) {
         List<List<String>> rows = categoryRepository.findAllByUserIdOrderByName(userId).stream()
-                .map(category -> List.of(CsvFile.text(category.getName()), CsvFile.text(category.getColor())))
+                .map(category -> List.of(CsvFile.text(category.getName()), CsvFile.text(category.getColor()),
+                        CsvFile.yesNo(category.isSharedWithCouple())))
                 .toList();
-        return List.of(new CsvFile("categorias.csv", List.of("nome", "cor"), rows));
+        return List.of(new CsvFile("categorias.csv", List.of("nome", "cor", "do casal"), rows));
     }
 }

@@ -27,8 +27,10 @@ class CoupleExporter implements UserDataExporter {
                 .map(link -> List.of(List.of(
                         CsvFile.text(users.getById(link.getPartnerId()).getName()),
                         CsvFile.dateTime(link.getCreatedAt()),
-                        CsvFile.yesNo(link.isShareMonthlyTotal()))))
+                        CsvFile.yesNo(link.isShareMonthlyTotal()),
+                        CsvFile.yesNo(link.isShareIncomeRatio()))))
                 .orElse(List.of());
-        return List.of(new CsvFile("casal.csv", List.of("com quem", "desde", "mostro meu total do mês"), rows));
+        return List.of(new CsvFile("casal.csv",
+                List.of("com quem", "desde", "mostro meu total do mês", "aceito dividir pela renda"), rows));
     }
 }

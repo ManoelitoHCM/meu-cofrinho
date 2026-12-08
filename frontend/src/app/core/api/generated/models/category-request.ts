@@ -4,4 +4,5 @@
 export interface CategoryRequest {
   color?: string;
   name: string;
+  sharedWithCouple?: (boolean | null);
 }

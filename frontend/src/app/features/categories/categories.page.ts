@@ -9,6 +9,7 @@ import {
   IonItem,
   IonLabel,
   IonList,
+  IonNote,
   IonRefresher,
   IonRefresherContent,
   IonSkeletonText,
@@ -45,6 +46,7 @@ import { CategoryService } from './category.service';
     IonList,
     IonItem,
     IonLabel,
+    IonNote,
     IonSkeletonText,
     IonText,
   ],
@@ -105,6 +107,9 @@ import { CategoryService } from './category.service';
             <ion-item button (click)="open(category)">
               <span slot="start" class="dot" [class.none]="!category.color" [style.--dot]="category.color"></span>
               <ion-label>{{ category.name }}</ion-label>
+              @if (category.sharedWithCouple) {
+                <ion-note slot="end">do casal</ion-note>
+              }
             </ion-item>
           }
         </ion-list>

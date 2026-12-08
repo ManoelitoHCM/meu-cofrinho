@@ -456,6 +456,36 @@
         }
       }
     },
+    "/api/v1/couple/income-split": {
+      "put": {
+        "tags": [
+          "Couple"
+        ],
+        "operationId": "coupleUpdateIncomeSplit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoupleIncomeSplitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoupleResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/categories/{id}": {
       "get": {
         "tags": [
@@ -1869,6 +1899,36 @@
         }
       }
     },
+    "/api/v1/couple/settlement": {
+      "get": {
+        "tags": [
+          "Couple"
+        ],
+        "operationId": "coupleSettlement",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettlementResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/categories/defaults": {
       "get": {
         "tags": [
@@ -2174,6 +2234,12 @@
           },
           "savedByMeThisMonth": {
             "type": "number"
+          },
+          "mySharePercent": {
+            "type": [
+              "number",
+              "null"
+            ]
           }
         },
         "required": [
@@ -2652,6 +2718,12 @@
           "partnerSharingMonthlyTotal": {
             "type": "boolean"
           },
+          "sharingIncome": {
+            "type": "boolean"
+          },
+          "partnerSharingIncome": {
+            "type": "boolean"
+          },
           "inviteExpiresAt": {
             "type": [
               "string",
@@ -2672,8 +2744,21 @@
         },
         "required": [
           "linked",
+          "partnerSharingIncome",
           "partnerSharingMonthlyTotal",
+          "sharingIncome",
           "sharingMonthlyTotal"
+        ]
+      },
+      "CoupleIncomeSplitRequest": {
+        "type": "object",
+        "properties": {
+          "shareIncome": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "shareIncome"
         ]
       },
       "CategoryRequest": {
@@ -2687,6 +2772,12 @@
           "color": {
             "type": "string",
             "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "sharedWithCouple": {
+            "type": [
+              "boolean",
+              "null"
+            ]
           }
         },
         "required": [
@@ -2708,11 +2799,15 @@
               "string",
               "null"
             ]
+          },
+          "sharedWithCouple": {
+            "type": "boolean"
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "sharedWithCouple"
         ]
       },
       "CardRequest": {
@@ -3747,6 +3842,98 @@
           "size",
           "totalElements",
           "totalPages"
+        ]
+      },
+      "SettlementCategory": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "categoryId",
+          "name",
+          "total"
+        ]
+      },
+      "SettlementResponse": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "partnerName": {
+            "type": "string"
+          },
+          "myCategoriesChosen": {
+            "type": "boolean"
+          },
+          "partnerCategoriesChosen": {
+            "type": "boolean"
+          },
+          "myPaid": {
+            "type": "number"
+          },
+          "myCategories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SettlementCategory"
+            }
+          },
+          "partnerPaid": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "incomeSplitAgreed": {
+            "type": "boolean"
+          },
+          "byIncome": {
+            "type": "boolean"
+          },
+          "mySharePercent": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "myPart": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "partnerPart": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "balance": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "byIncome",
+          "incomeSplitAgreed",
+          "month",
+          "myCategories",
+          "myCategoriesChosen",
+          "myPaid",
+          "partnerCategoriesChosen",
+          "partnerName"
         ]
       },
       "PageResponseCategoryResponse": {

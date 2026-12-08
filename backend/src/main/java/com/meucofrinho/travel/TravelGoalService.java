@@ -1,7 +1,9 @@
 package com.meucofrinho.travel;
 
 import java.time.Clock;
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -27,6 +29,9 @@ import com.meucofrinho.travel.TravelQueries.MonthlySaving;
  */
 @Service
 class TravelGoalService {
+
+    /** Metade de cada um, a não ser que os dois aceitem dividir pela renda (D-204). */
+    private static final BigDecimal HALF = new BigDecimal("0.5000");
 
     private final TravelGoalRepository goals;
     private final TravelDepositRepository deposits;
@@ -115,7 +120,10 @@ class TravelGoalService {
     }
 
     private GoalViewer viewer(UUID userId) {
-        return new GoalViewer(userId, couples.partnerOf(userId).orElse(null));
+        return couples.partnerOf(userId)
+                .map(partner -> new GoalViewer(userId, partner,
+                        couples.incomeShareOf(userId, YearMonth.now(clock)).orElse(HALF)))
+                .orElseGet(() -> new GoalViewer(userId, null, BigDecimal.ONE));
     }
 
     /** Dividir só com quem está vinculado; sem pedir, a meta é só de quem a cria (ou deixa de ser dividida). */
@@ -163,7 +171,7 @@ class TravelGoalService {
 
     private TravelGoalResponse responseOf(GoalViewer viewer, TravelGoal goal, DepositTotals totals) {
         return TravelGoalResponse.from(goal, TravelGoalCalculator.progress(goal.getTargetAmount(),
-                goal.getTravelDate(), totals, today(), viewer.sharesNow(goal)), totals, viewer);
+                goal.getTravelDate(), totals, today(), viewer.shareOf(goal)), totals, viewer);
     }
 
     private LocalDate today() {

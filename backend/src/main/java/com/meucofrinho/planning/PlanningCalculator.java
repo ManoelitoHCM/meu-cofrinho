@@ -1,6 +1,7 @@
 package com.meucofrinho.planning;
 
 import java.math.BigDecimal;
+import java.time.YearMonth;
 import java.util.List;
 
 import com.meucofrinho.invoice.CommitmentQueries.MonthlyCommitment;
@@ -28,12 +29,17 @@ final class PlanningCalculator {
                 .toList();
     }
 
-    private static PlanningMonth monthOf(MonthlyCommitment commitment, List<Income> incomes, SavingsGoal goal,
-            List<MonthlySaving> travel) {
-        BigDecimal income = MoneyUtils.normalize(incomes.stream()
-                .filter(item -> item.occursIn(commitment.month()))
+    /** A renda líquida do mês: a soma das rendas que caem nele. */
+    static BigDecimal incomeIn(List<Income> incomes, YearMonth month) {
+        return MoneyUtils.normalize(incomes.stream()
+                .filter(item -> item.occursIn(month))
                 .map(Income::getNetAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add));
+    }
+
+    private static PlanningMonth monthOf(MonthlyCommitment commitment, List<Income> incomes, SavingsGoal goal,
+            List<MonthlySaving> travel) {
+        BigDecimal income = incomeIn(incomes, commitment.month());
         BigDecimal committed = MoneyUtils.normalize(commitment.total());
         BigDecimal savingsTarget = goal == null ? MoneyUtils.normalize(BigDecimal.ZERO) : goal.targetFor(income);
 

@@ -101,8 +101,8 @@ export const notInFuture: ValidatorFn = (control) => {
           Registre o que você separou para <strong>{{ goal().name }}</strong>.
           @if (goal().status === 'ACTIVE' && goal().myMonthlyAmount > 0) {
             @if (goal().shared) {
-              A sua parte deste mês é de {{ goal().myMonthlyAmount | currency }}; {{ goal().partnerName }} guarda a
-              outra metade.
+              A sua parte deste mês é de {{ goal().myMonthlyAmount | currency }}; {{ goal().partnerName }} guarda o
+              resto.
             } @else {
               A parcela deste mês é de {{ goal().monthlyAmount | currency }}.
             }

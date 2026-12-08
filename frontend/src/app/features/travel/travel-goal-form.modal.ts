@@ -143,8 +143,8 @@ export function travelDateRule(saved?: string): ValidatorFn {
           <ion-text color="medium">
             <p class="share-hint">
               @if (formValue().shared) {
-                {{ partner }} vê a meta e os aportes e guarda junto: cada um guarda metade da parcela. Só
-                você altera e apaga a meta.
+                {{ partner }} vê a meta e os aportes e guarda junto: cada um guarda metade da parcela, ou a
+                parte pela renda, se os dois aceitarem no acerto do casal. Só você altera e apaga a meta.
               } @else if (goal()?.shared) {
                 {{ partner }} deixa de ver a meta. Os aportes que já fez continuam nela.
               } @else {
@@ -166,7 +166,7 @@ export function travelDateRule(saved?: string): ValidatorFn {
               anterior ao da viagem.
             }
             @if (formValue().shared) {
-              Cada um guarda {{ half(plan.monthly) | currency }}.
+              Meio a meio, cada um guarda {{ half(plan.monthly) | currency }}.
             }
           </p>
         </ion-text>

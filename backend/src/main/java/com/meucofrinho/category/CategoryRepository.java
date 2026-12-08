@@ -16,6 +16,8 @@ interface CategoryRepository extends JpaRepository<Category, UUID> {
 
     List<Category> findAllByUserIdOrderByName(UUID userId);
 
+    List<Category> findAllByUserIdAndSharedWithCoupleTrue(UUID userId);
+
     boolean existsByUserIdAndNameIgnoreCase(UUID userId, String name);
 
     boolean existsByUserIdAndNameIgnoreCaseAndIdNot(UUID userId, String name, UUID id);

@@ -51,6 +51,8 @@ export type { FixedExpenseCreate$Params as FixedExpenseCreate$Params } from './f
 export { fixedExpenseCreate as fixedExpenseCreate } from './fn/fixed-expense/fixed-expense-create';
 export type { CoupleUpdateSharing$Params as CoupleUpdateSharing$Params } from './fn/couple/couple-update-sharing';
 export { coupleUpdateSharing as coupleUpdateSharing } from './fn/couple/couple-update-sharing';
+export type { CoupleUpdateIncomeSplit$Params as CoupleUpdateIncomeSplit$Params } from './fn/couple/couple-update-income-split';
+export { coupleUpdateIncomeSplit as coupleUpdateIncomeSplit } from './fn/couple/couple-update-income-split';
 export type { CoupleJoin$Params as CoupleJoin$Params } from './fn/couple/couple-join';
 export { coupleJoin as coupleJoin } from './fn/couple/couple-join';
 export type { CoupleCreateInvite$Params as CoupleCreateInvite$Params } from './fn/couple/couple-create-invite';
@@ -61,6 +63,8 @@ export type { CoupleGet$Params as CoupleGet$Params } from './fn/couple/couple-ge
 export { coupleGet as coupleGet } from './fn/couple/couple-get';
 export type { CoupleUnlink$Params as CoupleUnlink$Params } from './fn/couple/couple-unlink';
 export { coupleUnlink as coupleUnlink } from './fn/couple/couple-unlink';
+export type { CoupleSettlement$Params as CoupleSettlement$Params } from './fn/couple/couple-settlement';
+export { coupleSettlement as coupleSettlement } from './fn/couple/couple-settlement';
 export type { CategoryGet$Params as CategoryGet$Params } from './fn/category/category-get';
 export { categoryGet as categoryGet } from './fn/category/category-get';
 export type { CategoryUpdate$Params as CategoryUpdate$Params } from './fn/category/category-update';

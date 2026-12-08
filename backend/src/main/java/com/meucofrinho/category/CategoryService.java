@@ -36,7 +36,9 @@ public class CategoryService {
         if (categoryRepository.existsByUserIdAndNameIgnoreCase(userId, name)) {
             throw new ConflictException(DUPLICATE_NAME);
         }
-        return saveAndFlush(new Category(userId, name, request.color()));
+        Category category = new Category(userId, name, request.color());
+        category.setSharedWithCouple(Boolean.TRUE.equals(request.sharedWithCouple()));
+        return saveAndFlush(category);
     }
 
     /** Catálogo das categorias sugeridas, na ordem em que aparecem no cadastro. */
@@ -71,6 +73,13 @@ public class CategoryService {
                 .collect(Collectors.toMap(Category::getId, Category::getName));
     }
 
+    /** As categorias que a pessoa divide com o parceiro, para o acerto do casal (D-203). */
+    @Transactional(readOnly = true)
+    public Map<UUID, String> coupleCategories(UUID userId) {
+        return categoryRepository.findAllByUserIdAndSharedWithCoupleTrue(userId).stream()
+                .collect(Collectors.toMap(Category::getId, Category::getName));
+    }
+
     @Transactional(readOnly = true)
     public Category getById(UUID userId, UUID categoryId) {
         return categoryRepository.findByIdAndUserId(categoryId, userId)
@@ -91,6 +100,9 @@ public class CategoryService {
             throw new ConflictException(DUPLICATE_NAME);
         }
         category.update(name, request.color());
+        if (request.sharedWithCouple() != null) {
+            category.setSharedWithCouple(request.sharedWithCouple());
+        }
         return saveAndFlush(category);
     }
 
