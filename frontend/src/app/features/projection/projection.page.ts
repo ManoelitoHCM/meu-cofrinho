@@ -21,9 +21,12 @@ import { problemMessage } from '../../core/api/problem-message';
 import { reloadAndWait } from '../../core/ui/reload';
 import { StatementMonthPipe } from '../../core/ui/statement-month.pipe';
 import { InvoiceService } from '../invoices/invoice.service';
+import { savingsByMonth } from '../planning/planning';
+import { PlanningService } from '../planning/planning.service';
 
 /**
- * Próximos 12 meses: quanto já está comprometido em cada um (parcelas + contas fixas).
+ * Próximos 12 meses: quanto sai em cada um (parcelas, contas fixas e o que o planejamento
+ * separa para guardar, D-198).
  * Barras em CSS, sem biblioteca de gráfico: horizontais leem bem no celular.
  * Tocar num mês abre a tela do mês (/projecao/2027-03) com as compras e contas de cada cartão.
  */
@@ -48,7 +51,8 @@ import { InvoiceService } from '../invoices/invoice.service';
   styles: `
     .legend {
       display: flex;
-      gap: 16px;
+      flex-wrap: wrap;
+      gap: 4px 16px;
       padding: 12px 20px 4px;
       font-size: 0.8rem;
       color: var(--ion-color-medium);
@@ -101,6 +105,9 @@ import { InvoiceService } from '../invoices/invoice.service';
     .others {
       background: var(--ion-color-tertiary);
     }
+    .savings {
+      background: var(--ion-color-success);
+    }
     .budget-mark {
       position: absolute;
       top: 0;
@@ -125,6 +132,9 @@ import { InvoiceService } from '../invoices/invoice.service';
         <div class="legend">
           <span style="--swatch: var(--ion-color-primary)">Cartões</span>
           <span style="--swatch: var(--ion-color-tertiary)">Contas fora do cartão</span>
+          @if (hasSavings()) {
+            <span style="--swatch: var(--ion-color-success)">Guardar</span>
+          }
           <span style="--swatch: var(--ion-color-dark)">Teto</span>
         </div>
 
@@ -134,7 +144,9 @@ import { InvoiceService } from '../invoices/invoice.service';
               <div class="month">
                 <div class="month-header">
                   <strong>{{ month.statementMonth | statementMonth: 'short' }}</strong>
-                  <span class="money" [class.over]="month.budget?.overBudget">{{ month.total | currency }}</span>
+                  <span class="money" [class.over]="month.budget?.overBudget">{{
+                    total(month) | currency
+                  }}</span>
                 </div>
                 <div class="track">
                   <div
@@ -143,6 +155,7 @@ import { InvoiceService } from '../invoices/invoice.service';
                     [style.width.%]="percent(month.cardsTotal)"
                   ></div>
                   <div class="others" [style.width.%]="percent(month.otherFixedExpenses)"></div>
+                  <div class="savings" [style.width.%]="percent(saving(month))"></div>
                   @if (month.budget) {
                     <div class="budget-mark" [style.left.%]="percent(month.budget.budget)"></div>
                   }
@@ -168,15 +181,33 @@ import { InvoiceService } from '../invoices/invoice.service';
 })
 export class ProjectionPage {
   private readonly invoices = inject(InvoiceService);
+  private readonly planning = inject(PlanningService);
   private readonly injector = inject(Injector);
   private visited = false;
 
-  protected readonly projection = resource({ loader: () => this.invoices.projection(12) });
+  /**
+   * Faturas e contas de cada mês, mais o que guardar em cada um. Se o planejamento falhar,
+   * a projeção aparece sem o "Guardar": as faturas são o principal.
+   */
+  protected readonly projection = resource({
+    loader: async () => {
+      const [projection, planning] = await Promise.all([
+        this.invoices.projection(12),
+        this.planning.summary().catch(() => null),
+      ]);
+      return { months: projection.months, savings: savingsByMonth(planning?.months ?? []) };
+    },
+  });
+
+  /** A legenda "Guardar" só aparece se algum mês tiver o que guardar. */
+  protected readonly hasSavings = computed(() =>
+    Array.from(this.projection.value()?.savings.values() ?? []).some((value) => value > 0),
+  );
 
   /** Escala das barras: o maior valor entre totais e tetos vira 100%. */
   private readonly scale = computed(() => {
     const months: Month[] = this.projection.value()?.months ?? [];
-    return Math.max(1, ...months.map((m) => Math.max(m.total, m.budget?.budget ?? 0)));
+    return Math.max(1, ...months.map((m) => Math.max(this.total(m), m.budget?.budget ?? 0)));
   });
 
   ionViewWillEnter(): void {
@@ -184,6 +215,16 @@ export class ProjectionPage {
       this.projection.reload();
     }
     this.visited = true;
+  }
+
+  /** O que guardar no mês, pelo planejamento (zero sem meta e sem viagem). */
+  protected saving(month: Month): number {
+    return this.projection.value()?.savings.get(month.statementMonth) ?? 0;
+  }
+
+  /** Faturas e contas do mês mais o que guardar, somados em centavos. */
+  protected total(month: Month): number {
+    return (Math.round(month.total * 100) + Math.round(this.saving(month) * 100)) / 100;
   }
 
   protected percent(value: number): number {

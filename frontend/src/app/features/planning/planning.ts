@@ -1,6 +1,7 @@
 import {
   IncomeResponse,
   PlanningMonth,
+  PlanningResponse,
   PlanningTravelGoal,
   SavingsGoalResponse,
 } from '../../core/api/generated/models';
@@ -69,4 +70,43 @@ export function travelBeyondGoal(
   }
   const cents = Math.round(month.travelSavings * 100) - Math.round(month.savingsTarget * 100);
   return Math.max(0, cents) / 100;
+}
+
+/** O que guardar em cada mês ("AAAA-MM" → valor), para somar aos gastos da projeção (D-198). */
+export function savingsByMonth(months: PlanningMonth[]): Map<string, number> {
+  return new Map(months.map((month) => [month.month, toSave(month)]));
+}
+
+/** Uma linha do que guardar no mês: uma viagem ou a poupança. */
+export interface SavingLine {
+  label: string;
+  detail: string;
+  amount: number;
+}
+
+/**
+ * O que o planejamento separa no mês, linha a linha: as parcelas das viagens e a poupança
+ * (D-189). Vazio para mês fora do planejamento (passado, ou além dos meses pedidos).
+ */
+export function savingLines(
+  planning: Pick<PlanningResponse, 'travelGoals' | 'months'>,
+  month: string,
+): SavingLine[] {
+  const planned = planning.months.find((m) => m.month === month);
+  if (!planned) {
+    return [];
+  }
+  const lines: SavingLine[] = travelGoalsIn(planning.travelGoals, month).map((goal) => ({
+    label: goal.name,
+    detail: goal.shared ? 'Meta de viagem · sua parte' : 'Meta de viagem',
+    amount: goal.monthlyAmount,
+  }));
+  if (planned.generalSavings > 0) {
+    lines.push({
+      label: 'Poupança',
+      detail: 'O resto da meta de guardar',
+      amount: planned.generalSavings,
+    });
+  }
+  return lines;
 }

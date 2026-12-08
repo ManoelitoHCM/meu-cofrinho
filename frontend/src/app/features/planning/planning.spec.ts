@@ -2,6 +2,8 @@ import {
   describeGoal,
   describeIncome,
   monthHealth,
+  savingLines,
+  savingsByMonth,
   toSave,
   travelBeyondGoal,
   travelGoalsIn,
@@ -62,5 +64,57 @@ describe('division of the savings goal', () => {
     expect(travelBeyondGoal({ savingsTarget: 500, travelSavings: 400 })).toBe(0);
     // Sem meta de guardar não há "além da meta": as viagens já saem do livre.
     expect(travelBeyondGoal({ savingsTarget: 0, travelSavings: 400 })).toBe(0);
+  });
+});
+
+describe('savings shown in the projection', () => {
+  const month = (value: string, travelSavings: number, generalSavings: number) => ({
+    month: value,
+    income: 5000,
+    committed: 3000,
+    savingsTarget: 1000,
+    travelSavings,
+    generalSavings,
+    leftover: 2000,
+    freeToSpend: 1000,
+  });
+  const planning = {
+    travelGoals: [
+      { name: 'Chile', monthlyAmount: 400, lastMonth: '2027-01', shared: false },
+      { name: 'Japão', monthlyAmount: 150, lastMonth: '2027-06', shared: true },
+    ],
+    months: [month('2026-12', 550, 450), month('2027-02', 150, 850)],
+  };
+
+  it('should map each month to how much to save', () => {
+    expect(savingsByMonth(planning.months)).toEqual(
+      new Map([
+        ['2026-12', 1000],
+        ['2027-02', 1000],
+      ]),
+    );
+  });
+
+  it('should list each trip, with the share of a shared goal, and the savings', () => {
+    expect(savingLines(planning, '2026-12')).toEqual([
+      { label: 'Chile', detail: 'Meta de viagem', amount: 400 },
+      { label: 'Japão', detail: 'Meta de viagem · sua parte', amount: 150 },
+      { label: 'Poupança', detail: 'O resto da meta de guardar', amount: 450 },
+    ]);
+    // O Chile para no mês antes da viagem.
+    expect(savingLines(planning, '2027-02').map((line) => line.label)).toEqual([
+      'Japão',
+      'Poupança',
+    ]);
+  });
+
+  it('should show nothing for a month outside the planning', () => {
+    expect(savingLines(planning, '2026-11')).toEqual([]);
+    expect(savingLines(planning, '2028-01')).toEqual([]);
+  });
+
+  it('should leave out the savings line when the trips take the whole goal', () => {
+    const noSavings = { ...planning, months: [month('2026-12', 550, 0)] };
+    expect(savingLines(noSavings, '2026-12').map((line) => line.label)).toEqual(['Chile', 'Japão']);
   });
 });

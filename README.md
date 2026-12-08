@@ -15,7 +15,7 @@ parcela cai, quanto da fatura já está comprometido nos próximos meses e quant
 - **Compras parceladas:**
   - Até 24 vezes, com a prévia das parcelas antes de salvar.
   - Filtro por cartão e categoria, ordenação por data, valor ou nome, e o total por categoria.
-- **Projeção:** as próximas 12 faturas somadas mês a mês, com as contas fixas. Tocar num mês abre os lançamentos dele.
+- **Projeção:** as próximas 12 faturas somadas mês a mês, com as contas fixas e o que o planejamento separa para guardar. Tocar num mês abre os lançamentos dele.
 - **Contas fixas:** mensais ou anuais, no cartão ou pagas fora dele (boleto, débito).
 - **Planejamento:**
   - Renda líquida, ou o salário bruto de CLT, com INSS e IR descontados pelas tabelas de 2026.
