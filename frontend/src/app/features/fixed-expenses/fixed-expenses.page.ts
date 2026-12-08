@@ -69,7 +69,7 @@ import { FixedExpenseService } from './fixed-expense.service';
         <ion-title>Contas fixas</ion-title>
         <ion-buttons slot="end">
           <ion-button (click)="open()" aria-label="Nova conta fixa">
-            <ion-icon slot="icon-only" name="add" />
+            <ion-icon slot="icon-only" name="add" aria-hidden="true" />
           </ion-button>
         </ion-buttons>
       </ion-toolbar>

@@ -44,7 +44,7 @@ import { BudgetStatus } from '../api/generated/models';
     }
   `,
   template: `
-    <ion-progress-bar [value]="fraction()" [color]="color()" />
+    <ion-progress-bar [value]="fraction()" [color]="color()" aria-label="Uso do teto do cartão" />
     <p>
       @if (budget().overBudget) {
         <span class="over money">Estourou {{ -budget().remaining | currency }}</span>

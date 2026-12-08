@@ -7,7 +7,6 @@ import {
   IonContent,
   IonIcon,
   IonInput,
-  IonInputPasswordToggle,
   IonLabel,
   IonSpinner,
   IonText,
@@ -15,6 +14,7 @@ import {
 import { addIcons } from 'ionicons';
 import { checkmark } from 'ionicons/icons';
 
+import { PasswordToggleComponent } from '../../core/ui/password-toggle.component';
 import { DefaultCategoryResponse, RegisterRequest } from '../../core/api/generated/models';
 import { problemMessage } from '../../core/api/problem-message';
 import { AuthService } from '../../core/auth/auth.service';
@@ -54,7 +54,7 @@ export function toRegisterRequest(
     RouterLink,
     IonContent,
     IonInput,
-    IonInputPasswordToggle,
+    PasswordToggleComponent,
     IonButton,
     IonChip,
     IonIcon,
@@ -92,6 +92,10 @@ export function toRegisterRequest(
     }
     ion-chip.selected ion-icon {
       color: var(--ion-color-primary);
+    }
+    ion-chip:focus-visible {
+      outline: 2px solid var(--ion-color-primary);
+      outline-offset: 2px;
     }
     .dot {
       width: 10px;
@@ -159,7 +163,7 @@ export function toRegisterRequest(
             helperText="Mínimo de 8 caracteres."
             errorText="A senha precisa ter de 8 a 72 caracteres (acentos e emojis contam mais)."
           >
-            <ion-input-password-toggle slot="end" />
+            <app-password-toggle slot="end" />
           </ion-input>
 
           <!-- Se o catálogo não carregar, a seção some: categorias podem ser criadas depois em Perfil › Categorias. -->
@@ -173,7 +177,10 @@ export function toRegisterRequest(
                     [class.selected]="chosen().has(option.key)"
                     [attr.aria-pressed]="chosen().has(option.key)"
                     role="button"
+                    tabindex="0"
                     (click)="toggle(option.key)"
+                    (keydown.enter)="toggle(option.key)"
+                    (keydown.space)="$event.preventDefault(); toggle(option.key)"
                   >
                     @if (chosen().has(option.key)) {
                       <ion-icon name="checkmark" aria-hidden="true" />
@@ -198,8 +205,8 @@ export function toRegisterRequest(
           }
 
           <p class="consent">
-            Ao criar a conta, você concorda com os <a routerLink="/termos">Termos de uso</a> e com a
-            <a routerLink="/privacidade">Política de privacidade</a>.
+            Ao criar a conta, você concorda com os <a routerLink="/termos">Termos de uso</a> e
+            confirma que leu a <a routerLink="/privacidade">Política de privacidade</a>.
           </p>
 
           <ion-button type="submit" expand="block" [disabled]="submitting()">

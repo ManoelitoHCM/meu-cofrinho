@@ -6,7 +6,6 @@ import {
   IonContent,
   IonHeader,
   IonInput,
-  IonInputPasswordToggle,
   IonNote,
   IonSpinner,
   IonTitle,
@@ -14,6 +13,7 @@ import {
   ModalController,
 } from '@ionic/angular';
 
+import { PasswordToggleComponent } from '../../core/ui/password-toggle.component';
 import { FeedbackService } from '../../core/ui/feedback.service';
 import { AccountService } from './account.service';
 
@@ -29,7 +29,7 @@ import { AccountService } from './account.service';
     IonButton,
     IonContent,
     IonInput,
-    IonInputPasswordToggle,
+    PasswordToggleComponent,
     IonNote,
     IonSpinner,
   ],
@@ -82,7 +82,7 @@ import { AccountService } from './account.service';
           autocomplete="current-password"
           errorText="Informe sua senha."
         >
-          <ion-input-password-toggle slot="end" />
+          <app-password-toggle slot="end" />
         </ion-input>
         <button type="submit" hidden></button>
       </form>

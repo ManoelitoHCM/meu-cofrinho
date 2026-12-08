@@ -44,7 +44,7 @@ if (problems.length > 0) {
 
 // 2. Site (marcadores e CSP), build de produção, cópia para o projeto Android e build assinado.
 run('npm run check:release');
-run('npx ng build');
+run('npm run build');
 run('npx cap sync android');
 const gradlew = process.platform === 'win32' ? 'gradlew.bat' : './gradlew';
 run(`${gradlew} bundleRelease assembleRelease`, join(root, 'android'));

@@ -6,7 +6,6 @@ import {
   IonContent,
   IonHeader,
   IonInput,
-  IonInputPasswordToggle,
   IonNote,
   IonSpinner,
   IonTitle,
@@ -14,6 +13,7 @@ import {
   ModalController,
 } from '@ionic/angular';
 
+import { PasswordToggleComponent } from '../../core/ui/password-toggle.component';
 import { FeedbackService } from '../../core/ui/feedback.service';
 import { maxUtf8Bytes } from '../../core/ui/validators';
 import { AccountService } from './account.service';
@@ -30,7 +30,7 @@ import { AccountService } from './account.service';
     IonButton,
     IonContent,
     IonInput,
-    IonInputPasswordToggle,
+    PasswordToggleComponent,
     IonNote,
     IonSpinner,
   ],
@@ -71,7 +71,7 @@ import { AccountService } from './account.service';
           autocomplete="current-password"
           errorText="Informe a senha atual."
         >
-          <ion-input-password-toggle slot="end" />
+          <app-password-toggle slot="end" />
         </ion-input>
         <ion-input
           formControlName="newPassword"
@@ -83,7 +83,7 @@ import { AccountService } from './account.service';
           helperText="De 8 a 72 caracteres."
           errorText="A senha precisa ter de 8 a 72 caracteres (acentos e emojis contam mais)."
         >
-          <ion-input-password-toggle slot="end" />
+          <app-password-toggle slot="end" />
         </ion-input>
         <ion-note>Ao trocar, os outros aparelhos saem da conta. Este continua conectado.</ion-note>
         <button type="submit" hidden></button>

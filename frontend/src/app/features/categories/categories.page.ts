@@ -72,7 +72,7 @@ import { CategoryService } from './category.service';
         <ion-title>Categorias</ion-title>
         <ion-buttons slot="end">
           <ion-button (click)="open()" aria-label="Nova categoria">
-            <ion-icon slot="icon-only" name="add" />
+            <ion-icon slot="icon-only" name="add" aria-hidden="true" />
           </ion-button>
         </ion-buttons>
       </ion-toolbar>

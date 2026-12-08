@@ -98,7 +98,7 @@ import { InvoiceService } from './invoice.service';
       @if (invoice.value(); as current) {
         <div class="months">
           <ion-button fill="clear" (click)="goTo(-1)" aria-label="Fatura anterior">
-            <ion-icon slot="icon-only" name="chevron-back" />
+            <ion-icon slot="icon-only" name="chevron-back" aria-hidden="true" />
           </ion-button>
           <div class="ion-text-center">
             <strong>{{ current.statementMonth | statementMonth }}</strong>
@@ -106,7 +106,7 @@ import { InvoiceService } from './invoice.service';
             <ion-badge [color]="status[current.status].color">{{ status[current.status].label }}</ion-badge>
           </div>
           <ion-button fill="clear" (click)="goTo(1)" aria-label="Próxima fatura">
-            <ion-icon slot="icon-only" name="chevron-forward" />
+            <ion-icon slot="icon-only" name="chevron-forward" aria-hidden="true" />
           </ion-button>
         </div>
 
