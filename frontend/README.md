@@ -43,7 +43,7 @@ src/app/
   layout/      navegação por abas e seções
   features/    uma pasta por assunto (home, purchases, purchase-check, purchase-import, cards, categories, invoices,
                projection, fixed-expenses, planning, travel, couple, profile, reminders, report, auth, account,
-               legal, not-found)
+               legal, tools, not-found)
 resources/         ícone do app em SVG (fonte dos PNGs de public/icons)
 src/environments/  URL da API por ambiente
 src/theme/         cores do app

@@ -47,3 +47,13 @@ form {
   color: var(--ion-color-primary);
   text-decoration: none;
 }
+
+// Link para a calculadora pública (D-212): discreto, abaixo do "Criar conta"
+.tool-link {
+  margin-top: 8px;
+  font-size: 0.875rem;
+}
+
+.tool-link a {
+  color: var(--ion-color-medium);
+}

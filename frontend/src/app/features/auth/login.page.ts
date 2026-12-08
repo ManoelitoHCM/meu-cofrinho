@@ -108,6 +108,7 @@ export function toLoginRequest(form: { email: string; password: string; code: st
         </form>
 
         <p class="switch">Ainda não tem conta? <a routerLink="/cadastro">Criar conta</a></p>
+        <p class="tool-link"><a routerLink="/melhor-dia-de-compra">Qual o melhor dia para comprar no cartão?</a></p>
       </main>
     </ion-content>
   `,

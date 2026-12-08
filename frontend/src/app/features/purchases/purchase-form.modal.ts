@@ -33,10 +33,8 @@ import { FeedbackService } from '../../core/ui/feedback.service';
 import { formatMoney, minMoney, parseMoney } from '../../core/ui/money';
 import { MoneyMaskDirective } from '../../core/ui/money-mask.directive';
 import { StatementMonthPipe } from '../../core/ui/statement-month.pipe';
-import { previewInstallments } from './installments';
+import { MAX_INSTALLMENTS, previewInstallments } from './installments';
 import { PurchaseService } from './purchase.service';
-
-export const MAX_INSTALLMENTS = 24;
 
 export interface PurchaseFormValue {
   description: string;
