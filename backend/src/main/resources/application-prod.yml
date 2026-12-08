@@ -10,6 +10,20 @@ spring:
   flyway:
     user: ${FLYWAY_USERNAME}
     password: ${FLYWAY_PASSWORD}
+  # E-mail do link de senha nova (D-208), por SMTP: SPRING_MAIL_HOST, SPRING_MAIL_USERNAME e SPRING_MAIL_PASSWORD
+  # (segredo), mais o MAIL_FROM abaixo. Sem SPRING_MAIL_HOST, o envio fica desligado e a recuperação responde 503.
+  # O host não pode ir aqui com valor vazio: o Spring Boot criaria o cliente de e-mail mesmo assim.
+  mail:
+    port: 587
+    properties:
+      # Porta 587 com STARTTLS obrigatório: a senha e o link nunca passam sem TLS.
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+      # Sem limite, um servidor travado prenderia a thread do envio para sempre.
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
 
 app:
   security:
@@ -20,6 +34,9 @@ app:
     cors:
       # Lista separada por vírgula, ex.: https://meu-cofrinho-app.web.app,https://localhost,capacitor://localhost
       allowed-origins: ${CORS_ALLOWED_ORIGINS}
+  password-reset:
+    # Remetente do e-mail, ex.: nao-responda@seudominio.com.br. Obrigatório quando há SPRING_MAIL_HOST.
+    mail-from: ${MAIL_FROM:}
 
 # Atrás do proxy do Azure Container Apps: confia nos cabeçalhos X-Forwarded-* que ele manda (protocolo https,
 # IP real do cliente). O Tomcat só aceita esses cabeçalhos vindos de IPs internos, como o do proxy.

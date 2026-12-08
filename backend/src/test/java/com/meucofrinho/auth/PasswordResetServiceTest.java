@@ -18,7 +18,7 @@ class PasswordResetServiceTest {
         UserService users = mock(UserService.class);
         PasswordResetService service = new PasswordResetService(mock(PasswordResetTokenRepository.class),
                 new DisabledPasswordResetMailer(), users, mock(Sessions.class), mock(LoginAttemptLimiter.class),
-                new PasswordResetProperties("https://site", Duration.ofMinutes(30)), Clock.systemUTC());
+                new PasswordResetProperties("https://site", Duration.ofMinutes(30), ""), Clock.systemUTC());
 
         assertThatThrownBy(() -> service.request("ana@teste.com"))
                 .isInstanceOf(PasswordResetUnavailableException.class);

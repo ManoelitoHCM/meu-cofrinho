@@ -1,11 +1,9 @@
 package com.meucofrinho.auth;
 
-import org.springframework.context.annotation.Profile;
-import org.springframework.stereotype.Component;
-
-/** Fora do perfil dev, enquanto não há serviço de e-mail configurado: a recuperação responde 503 (D-206). */
-@Component
-@Profile("!dev")
+/**
+ * Fora do perfil dev e sem servidor SMTP configurado (PasswordResetMailerConfig): a recuperação responde 503
+ * (D-206, D-208).
+ */
 class DisabledPasswordResetMailer implements PasswordResetMailer {
 
     @Override
