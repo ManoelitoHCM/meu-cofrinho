@@ -89,7 +89,7 @@ controller → service → repository.
 | [frontend/README.md](frontend/README.md) | Scripts do front, cliente gerado, PWA, Android e publicação do site |
 | [frontend/PLAY_STORE.md](frontend/PLAY_STORE.md) | Passo a passo da publicação na Play Store |
 | [infra/README.md](infra/README.md) | Produção no Azure: instalação, custos, rollback, backup e incidentes |
-| [SECURITY.md](SECURITY.md) | Como relatar uma falha de segurança |
+| [.github/SECURITY.md](.github/SECURITY.md) | Como relatar uma falha de segurança |
 
 ## Como rodar
 
@@ -110,7 +110,6 @@ Crie uma conta em http://localhost:4200/cadastro. Com a API rodando:
 
 - **Swagger:** http://localhost:8080/swagger-ui.html (só em desenvolvimento).
 - **Saúde da API:** http://localhost:8080/actuator/health.
-- **Requisições de exemplo:** [`backend/http/meu-cofrinho.http`](backend/http/meu-cofrinho.http).
 
 ### Testes
 
