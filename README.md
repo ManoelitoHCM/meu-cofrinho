@@ -54,7 +54,7 @@ controller → service → repository.
 
 | Camada | Tecnologias |
 | --- | --- |
-| Backend | Java 21, Spring Boot 4, Spring Security (JWT), Spring Data JPA, Spring Modulith, Flyway, PostgreSQL 17, springdoc (OpenAPI) |
+| Backend | Java 25, Spring Boot 4, Spring Security (JWT), Spring Data JPA, Spring Modulith, Flyway, PostgreSQL 17, springdoc (OpenAPI) |
 | Frontend | Angular 22 (standalone, zoneless, signals, `resource()`), Ionic 9, Capacitor 9, cliente da API gerado do OpenAPI |
 | Testes | JUnit 5, Testcontainers (PostgreSQL de verdade), MockMvcTester, Vitest, Playwright para checagem no navegador |
 | Infra | Docker, Azure Container Apps, Azure Database for PostgreSQL, Firebase Hosting, GitHub Actions (login no Azure por OIDC, sem senha guardada), Dependabot |
@@ -93,7 +93,7 @@ controller → service → repository.
 
 ## Como rodar
 
-**Pré-requisitos:** JDK 21, Maven 3.9+, Docker (banco local e testes) e Node 22+.
+**Pré-requisitos:** JDK 25, Maven 3.9+, Docker (banco local e testes) e Node 22+.
 
 ```bash
 docker compose up -d                 # PostgreSQL local
@@ -121,7 +121,7 @@ cd frontend && npm test -- --watch=false     # Vitest
 ### Estrutura
 
 ```
-backend/    API REST (Java 21, Spring Boot, PostgreSQL, Flyway)
+backend/    API REST (Java 25, Spring Boot, PostgreSQL, Flyway)
 frontend/   App Ionic + Angular: web (PWA) e Android (Capacitor)
 infra/      Script que cria a produção no Azure e o manual de operação
 .github/    CI/CD e Dependabot
