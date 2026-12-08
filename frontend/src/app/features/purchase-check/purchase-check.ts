@@ -6,6 +6,7 @@ import { InstallmentPreview, previewInstallments } from '../purchases/installmen
  * "Cabe no cartão?" (D-199): simula uma compra parcelada antes de comprar, sem gravar nada.
  * Cada parcela é somada à fatura do cartão no mês dela (pela projeção) e tirada da sobra do
  * planejamento daquele mês. A compra inteira tem de caber no limite disponível hoje.
+ * Usada no app (com as faturas e o planejamento da pessoa) e no simulador público (D-213).
  */
 
 /** A fatura do cartão num mês, pela projeção: o total e o teto (null sem teto). */
@@ -93,9 +94,6 @@ export function checkPurchase(input: PurchaseCheckInput): PurchaseCheck {
   }
   if (overBudget) {
     reasons.push(`Em ${monthsLabel(overBudget)}, a fatura passa do teto do cartão.`);
-  }
-  if (input.plannedMonths === null) {
-    reasons.push('Cadastre sua renda em Planejar para saber se cabe no orçamento.');
   }
 
   let verdict: Verdict = 'fits';

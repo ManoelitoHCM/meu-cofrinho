@@ -109,9 +109,7 @@ describe('checkPurchase', () => {
 
     expect(check.verdict).toBe('fits');
     expect(check.months.every((m) => m.freeAfter === null)).toBe(true);
-    expect(check.reasons).toEqual([
-      'Cadastre sua renda em Planejar para saber se cabe no orçamento.',
-    ]);
+    expect(check.reasons).toEqual([]);
   });
 
   it('should skip the budget when the card has none', () => {

@@ -36,24 +36,15 @@ import { longestToPay } from '../cards/best-card';
 import { dueDateOf } from '../cards/billing-cycle';
 import { InvoiceService } from '../invoices/invoice.service';
 import { PlanningService } from '../planning/planning.service';
-import { MAX_INSTALLMENTS, PurchaseFormValue } from '../purchases/purchase-form.modal';
-import { CardMonth, MonthStatus, PlannedMonth, Verdict, checkPurchase } from './purchase-check';
+import { MAX_INSTALLMENTS } from '../purchases/installments';
+import { PurchaseFormValue } from '../purchases/purchase-form.modal';
+import { CardMonth, PlannedMonth, checkPurchase } from './purchase-check';
+import { STATUS_COLORS, VERDICTS } from './verdicts';
+
+const NO_PLANNING_HINT = 'Cadastre sua renda em Planejar para saber se cabe no orçamento.';
 
 /** Meses que a simulação enxerga: o máximo de parcelas. */
 const HORIZON = MAX_INSTALLMENTS;
-
-const VERDICTS: Record<Verdict, { title: string; color: string; icon: string }> = {
-  fits: { title: 'Cabe', color: 'success', icon: 'checkmark-circle-outline' },
-  tight: { title: 'Cabe, mas aperta', color: 'warning', icon: 'alert-circle-outline' },
-  doesNotFit: { title: 'Não cabe', color: 'danger', icon: 'close-circle-outline' },
-};
-
-const STATUS_COLORS: Record<MonthStatus, string> = {
-  ok: 'medium',
-  overBudget: 'warning',
-  eatsSavings: 'warning',
-  short: 'danger',
-};
 
 /**
  * "Cabe no cartão?" (D-199): simula uma compra parcelada antes de comprar. Nada é gravado;
@@ -192,9 +183,9 @@ const STATUS_COLORS: Record<MonthStatus, string> = {
             <ion-icon [name]="verdicts[result.verdict].icon" aria-hidden="true" />
             {{ verdicts[result.verdict].title }}
           </h2>
-          @if (result.reasons.length) {
+          @if (reasons().length) {
             <ul>
-              @for (reason of result.reasons; track reason) {
+              @for (reason of reasons(); track reason) {
                 <li>{{ reason }}</li>
               }
             </ul>
@@ -351,6 +342,12 @@ export class PurchaseCheckModal implements OnInit {
       cardMonths,
       plannedMonths: context.plannedMonths,
     });
+  });
+
+  /** Os motivos do resultado e, sem renda cadastrada, o convite para o Planejar. */
+  protected readonly reasons = computed(() => {
+    const reasons = this.check()?.reasons ?? [];
+    return this.context.value()?.plannedMonths === null ? [...reasons, NO_PLANNING_HINT] : reasons;
   });
 
   /** Vencimento da fatura da 1ª parcela: quando a compra começa a ser paga. */

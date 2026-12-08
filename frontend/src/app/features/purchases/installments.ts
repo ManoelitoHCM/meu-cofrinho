@@ -8,6 +8,9 @@ import { BillingCycle, statementMonthFor } from '../cards/billing-cycle';
  *   O fechamento é N dias antes do vencimento (billing-cycle.ts, igual ao BillingCycle do backend).
  * Quem manda é o backend: a resposta do POST traz as parcelas oficiais.
  */
+/** O mesmo limite do backend (Purchase.MAX_INSTALLMENTS). */
+export const MAX_INSTALLMENTS = 24;
+
 export interface InstallmentPreview {
   number: number;
   amount: number;
