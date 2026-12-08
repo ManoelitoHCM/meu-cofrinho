@@ -3,6 +3,8 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://meu-cofrinho-app.web.app/cadastro</loc></url>
   <url><loc>https://meu-cofrinho-app.web.app/login</loc></url>
+  <url><loc>https://meu-cofrinho-app.web.app/melhor-dia-de-compra</loc></url>
+  <url><loc>https://meu-cofrinho-app.web.app/simulador-de-compra-parcelada</loc></url>
   <url><loc>https://meu-cofrinho-app.web.app/privacidade</loc></url>
   <url><loc>https://meu-cofrinho-app.web.app/termos</loc></url>
 </urlset>
