@@ -52,4 +52,15 @@ class FixedWindowCounterTest {
         now.set(now.get().plus(Duration.ofSeconds(1)));
         assertThat(counter.increment("ana")).isEqualTo(1);
     }
+
+    @Test
+    void shouldCapEntriesInMemory() {
+        var bounded = new FixedWindowCounter(Duration.ofMinutes(1), clock, 3);
+        bounded.increment("ip-1");
+        bounded.increment("ip-2");
+        bounded.increment("ip-3");
+        bounded.increment("ip-4");
+
+        assertThat(bounded.size()).isLessThanOrEqualTo(3);
+    }
 }

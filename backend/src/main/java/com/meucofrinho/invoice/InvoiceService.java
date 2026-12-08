@@ -26,6 +26,7 @@ import com.meucofrinho.invoice.InvoiceResponse.ItemType;
 import com.meucofrinho.purchase.InstallmentQueries;
 import com.meucofrinho.purchase.InstallmentQueries.InvoiceItem;
 import com.meucofrinho.purchase.InstallmentQueries.MonthlyCardTotal;
+import com.meucofrinho.shared.DateBounds;
 import com.meucofrinho.shared.MoneyUtils;
 
 @Service
@@ -52,6 +53,7 @@ class InvoiceService {
     }
 
     InvoiceResponse of(UUID userId, UUID cardId, YearMonth statementMonth) {
+        DateBounds.requireValid(statementMonth, "Mês da fatura inválido.");
         return build(userId, cardService.getById(userId, cardId), statementMonth);
     }
 

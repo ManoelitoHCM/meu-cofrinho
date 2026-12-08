@@ -18,11 +18,11 @@ final class AccountDtos {
     /** password: a senha atual, conferida antes da troca. */
     record ChangeEmailRequest(
             @NotBlank @Email @Size(max = 255) String email,
-            @NotBlank String password) {
+            @NotBlank @Size(max = 72) @MaxUtf8Bytes(72) String password) {
     }
 
     record ChangePasswordRequest(
-            @NotBlank String currentPassword,
+            @NotBlank @Size(max = 72) @MaxUtf8Bytes(72) String currentPassword,
             @NotBlank @Size(min = 8, max = 72) @MaxUtf8Bytes(72) String newPassword) {
     }
 }

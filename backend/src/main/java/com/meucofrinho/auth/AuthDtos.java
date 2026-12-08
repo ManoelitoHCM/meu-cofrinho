@@ -37,8 +37,8 @@ final class AuthDtos {
      * Aceita o código de 6 dígitos do app autenticador ou um código de recuperação.
      */
     record LoginRequest(
-            @NotBlank @Email String email,
-            @NotBlank String password,
+            @NotBlank @Email @Size(max = 255) String email,
+            @NotBlank @Size(max = 72) @MaxUtf8Bytes(72) String password,
             @Size(max = 20) String code) {
     }
 

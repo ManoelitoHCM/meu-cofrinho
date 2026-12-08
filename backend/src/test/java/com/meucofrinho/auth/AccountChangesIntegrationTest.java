@@ -69,7 +69,8 @@ class AccountChangesIntegrationTest {
     }
 
     @Test
-    void shouldChangeEmailAndLoginWithTheNewOne() {
+    void shouldChangeEmailAndLoginWithTheNewOne() throws Exception {
+        String otherDevice = read(login(email, PASSWORD), "$.refreshToken");
         String newEmail = "nova-" + UUID.randomUUID() + "@teste.com";
 
         assertThat(put("/api/v1/account/email", emailJson(newEmail.toUpperCase(), PASSWORD)))
@@ -78,6 +79,19 @@ class AccountChangesIntegrationTest {
 
         assertThat(login(newEmail, PASSWORD)).hasStatusOk();
         assertThat(login(email, PASSWORD)).hasStatus(401);
+        assertThat(refresh(otherDevice)).hasStatus(401);
+        assertThat(refresh(refreshToken)).hasStatusOk();
+    }
+
+    /** Tentativas erradas no login público não podem trancar o usuário logado nas confirmações de conta. */
+    @Test
+    void shouldNotBlockPasswordConfirmationWhenPublicLoginIsLockedOut() {
+        for (int i = 0; i < LoginAttemptLimiter.MAX_FAILURES; i++) {
+            assertThat(login(email, "senha-errada-123")).hasStatus(401);
+        }
+        assertThat(login(email, PASSWORD)).hasStatus(429);
+
+        assertThat(put("/api/v1/account/password", passwordJson(PASSWORD, NEW_PASSWORD))).hasStatus(204);
     }
 
     @Test

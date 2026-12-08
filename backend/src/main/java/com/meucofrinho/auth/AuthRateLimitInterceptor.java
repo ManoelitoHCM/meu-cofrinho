@@ -15,9 +15,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * Conta as chamadas de login e cadastro por IP numa janela fixa (padrão: 20 a cada 15 minutos).
- * Completa o LoginAttemptLimiter, que conta por e-mail: este barra quem testa senhas em muitas
- * contas a partir do mesmo IP e quem cria contas em massa.
+ * Conta as chamadas abertas de /auth por IP numa janela fixa, em dois contadores:
+ * - credenciais (login, cadastro, recuperação de senha): 20 a cada 15 minutos. Completa o LoginAttemptLimiter,
+ *   que conta por e-mail: este barra quem testa senhas em muitas contas do mesmo IP e quem cria contas em massa.
+ * - sessão (renovação e saída): 300 a cada 15 minutos. Barra o flood de tokens inválidos contra o banco sem
+ *   travar quem divide o IP (CGNAT da rede do celular), e não gasta a cota do login (D-222).
  *
  * É um interceptor do Spring MVC, e não um filtro, para a exceção chegar ao GlobalExceptionHandler
  * e virar o 429 no formato ProblemDetail de sempre.
@@ -31,23 +33,29 @@ class AuthRateLimitInterceptor implements HandlerInterceptor {
 
     private static final Logger log = LoggerFactory.getLogger(AuthRateLimitInterceptor.class);
 
-    private final FixedWindowCounter counter;
+    private final FixedWindowCounter credentialCounter;
+    private final FixedWindowCounter sessionCounter;
     private final RateLimitProperties properties;
 
     AuthRateLimitInterceptor(RateLimitProperties properties, Clock clock) {
         this.properties = properties;
-        this.counter = new FixedWindowCounter(properties.window(), clock);
+        this.credentialCounter = new FixedWindowCounter(properties.window(), clock);
+        this.sessionCounter = new FixedWindowCounter(properties.window(), clock);
     }
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         String ip = request.getRemoteAddr();
+        String uri = request.getRequestURI();
+        boolean sessionRoute = "/api/v1/auth/refresh".equals(uri) || "/api/v1/auth/logout".equals(uri);
+        FixedWindowCounter counter = sessionRoute ? sessionCounter : credentialCounter;
+        int maxRequests = sessionRoute ? properties.sessionMaxRequests() : properties.maxRequests();
         int requests = counter.increment(ip);
 
-        if (requests > properties.maxRequests()) {
+        if (requests > maxRequests) {
             // Registra só a primeira chamada barrada de cada janela, para o log não encher num ataque.
-            if (requests == properties.maxRequests() + 1) {
-                log.warn("Limite de chamadas de login/cadastro atingido pelo IP {}", ip);
+            if (requests == maxRequests + 1) {
+                log.warn("Limite de chamadas em {} atingido pelo IP {}", sessionRoute ? "sessão" : "login/cadastro", ip);
             }
             throw new TooManyRequestsException("Muitas tentativas a partir desta rede. Tente novamente em alguns minutos.");
         }
@@ -56,6 +64,7 @@ class AuthRateLimitInterceptor implements HandlerInterceptor {
 
     @Scheduled(fixedRate = 15, timeUnit = TimeUnit.MINUTES)
     void removeExpired() {
-        counter.removeExpired();
+        credentialCounter.removeExpired();
+        sessionCounter.removeExpired();
     }
 }

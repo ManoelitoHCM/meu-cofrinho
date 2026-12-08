@@ -138,6 +138,14 @@ class TravelGoalCalculatorTest {
         assertThat(progress.myMonthlyAmount()).isEqualByComparingTo("0");
     }
 
+    @Test
+    void shouldNotOverflowMonthsLeftForDistantDates() {
+        var progress = TravelGoalCalculator.progress(TARGET, LocalDate.MAX, totals("0", "0"), TODAY, ALL);
+
+        assertThat(progress.monthsLeft()).isEqualTo(Integer.MAX_VALUE);
+        assertThat(progress.status()).isEqualTo(TravelGoalStatus.ACTIVE);
+    }
+
     private static DepositTotals totals(String saved, String savedThisMonth) {
         return new DepositTotals(null, new BigDecimal(saved), new BigDecimal(savedThisMonth), null, null);
     }

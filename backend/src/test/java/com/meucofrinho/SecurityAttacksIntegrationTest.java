@@ -233,6 +233,52 @@ class SecurityAttacksIntegrationTest {
                 .hasStatus(401);
     }
 
+    @Test
+    void shouldRejectPasswordsLongerThan72BytesOnVerificationEndpoints() throws Exception {
+        String authorization = registerAndGetAuthorization(mvc);
+        String over72 = "ç".repeat(40);
+
+        assertThat(mvc.post().uri("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"teste@teste.com\",\"password\":\"%s\"}".formatted(over72)))
+                .hasStatus(400);
+        assertThat(mvc.put().uri("/api/v1/account/email")
+                .header(HttpHeaders.AUTHORIZATION, authorization)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"outro@teste.com\",\"password\":\"%s\"}".formatted(over72)))
+                .hasStatus(400);
+        assertThat(mvc.put().uri("/api/v1/account/password")
+                .header(HttpHeaders.AUTHORIZATION, authorization)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"currentPassword\":\"%s\",\"newPassword\":\"senha-forte-123\"}".formatted(over72)))
+                .hasStatus(400);
+        assertThat(post("/api/v1/account/mfa/setup", "{\"password\":\"%s\"}".formatted(over72), authorization))
+                .hasStatus(400);
+        assertThat(mvc.delete().uri("/api/v1/account")
+                .header(HttpHeaders.AUTHORIZATION, authorization)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"password\":\"%s\"}".formatted(over72)))
+                .hasStatus(400);
+    }
+
+    @Test
+    void shouldRejectExtremeDatesWithoutServerError() throws Exception {
+        String authorization = registerAndGetAuthorization(mvc);
+        String cardId = read(post("/api/v1/cards", CARD.formatted("Nubank"), authorization), "$.id");
+
+        assertThat(get("/api/v1/reports/monthly?month=-999999-01", authorization)).hasStatus(422);
+        assertThat(get("/api/v1/cards/" + cardId + "/invoices/-999999-01", authorization)).hasStatus(422);
+        assertThat(get("/api/v1/cards/" + cardId + "/invoices/9999-01", authorization)).hasStatus(422);
+        assertThat(post("/api/v1/travel-goals",
+                "{\"name\":\"Marte\",\"targetAmount\":1000.00,\"travelDate\":\"9999-12-31\"}", authorization))
+                .hasStatus(422);
+        assertThat(post("/api/v1/purchases",
+                "{\"cardId\":\"%s\",\"description\":\"Antiga\",\"totalAmount\":100.00,\"installmentCount\":1,\"purchaseDate\":\"1800-01-01\"}"
+                        .formatted(cardId),
+                authorization))
+                .hasStatus(422);
+    }
+
     private String userIdOf(String authorization) throws Exception {
         return read(getMe(authorization), "$.id");
     }
