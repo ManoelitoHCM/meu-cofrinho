@@ -66,6 +66,17 @@ export const routes: Routes = [
       import('./features/tools/installment-simulator.page').then((m) => m.InstallmentSimulatorPage),
   },
   {
+    // Guia público (D-214): leva às ferramentas e ao app
+    path: 'como-controlar-compras-parceladas',
+    title: 'Como controlar compras parceladas no cartão',
+    data: {
+      description:
+        'Guia para controlar compras parceladas no cartão de crédito: some as próximas faturas, defina um teto por mês e saiba quanto já está comprometido.',
+    },
+    loadComponent: () =>
+      import('./features/guides/installments-guide.page').then((m) => m.InstallmentsGuidePage),
+  },
+  {
     path: '',
     canActivate: [authGuard],
     loadComponent: () => import('./layout/tabs.page').then((m) => m.TabsPage),
