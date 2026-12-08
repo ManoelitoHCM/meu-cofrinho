@@ -45,6 +45,27 @@ export const routes: Routes = [
     loadComponent: () => import('./features/legal/terms.page').then((m) => m.TermsPage),
   },
   {
+    // Ferramenta pública, sem login (D-212): a porta de entrada pela busca
+    path: 'melhor-dia-de-compra',
+    title: 'Melhor dia de compra no cartão',
+    data: {
+      description:
+        'Calculadora grátis do melhor dia de compra no cartão de crédito: veja qual cartão dá mais prazo para pagar hoje e o melhor dia de cada um.',
+    },
+    loadComponent: () => import('./features/tools/best-day.page').then((m) => m.BestDayPage),
+  },
+  {
+    // O "Cabe no cartão?" sem conta (D-213)
+    path: 'simulador-de-compra-parcelada',
+    title: 'Simulador de compra parcelada no cartão',
+    data: {
+      description:
+        'Simulador grátis de compra parcelada no cartão de crédito: o valor de cada parcela, em qual fatura cai e se cabe no limite e no teto do mês.',
+    },
+    loadComponent: () =>
+      import('./features/tools/installment-simulator.page').then((m) => m.InstallmentSimulatorPage),
+  },
+  {
     path: '',
     canActivate: [authGuard],
     loadComponent: () => import('./layout/tabs.page').then((m) => m.TabsPage),

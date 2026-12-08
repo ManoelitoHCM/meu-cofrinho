@@ -1,6 +1,7 @@
 import { PurchaseRequest, PurchaseSummaryResponse } from '../../core/api/generated/models';
 import { addMonths } from '../../core/ui/dates';
 import { BillingCycle, statementMonthFor } from '../cards/billing-cycle';
+import { MAX_INSTALLMENTS } from '../purchases/installments';
 import { StatementLine } from './statement-parser';
 
 /**
@@ -27,9 +28,6 @@ export type ExistingPurchase = Pick<
   PurchaseSummaryResponse,
   'installmentCount' | 'totalAmount' | 'firstStatementMonth'
 >;
-
-/** O mesmo limite do backend (Purchase.MAX_INSTALLMENTS). */
-export const MAX_INSTALLMENTS = 24;
 
 /**
  * A fatura que o arquivo traz: a mais comum entre as compras à vista e as primeiras parcelas (as outras
