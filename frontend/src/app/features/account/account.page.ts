@@ -45,7 +45,7 @@ import { PasswordFormModal } from './password-form.modal';
 /** Com poucos códigos de recuperação sobrando, a tela sugere gerar novos. */
 export const LOW_RECOVERY_CODES = 2;
 
-/** Mais › Conta e segurança: nome, e-mail e senha, verificação em duas etapas, cópia dos dados e exclusão. */
+/** Perfil › Conta e segurança: nome, e-mail e senha, verificação em duas etapas, cópia dos dados e exclusão. */
 @Component({
   selector: 'app-account',
   imports: [
@@ -78,7 +78,7 @@ export const LOW_RECOVERY_CODES = 2;
     <ion-header>
       <ion-toolbar>
         <ion-buttons slot="start">
-          <ion-back-button defaultHref="/mais" text="Mais" />
+          <ion-back-button defaultHref="/inicio/perfil" text="Perfil" />
         </ion-buttons>
         <ion-title>Conta e segurança</ion-title>
       </ion-toolbar>

@@ -26,6 +26,7 @@ import { CardResponse } from '../../core/api/generated/models';
 import { problemMessage } from '../../core/api/problem-message';
 import { FeedbackService } from '../../core/ui/feedback.service';
 import { reloadAndWait } from '../../core/ui/reload';
+import { CARD_SECTIONS, SectionNavComponent } from '../../layout/section-nav.component';
 import { CARD_BRANDS } from './card-brand';
 import { CardFormModal } from './card-form.modal';
 import { CardService } from './card.service';
@@ -37,6 +38,7 @@ import { CardService } from './card.service';
 @Component({
   selector: 'app-cards',
   imports: [
+    SectionNavComponent,
     CurrencyPipe,
     IonHeader,
     IonToolbar,
@@ -63,6 +65,9 @@ import { CardService } from './card.service';
             <ion-icon slot="icon-only" name="add" />
           </ion-button>
         </ion-buttons>
+      </ion-toolbar>
+      <ion-toolbar>
+        <app-section-nav [sections]="sections" current="/cartoes" />
       </ion-toolbar>
     </ion-header>
 
@@ -115,6 +120,8 @@ import { CardService } from './card.service';
   `,
 })
 export class CardsPage {
+  protected readonly sections = CARD_SECTIONS;
+
   private readonly service = inject(CardService);
   private readonly modals = inject(ModalController);
   private readonly feedback = inject(FeedbackService);

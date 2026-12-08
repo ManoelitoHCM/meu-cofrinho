@@ -93,7 +93,7 @@ import { legalBackHref } from './legal-back';
         <h2>Segurança</h2>
         <p>
           Toda comunicação é cifrada (HTTPS). A sessão expira sozinha em até 30 dias, o login tem limite de tentativas
-          e você pode ativar a verificação em duas etapas em Mais › Conta e segurança. Fazemos cópias de segurança
+          e você pode ativar a verificação em duas etapas em Perfil › Conta e segurança. Fazemos cópias de segurança
           diárias, com acesso restrito.
         </p>
 
@@ -108,11 +108,11 @@ import { legalBackHref } from './legal-back';
         <ul>
           <li>
             saber quais dados temos e receber uma cópia deles: em
-            <a routerLink="/mais/conta">Mais › Conta e segurança › Baixar meus dados</a>, em planilhas;
+            <a routerLink="/inicio/perfil/conta">Perfil › Conta e segurança › Baixar meus dados</a>, em planilhas;
           </li>
-          <li>corrigir seus dados: nome, e-mail e senha em Mais › Conta e segurança; o resto, na própria tela de cada um;</li>
+          <li>corrigir seus dados: nome, e-mail e senha em Perfil › Conta e segurança; o resto, na própria tela de cada um;</li>
           <li>
-            excluir a conta e todos os dados: em <a routerLink="/mais/conta">Mais › Conta e segurança › Excluir conta</a>,
+            excluir a conta e todos os dados: em <a routerLink="/inicio/perfil/conta">Perfil › Conta e segurança › Excluir conta</a>,
             ou pedindo por e-mail;
           </li>
           <li>saber com quem os dados são compartilhados.</li>

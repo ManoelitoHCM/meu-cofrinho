@@ -57,7 +57,7 @@ export const appConfig: ApplicationConfig = {
     provideApiConfiguration(environment.apiUrl),
     // Onde fica o refresh token: no celular, cifrado com chave do Android Keystore; na web, localStorage.
     { provide: TokenStorage, useClass: Capacitor.isNativePlatform() ? SecureTokenStorage : LocalTokenStorage },
-    // Cor escolhida pela pessoa (Mais › Aparência), antes da primeira tela para não piscar a cor padrão.
+    // Cor escolhida pela pessoa (Perfil › Cor do app), antes da primeira tela para não piscar a cor padrão.
     provideAppInitializer(() => inject(ThemeService).restore()),
     // Antes da primeira tela: se há refresh token salvo, reabre a sessão (o guard já decide certo).
     provideAppInitializer(() => inject(AuthService).restoreSession()),

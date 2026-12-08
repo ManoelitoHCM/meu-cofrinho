@@ -1,7 +1,6 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, Injector, computed, inject, resource } from '@angular/core';
 import {
-  IonBackButton,
   IonButton,
   IonButtons,
   IonContent,
@@ -30,6 +29,7 @@ import { currentMonth } from '../../core/ui/dates';
 import { FeedbackService } from '../../core/ui/feedback.service';
 import { reloadAndWait } from '../../core/ui/reload';
 import { StatementMonthPipe } from '../../core/ui/statement-month.pipe';
+import { CARD_SECTIONS, SectionNavComponent } from '../../layout/section-nav.component';
 import { CardService } from '../cards/card.service';
 import { CategoryService } from '../categories/category.service';
 import { FixedExpenseFormModal } from './fixed-expense-form.modal';
@@ -37,19 +37,19 @@ import { describeSchedule, isEnded } from './fixed-expense-schedule';
 import { FixedExpenseService } from './fixed-expense.service';
 
 /**
- * Contas fixas (aba Mais > Contas fixas). As ativas ficam em cima, com o total mensal;
+ * Contas fixas (Cartões › Contas fixas). As ativas ficam em cima, com o total mensal;
  * as encerradas, embaixo. Pagas no cartão entram na fatura dele; as outras, só na projeção.
  */
 @Component({
   selector: 'app-fixed-expenses',
   imports: [
+    SectionNavComponent,
     CurrencyPipe,
     StatementMonthPipe,
     IonHeader,
     IonToolbar,
     IonTitle,
     IonButtons,
-    IonBackButton,
     IonButton,
     IonIcon,
     IonContent,
@@ -66,15 +66,15 @@ import { FixedExpenseService } from './fixed-expense.service';
   template: `
     <ion-header>
       <ion-toolbar>
-        <ion-buttons slot="start">
-          <ion-back-button defaultHref="/mais" text="Mais" />
-        </ion-buttons>
         <ion-title>Contas fixas</ion-title>
         <ion-buttons slot="end">
           <ion-button (click)="open()" aria-label="Nova conta fixa">
             <ion-icon slot="icon-only" name="add" />
           </ion-button>
         </ion-buttons>
+      </ion-toolbar>
+      <ion-toolbar>
+        <app-section-nav [sections]="sections" current="/cartoes/contas-fixas" />
       </ion-toolbar>
     </ion-header>
 
@@ -141,6 +141,8 @@ import { FixedExpenseService } from './fixed-expense.service';
   `,
 })
 export class FixedExpensesPage {
+  protected readonly sections = CARD_SECTIONS;
+
   private readonly service = inject(FixedExpenseService);
   private readonly cardService = inject(CardService);
   private readonly categoryService = inject(CategoryService);

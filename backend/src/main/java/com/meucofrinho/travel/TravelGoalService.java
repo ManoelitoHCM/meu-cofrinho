@@ -124,7 +124,7 @@ class TravelGoalService {
             return null;
         }
         if (viewer.partnerId() == null) {
-            throw new BusinessRuleException("Para dividir a meta, vincule-se a alguém em Mais › Casal.");
+            throw new BusinessRuleException("Para dividir a meta, vincule-se a alguém em Planejar › Casal.");
         }
         return viewer.partnerId();
     }

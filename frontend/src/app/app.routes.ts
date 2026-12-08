@@ -63,55 +63,71 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/projection/projection-month.page').then((m) => m.ProjectionMonthPage),
       },
+      // Perfil e ajustes: pelo ícone no topo do Início. Fica sob /inicio para a aba Início continuar marcada.
+      {
+        path: 'inicio/perfil',
+        title: 'Perfil',
+        loadComponent: () => import('./features/profile/profile.page').then((m) => m.ProfilePage),
+      },
+      {
+        path: 'inicio/perfil/conta',
+        title: 'Conta e segurança',
+        loadComponent: () => import('./features/account/account.page').then((m) => m.AccountPage),
+      },
+      {
+        path: 'inicio/perfil/categorias',
+        title: 'Categorias',
+        loadComponent: () => import('./features/categories/categories.page').then((m) => m.CategoriesPage),
+      },
+      // Aba Cartões, com as seções Cartões e Contas fixas (D-197).
       {
         path: 'cartoes',
         title: 'Cartões',
         loadComponent: () => import('./features/cards/cards.page').then((m) => m.CardsPage),
       },
-      { path: 'mais', title: 'Mais', loadComponent: () => import('./features/more/more.page').then((m) => m.MorePage) },
-      // Ficam sob /mais para a aba "Mais" continuar marcada.
       {
-        path: 'mais/categorias',
-        title: 'Categorias',
-        loadComponent: () => import('./features/categories/categories.page').then((m) => m.CategoriesPage),
-      },
-      {
-        path: 'mais/contas-fixas',
+        path: 'cartoes/contas-fixas',
         title: 'Contas fixas',
         loadComponent: () =>
           import('./features/fixed-expenses/fixed-expenses.page').then((m) => m.FixedExpensesPage),
       },
+      // Aba Planejar, com as seções Orçamento, Viagens e Casal (D-197).
       {
-        path: 'mais/planejamento',
+        path: 'planejar',
         title: 'Planejamento',
         loadComponent: () => import('./features/planning/planning.page').then((m) => m.PlanningPage),
       },
       {
-        path: 'mais/simulador',
+        path: 'planejar/simulador',
         title: 'Simulador de investimento',
         loadComponent: () =>
           import('./features/planning/investment-simulator.page').then((m) => m.InvestmentSimulatorPage),
       },
       {
-        path: 'mais/viagens',
+        path: 'planejar/viagens',
         title: 'Metas de viagem',
         loadComponent: () => import('./features/travel/travel-goals.page').then((m) => m.TravelGoalsPage),
       },
       {
-        path: 'mais/viagens/:id',
+        path: 'planejar/viagens/:id',
         title: 'Meta de viagem',
         loadComponent: () => import('./features/travel/travel-goal.page').then((m) => m.TravelGoalPage),
       },
       {
-        path: 'mais/casal',
+        path: 'planejar/casal',
         title: 'Casal',
         loadComponent: () => import('./features/couple/couple.page').then((m) => m.CouplePage),
       },
-      {
-        path: 'mais/conta',
-        title: 'Conta e segurança',
-        loadComponent: () => import('./features/account/account.page').then((m) => m.AccountPage),
-      },
+      // Endereços antigos da aba Mais (links salvos, PWA aberto antes da troca).
+      { path: 'mais', redirectTo: 'inicio/perfil', pathMatch: 'full' },
+      { path: 'mais/conta', redirectTo: 'inicio/perfil/conta' },
+      { path: 'mais/categorias', redirectTo: 'inicio/perfil/categorias' },
+      { path: 'mais/contas-fixas', redirectTo: 'cartoes/contas-fixas' },
+      { path: 'mais/planejamento', redirectTo: 'planejar' },
+      { path: 'mais/simulador', redirectTo: 'planejar/simulador' },
+      { path: 'mais/viagens', redirectTo: 'planejar/viagens' },
+      { path: 'mais/viagens/:id', redirectTo: 'planejar/viagens/:id' },
+      { path: 'mais/casal', redirectTo: 'planejar/casal' },
       { path: '', redirectTo: 'inicio', pathMatch: 'full' },
     ],
   },

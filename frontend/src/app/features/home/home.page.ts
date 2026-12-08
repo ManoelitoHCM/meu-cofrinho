@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import {
   IonBadge,
   IonButton,
+  IonButtons,
   IonCard,
   IonCardContent,
   IonContent,
@@ -18,7 +19,7 @@ import {
   RefresherCustomEvent,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { cardOutline, cloudOfflineOutline } from 'ionicons/icons';
+import { cardOutline, cloudOfflineOutline, personCircleOutline } from 'ionicons/icons';
 
 import { problemMessage } from '../../core/api/problem-message';
 import { AuthService } from '../../core/auth/auth.service';
@@ -31,6 +32,7 @@ import { InvoiceService } from '../invoices/invoice.service';
 
 /**
  * Início: a fatura em aberto de cada cartão, com o uso do teto. Tocar num cartão abre a fatura.
+ * O ícone no topo abre o perfil (conta, cor, categorias, ajuda e sair).
  * Recarrega ao voltar para a aba, porque compras lançadas em outra aba mudam os totais.
  */
 @Component({
@@ -44,6 +46,7 @@ import { InvoiceService } from '../invoices/invoice.service';
     IonHeader,
     IonToolbar,
     IonTitle,
+    IonButtons,
     IonContent,
     IonRefresher,
     IonRefresherContent,
@@ -157,6 +160,11 @@ import { InvoiceService } from '../invoices/invoice.service';
     <ion-header>
       <ion-toolbar>
         <ion-title>Meu Cofrinho</ion-title>
+        <ion-buttons slot="end">
+          <ion-button routerLink="/inicio/perfil" aria-label="Perfil e ajustes">
+            <ion-icon slot="icon-only" name="person-circle-outline" />
+          </ion-button>
+        </ion-buttons>
       </ion-toolbar>
     </ion-header>
 
@@ -241,7 +249,7 @@ export class HomePage {
   protected readonly today = new Date();
 
   constructor() {
-    addIcons({ cardOutline, cloudOfflineOutline });
+    addIcons({ cardOutline, cloudOfflineOutline, personCircleOutline });
   }
 
   /** Uma chamada por cartão, em paralelo. Poucos cartões: não vale um endpoint só para isso. */

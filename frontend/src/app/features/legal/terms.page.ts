@@ -43,7 +43,7 @@ import { legalBackHref } from './legal-back';
         <h2>Sua conta</h2>
         <ul>
           <li>Você precisa ter 18 anos ou mais e informar dados verdadeiros.</li>
-          <li>Cuide da sua senha. Recomendamos ativar a verificação em duas etapas em Mais › Conta e segurança.</li>
+          <li>Cuide da sua senha. Recomendamos ativar a verificação em duas etapas em Perfil › Conta e segurança.</li>
           <li>Você pode excluir a conta quando quiser, no próprio app.</li>
         </ul>
 

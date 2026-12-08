@@ -1,29 +1,51 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonTitle, IonToolbar } from '@ionic/angular';
+import {
+  IonBackButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
-  airplaneOutline,
   checkmark,
   documentTextOutline,
   helpCircleOutline,
   lockClosedOutline,
   logOutOutline,
-  peopleOutline,
   pricetagsOutline,
-  repeatOutline,
   shieldCheckmarkOutline,
-  trendingUpOutline,
-  walletOutline,
 } from 'ionicons/icons';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { CONTACT_EMAIL } from '../../core/contact';
 import { ACCENTS, ThemeService } from '../../core/ui/theme.service';
 
+/**
+ * Perfil e ajustes (ícone no topo do Início): conta e segurança, categorias, cor do app, ajuda,
+ * política, termos e sair. As funções do app ficam nas abas (D-197).
+ */
 @Component({
-  selector: 'app-more',
-  imports: [RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem, IonLabel, IonIcon],
+  selector: 'app-profile',
+  imports: [
+    RouterLink,
+    IonHeader,
+    IonToolbar,
+    IonButtons,
+    IonBackButton,
+    IonTitle,
+    IonContent,
+    IonList,
+    IonItem,
+    IonLabel,
+    IonIcon,
+  ],
   styles: `
     .appearance {
       width: 100%;
@@ -63,7 +85,10 @@ import { ACCENTS, ThemeService } from '../../core/ui/theme.service';
   template: `
     <ion-header>
       <ion-toolbar>
-        <ion-title>Mais</ion-title>
+        <ion-buttons slot="start">
+          <ion-back-button defaultHref="/inicio" text="Início" />
+        </ion-buttons>
+        <ion-title>Perfil</ion-title>
       </ion-toolbar>
     </ion-header>
 
@@ -77,48 +102,17 @@ import { ACCENTS, ThemeService } from '../../core/ui/theme.service';
             </ion-label>
           </ion-item>
         }
-      </ion-list>
-
-      <ion-list inset>
-        <ion-item button routerLink="/mais/planejamento">
-          <ion-icon slot="start" name="wallet-outline" color="primary" aria-hidden="true" />
-          <ion-label>
-            Planejamento
-            <p>Renda, meta de guardar e sobra do mês</p>
-          </ion-label>
-        </ion-item>
-        <ion-item button routerLink="/mais/simulador">
-          <ion-icon slot="start" name="trending-up-outline" color="primary" aria-hidden="true" />
-          <ion-label>Simulador de investimento</ion-label>
-        </ion-item>
-        <ion-item button routerLink="/mais/viagens">
-          <ion-icon slot="start" name="airplane-outline" color="primary" aria-hidden="true" />
-          <ion-label>
-            Metas de viagem
-            <p>Quanto guardar por mês até a viagem</p>
-          </ion-label>
-        </ion-item>
-        <ion-item button routerLink="/mais/casal">
-          <ion-icon slot="start" name="people-outline" color="primary" aria-hidden="true" />
-          <ion-label>
-            Casal
-            <p>O total do mês dos dois, se cada um quiser mostrar</p>
-          </ion-label>
+        <ion-item button routerLink="/inicio/perfil/conta">
+          <ion-icon slot="start" name="shield-checkmark-outline" color="primary" aria-hidden="true" />
+          <ion-label>Conta e segurança</ion-label>
         </ion-item>
       </ion-list>
 
       <ion-list inset>
-        <ion-item button routerLink="/mais/contas-fixas">
-          <ion-icon slot="start" name="repeat-outline" color="primary" aria-hidden="true" />
-          <ion-label>Contas fixas</ion-label>
-        </ion-item>
-        <ion-item button routerLink="/mais/categorias">
+        <ion-item button routerLink="/inicio/perfil/categorias">
           <ion-icon slot="start" name="pricetags-outline" color="primary" aria-hidden="true" />
           <ion-label>Categorias</ion-label>
         </ion-item>
-      </ion-list>
-
-      <ion-list inset>
         <ion-item lines="none">
           <div class="appearance">
             <h2>Cor do app</h2>
@@ -145,10 +139,6 @@ import { ACCENTS, ThemeService } from '../../core/ui/theme.service';
       </ion-list>
 
       <ion-list inset>
-        <ion-item button routerLink="/mais/conta">
-          <ion-icon slot="start" name="shield-checkmark-outline" color="primary" aria-hidden="true" />
-          <ion-label>Conta e segurança</ion-label>
-        </ion-item>
         <ion-item button detail="false" [href]="'mailto:' + contactEmail">
           <ion-icon slot="start" name="help-circle-outline" color="primary" aria-hidden="true" />
           <ion-label>
@@ -175,7 +165,7 @@ import { ACCENTS, ThemeService } from '../../core/ui/theme.service';
     </ion-content>
   `,
 })
-export class MorePage {
+export class ProfilePage {
   protected readonly auth = inject(AuthService);
   protected readonly theme = inject(ThemeService);
   protected readonly accents = ACCENTS;
@@ -183,18 +173,13 @@ export class MorePage {
 
   constructor() {
     addIcons({
-      airplaneOutline,
       checkmark,
       documentTextOutline,
       helpCircleOutline,
       lockClosedOutline,
       logOutOutline,
-      peopleOutline,
       pricetagsOutline,
-      repeatOutline,
       shieldCheckmarkOutline,
-      trendingUpOutline,
-      walletOutline,
     });
   }
 }

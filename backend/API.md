@@ -380,7 +380,7 @@ Para os outros, a meta não existe (404).
 
 **TravelGoalRequest:** `name` (até 50), `targetAmount` (maior que zero), `travelDate` (não pode ter passado; na
 edição, só se a data mudar) e `shared` (opcional, padrão `false`): divide a meta com quem está vinculado a você em
-`/couple`. Sem vínculo, `shared: true` dá 422 "Para dividir a meta, vincule-se a alguém em Mais › Casal.". Editar com
+`/couple`. Sem vínculo, `shared: true` dá 422 "Para dividir a meta, vincule-se a alguém em Planejar › Casal.". Editar com
 `shared: false` tira a divisão. **TravelDepositRequest:** `amount` (maior que zero) e `depositDate` (não pode ser
 futura). No aporte, `mine` diz se foi você quem guardou.
 

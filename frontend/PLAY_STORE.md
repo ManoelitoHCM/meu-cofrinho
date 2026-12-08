@@ -81,7 +81,7 @@ No Play Console: **Criar app** → nome "Meu Cofrinho", idioma português (Brasi
 - **Segurança dos dados:**
   - Coletados: nome e e-mail (gerenciamento da conta) e informações financeiras digitadas pela pessoa (compras, cartões, contas fixas, rendas, metas de viagem), para o funcionamento do app. Nada é compartilhado com terceiros: Azure e Firebase só guardam e entregam os dados por conta do app. No casal, o parceiro vê só o nome e o que a pessoa escolhe mostrar: o total do mês e as metas de viagem que ela dividir (com os aportes de cada um).
   - Criptografia em trânsito: sim (HTTPS).
-  - Exclusão: sim, pelo app (Mais › Conta e segurança › Excluir minha conta). O formulário pede também um **link na web** que explique como pedir a exclusão: use a política de privacidade (`https://meu-cofrinho-app.web.app/privacidade`), cuja seção "Seus direitos" explica a exclusão pelo app, pelo site ou por e-mail, e o prazo dos backups (30 dias).
+  - Exclusão: sim, pelo app (Perfil, no ícone do Início › Conta e segurança › Excluir conta). O formulário pede também um **link na web** que explique como pedir a exclusão: use a política de privacidade (`https://meu-cofrinho-app.web.app/privacidade`), cuja seção "Seus direitos" explica a exclusão pelo app, pelo site ou por e-mail, e o prazo dos backups (30 dias).
 
 ## 6. Teste fechado → produção
 

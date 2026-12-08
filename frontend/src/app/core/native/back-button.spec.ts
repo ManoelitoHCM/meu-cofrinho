@@ -12,6 +12,6 @@ describe('backTarget', () => {
 
   it('should go to the home tab from the other tabs and from pages opened without history', () => {
     expect(backTarget('/compras')).toBe('/inicio');
-    expect(backTarget('/mais/categorias')).toBe('/inicio');
+    expect(backTarget('/inicio/perfil/categorias')).toBe('/inicio');
   });
 });

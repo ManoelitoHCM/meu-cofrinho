@@ -56,7 +56,7 @@ export function toInvestmentInput(value: SimulatorFormValue): InvestmentInput | 
 }
 
 /**
- * Simulador de investimento (Mais > Simulador). O resultado acompanha o que se digita.
+ * Simulador de investimento (Planejar › Orçamento › Simulador). O resultado acompanha o que se digita.
  * Chega com ?aporte=500 quando aberto pelo planejamento (a meta do mês).
  */
 @Component({
@@ -107,7 +107,7 @@ export function toInvestmentInput(value: SimulatorFormValue): InvestmentInput | 
     <ion-header>
       <ion-toolbar>
         <ion-buttons slot="start">
-          <ion-back-button defaultHref="/mais" text="Voltar" />
+          <ion-back-button defaultHref="/planejar" text="Voltar" />
         </ion-buttons>
         <ion-title>Simulador</ion-title>
       </ion-toolbar>

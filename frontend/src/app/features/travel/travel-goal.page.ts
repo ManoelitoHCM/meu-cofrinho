@@ -94,7 +94,7 @@ import { TravelGoalService } from './travel-goal.service';
     <ion-header>
       <ion-toolbar>
         <ion-buttons slot="start">
-          <ion-back-button defaultHref="/mais/viagens" text="Metas" />
+          <ion-back-button defaultHref="/planejar/viagens" text="Metas" />
         </ion-buttons>
         <ion-title>{{ data.value()?.goal.name ?? 'Meta de viagem' }}</ion-title>
         @if (data.value()?.goal?.mine) {
@@ -231,7 +231,7 @@ import { TravelGoalService } from './travel-goal.service';
   `,
 })
 export class TravelGoalPage {
-  /** Vem da rota /mais/viagens/:id (withComponentInputBinding). */
+  /** Vem da rota /planejar/viagens/:id (withComponentInputBinding). */
   readonly id = input.required<string>();
 
   private readonly service = inject(TravelGoalService);
@@ -307,7 +307,7 @@ export class TravelGoalPage {
       this.data.reload();
     } else if (role === 'deleted') {
       await this.feedback.success('Meta apagada.');
-      await this.router.navigateByUrl('/mais/viagens', { replaceUrl: true });
+      await this.router.navigateByUrl('/planejar/viagens', { replaceUrl: true });
     }
   }
 

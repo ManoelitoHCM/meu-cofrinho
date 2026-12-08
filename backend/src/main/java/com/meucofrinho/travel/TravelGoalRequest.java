@@ -12,7 +12,7 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 /**
- * Data no formato "2027-07-15". shared: dividir com o parceiro (precisa estar vinculado em Mais › Casal);
+ * Data no formato "2027-07-15". shared: dividir com o parceiro (precisa estar vinculado em Planejar › Casal);
  * sem o campo, a meta é só de quem a cria.
  */
 public record TravelGoalRequest(

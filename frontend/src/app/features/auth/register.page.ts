@@ -162,11 +162,11 @@ export function toRegisterRequest(
             <ion-input-password-toggle slot="end" />
           </ion-input>
 
-          <!-- Se o catálogo não carregar, a seção some: categorias podem ser criadas depois em Mais › Categorias. -->
+          <!-- Se o catálogo não carregar, a seção some: categorias podem ser criadas depois em Perfil › Categorias. -->
           @if (suggestions.value(); as options) {
             <section class="categories" aria-labelledby="categories-title">
               <h2 id="categories-title">Quais categorias você quer usar?</h2>
-              <p>Toque para marcar. Dá para mudar depois em Mais › Categorias.</p>
+              <p>Toque para marcar. Dá para mudar depois em Perfil › Categorias.</p>
               <div class="chips">
                 @for (option of options; track option.key) {
                   <ion-chip

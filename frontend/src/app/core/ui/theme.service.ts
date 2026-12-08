@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
-/** Cores de destaque oferecidas em Mais › Aparência. Os ids batem com $accents em theme/variables.scss. */
+/** Cores de destaque oferecidas em Perfil › Cor do app. Os ids batem com $accents em theme/variables.scss. */
 export const ACCENTS = [
   { id: 'blue', label: 'Azul', color: '#1f6fd1' },
   { id: 'green', label: 'Verde', color: '#1f8a5b' },

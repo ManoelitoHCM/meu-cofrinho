@@ -56,7 +56,7 @@ export function travelDateRule(saved?: string): ValidatorFn {
 
 /**
  * Criação e edição de meta de viagem. Fecha com role 'saved' ou 'deleted'. Com alguém vinculado em
- * Mais › Casal, dá para dividir a meta com essa pessoa (D-190).
+ * Planejar › Casal, dá para dividir a meta com essa pessoa (D-190).
  */
 @Component({
   selector: 'app-travel-goal-form',
@@ -202,7 +202,7 @@ export class TravelGoalFormModal implements OnInit {
     shared: [false],
   });
 
-  /** Com quem dividir: quem está vinculado em Mais › Casal. Sem vínculo (ou se falhar), não há opção. */
+  /** Com quem dividir: quem está vinculado em Planejar › Casal. Sem vínculo (ou se falhar), não há opção. */
   private readonly couple = resource({ loader: () => this.coupleService.get() });
   protected readonly partnerName = computed(() => {
     const couple = this.couple.value();

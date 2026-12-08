@@ -3,9 +3,7 @@ import { Component, Injector, inject, resource, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import {
-  IonBackButton,
   IonButton,
-  IonButtons,
   IonContent,
   IonHeader,
   IonIcon,
@@ -34,16 +32,18 @@ import { problemMessage } from '../../core/api/problem-message';
 import { FeedbackService } from '../../core/ui/feedback.service';
 import { reloadAndWait } from '../../core/ui/reload';
 import { StatementMonthPipe } from '../../core/ui/statement-month.pipe';
+import { PLAN_SECTIONS, SectionNavComponent } from '../../layout/section-nav.component';
 import { CoupleService } from './couple.service';
 import { formatInviteCode, isInviteCodeComplete } from './invite-code';
 
 /**
- * Casal (Mais > Casal): convite por código e o total do mês que cada um escolhe mostrar (D-167, D-168).
+ * Casal (Planejar › Casal): convite por código e o total do mês que cada um escolhe mostrar (D-167, D-168).
  * O parceiro vê só o total; cartões, compras e renda nunca saem da conta de cada um.
  */
 @Component({
   selector: 'app-couple',
   imports: [
+    SectionNavComponent,
     CurrencyPipe,
     DatePipe,
     ReactiveFormsModule,
@@ -51,8 +51,6 @@ import { formatInviteCode, isInviteCodeComplete } from './invite-code';
     IonHeader,
     IonToolbar,
     IonTitle,
-    IonButtons,
-    IonBackButton,
     IonButton,
     IonIcon,
     IonContent,
@@ -109,10 +107,10 @@ import { formatInviteCode, isInviteCodeComplete } from './invite-code';
   template: `
     <ion-header>
       <ion-toolbar>
-        <ion-buttons slot="start">
-          <ion-back-button defaultHref="/mais" text="Mais" />
-        </ion-buttons>
         <ion-title>Casal</ion-title>
+      </ion-toolbar>
+      <ion-toolbar>
+        <app-section-nav [sections]="sections" current="/planejar/casal" />
       </ion-toolbar>
     </ion-header>
 
@@ -278,6 +276,8 @@ import { formatInviteCode, isInviteCodeComplete } from './invite-code';
   `,
 })
 export class CouplePage {
+  protected readonly sections = PLAN_SECTIONS;
+
   private readonly service = inject(CoupleService);
   private readonly feedback = inject(FeedbackService);
   private readonly injector = inject(Injector);

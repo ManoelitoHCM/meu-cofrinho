@@ -2,7 +2,6 @@ import { CurrencyPipe } from '@angular/common';
 import { Component, Injector, computed, inject, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
-  IonBackButton,
   IonButton,
   IonButtons,
   IonContent,
@@ -23,7 +22,7 @@ import {
   RefresherCustomEvent,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, airplaneOutline, flagOutline, trendingUpOutline } from 'ionicons/icons';
+import { add, flagOutline, trendingUpOutline } from 'ionicons/icons';
 
 import { IncomeResponse, PlanningMonth } from '../../core/api/generated/models';
 import { problemMessage } from '../../core/api/problem-message';
@@ -31,6 +30,7 @@ import { currentMonth } from '../../core/ui/dates';
 import { FeedbackService } from '../../core/ui/feedback.service';
 import { reloadAndWait } from '../../core/ui/reload';
 import { StatementMonthPipe } from '../../core/ui/statement-month.pipe';
+import { PLAN_SECTIONS, SectionNavComponent } from '../../layout/section-nav.component';
 import { isEnded } from '../fixed-expenses/fixed-expense-schedule';
 import { IncomeFormModal } from './income-form.modal';
 import { IncomeService } from './income.service';
@@ -41,13 +41,14 @@ import { PlanningService } from './planning.service';
 import { SavingsGoalModal } from './savings-goal.modal';
 
 /**
- * Planejamento (Mais > Planejamento): renda, meta de guardar (dividida entre viagens e poupança)
+ * Planejamento (aba Planejar, seção Orçamento): renda, meta de guardar (dividida entre viagens e poupança)
  * e a sobra de cada mês.
  * Os gastos de cada mês são os da projeção; tocar num mês abre o detalhe dele lá.
  */
 @Component({
   selector: 'app-planning',
   imports: [
+    SectionNavComponent,
     CurrencyPipe,
     RouterLink,
     StatementMonthPipe,
@@ -56,7 +57,6 @@ import { SavingsGoalModal } from './savings-goal.modal';
     IonToolbar,
     IonTitle,
     IonButtons,
-    IonBackButton,
     IonButton,
     IonIcon,
     IonContent,
@@ -88,15 +88,15 @@ import { SavingsGoalModal } from './savings-goal.modal';
   template: `
     <ion-header>
       <ion-toolbar>
-        <ion-buttons slot="start">
-          <ion-back-button defaultHref="/mais" text="Mais" />
-        </ion-buttons>
         <ion-title>Planejamento</ion-title>
         <ion-buttons slot="end">
           <ion-button (click)="openIncome()" aria-label="Nova renda">
             <ion-icon slot="icon-only" name="add" />
           </ion-button>
         </ion-buttons>
+      </ion-toolbar>
+      <ion-toolbar>
+        <app-section-nav [sections]="sections" current="/planejar" />
       </ion-toolbar>
     </ion-header>
 
@@ -161,18 +161,11 @@ import { SavingsGoalModal } from './savings-goal.modal';
               <p>{{ value.summary.savingsGoal ? goalLabel() : 'Defina quanto separar por mês' }}</p>
             </ion-label>
           </ion-item>
-          <ion-item button routerLink="/mais/simulador" [queryParams]="simulatorParams()">
+          <ion-item button routerLink="/planejar/simulador" [queryParams]="simulatorParams()">
             <ion-icon slot="start" name="trending-up-outline" color="primary" aria-hidden="true" />
             <ion-label>
               Simular investimento
               <p>Quanto o dinheiro guardado rende com o tempo</p>
-            </ion-label>
-          </ion-item>
-          <ion-item button routerLink="/mais/viagens">
-            <ion-icon slot="start" name="airplane-outline" color="primary" aria-hidden="true" />
-            <ion-label>
-              Metas de viagem
-              <p>Quanto guardar por mês para cada viagem</p>
             </ion-label>
           </ion-item>
         </ion-list>
@@ -207,6 +200,8 @@ import { SavingsGoalModal } from './savings-goal.modal';
   `,
 })
 export class PlanningPage {
+  protected readonly sections = PLAN_SECTIONS;
+
   private readonly planningService = inject(PlanningService);
   private readonly incomeService = inject(IncomeService);
   private readonly modals = inject(ModalController);
@@ -237,7 +232,7 @@ export class PlanningPage {
   private visited = false;
 
   constructor() {
-    addIcons({ add, airplaneOutline, flagOutline, trendingUpOutline });
+    addIcons({ add, flagOutline, trendingUpOutline });
   }
 
   /** Volta das metas de viagem: a divisão do que guardar pode ter mudado. */

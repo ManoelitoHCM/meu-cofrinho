@@ -2,7 +2,6 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, Injector, computed, inject, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
-  IonBackButton,
   IonButton,
   IonButtons,
   IonContent,
@@ -30,6 +29,7 @@ import { TravelGoalResponse } from '../../core/api/generated/models';
 import { problemMessage } from '../../core/api/problem-message';
 import { FeedbackService } from '../../core/ui/feedback.service';
 import { reloadAndWait } from '../../core/ui/reload';
+import { PLAN_SECTIONS, SectionNavComponent } from '../../layout/section-nav.component';
 import { PlanningService } from '../planning/planning.service';
 import {
   PLAN_FIT_COLORS,
@@ -51,12 +51,13 @@ const BAR_COLORS: Record<TravelGoalResponse['status'], string> = {
 };
 
 /**
- * Metas de viagem (Mais > Metas de viagem): quanto juntar, até quando, e se as parcelas
+ * Metas de viagem (Planejar › Viagens): quanto juntar, até quando, e se as parcelas
  * de todas as metas cabem na sobra do mês do planejamento (D-166).
  */
 @Component({
   selector: 'app-travel-goals',
   imports: [
+    SectionNavComponent,
     CurrencyPipe,
     DatePipe,
     RouterLink,
@@ -64,7 +65,6 @@ const BAR_COLORS: Record<TravelGoalResponse['status'], string> = {
     IonToolbar,
     IonTitle,
     IonButtons,
-    IonBackButton,
     IonButton,
     IonIcon,
     IonContent,
@@ -100,15 +100,15 @@ const BAR_COLORS: Record<TravelGoalResponse['status'], string> = {
   template: `
     <ion-header>
       <ion-toolbar>
-        <ion-buttons slot="start">
-          <ion-back-button defaultHref="/mais" text="Mais" />
-        </ion-buttons>
         <ion-title>Metas de viagem</ion-title>
         <ion-buttons slot="end">
           <ion-button (click)="openForm()" aria-label="Nova meta">
             <ion-icon slot="icon-only" name="add" />
           </ion-button>
         </ion-buttons>
+      </ion-toolbar>
+      <ion-toolbar>
+        <app-section-nav [sections]="sections" current="/planejar/viagens" />
       </ion-toolbar>
     </ion-header>
 
@@ -148,7 +148,7 @@ const BAR_COLORS: Record<TravelGoalResponse['status'], string> = {
                 <ion-label>Parcelas das metas</ion-label>
                 <ion-note slot="end" class="money">{{ monthly() | currency }}</ion-note>
               </ion-item>
-              <ion-item button routerLink="/mais/planejamento">
+              <ion-item button routerLink="/planejar">
                 <ion-label class="ion-text-wrap">
                   <ion-text [color]="fitColor()"><p class="fit">{{ fitMessage() }}</p></ion-text>
                 </ion-label>
@@ -158,7 +158,7 @@ const BAR_COLORS: Record<TravelGoalResponse['status'], string> = {
 
           <ion-list inset>
             @for (goal of value.goals; track goal.id) {
-              <ion-item button detail [routerLink]="['/mais/viagens', goal.id]">
+              <ion-item button detail [routerLink]="['/planejar/viagens', goal.id]">
                 <ion-label>
                   <h2>{{ goal.name }}</h2>
                   <p>{{ goal.travelDate | date: 'longDate' }}</p>
@@ -181,6 +181,8 @@ const BAR_COLORS: Record<TravelGoalResponse['status'], string> = {
   `,
 })
 export class TravelGoalsPage {
+  protected readonly sections = PLAN_SECTIONS;
+
   private readonly service = inject(TravelGoalService);
   private readonly planning = inject(PlanningService);
   private readonly modals = inject(ModalController);

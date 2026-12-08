@@ -28,7 +28,7 @@ import { reloadAndWait } from '../../core/ui/reload';
 import { CategoryFormModal } from './category-form.modal';
 import { CategoryService } from './category.service';
 
-/** Lista de categorias (aba Mais > Categorias). Mesmo padrão da tela de cartões. */
+/** Lista de categorias (Perfil › Categorias). Mesmo padrão da tela de cartões. */
 @Component({
   selector: 'app-categories',
   imports: [
@@ -65,7 +65,7 @@ import { CategoryService } from './category.service';
     <ion-header>
       <ion-toolbar>
         <ion-buttons slot="start">
-          <ion-back-button defaultHref="/mais" text="Mais" />
+          <ion-back-button defaultHref="/inicio/perfil" text="Perfil" />
         </ion-buttons>
         <ion-title>Categorias</ion-title>
         <ion-buttons slot="end">

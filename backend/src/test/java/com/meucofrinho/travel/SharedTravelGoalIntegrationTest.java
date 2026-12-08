@@ -141,7 +141,7 @@ class SharedTravelGoalIntegrationTest {
         assertThat(post("/api/v1/travel-goals", SHARED_TRIP, carla))
                 .hasStatus(422)
                 .bodyJson().extractingPath("$.detail")
-                .isEqualTo("Para dividir a meta, vincule-se a alguém em Mais › Casal.");
+                .isEqualTo("Para dividir a meta, vincule-se a alguém em Planejar › Casal.");
     }
 
     @Test
