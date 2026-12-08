@@ -55,6 +55,8 @@ describe('reportText', () => {
         '',
         'Guardado nas metas: R$ 150,00',
         'Dezembro já tem R$ 1.200,00 comprometidos.',
+        '',
+        'Saiba se cabe antes de passar o cartão: https://meu-cofrinho-app.web.app',
       ].join('\n'),
     );
   });

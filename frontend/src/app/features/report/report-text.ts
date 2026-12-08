@@ -1,5 +1,6 @@
 import { MonthlyReportResponse } from '../../core/api/generated/models';
 import { addMonths } from '../../core/ui/dates';
+import { SITE_URL } from '../../core/ui/page-title.strategy';
 
 /**
  * Textos do fechamento do mês (D-202) e o resumo para o WhatsApp (D-195). O resumo leva só
@@ -68,6 +69,8 @@ export function reportText(report: MonthlyReportResponse): string {
   lines.push(
     `${capitalize(monthOf(report.nextMonth.month))} já tem ${money(report.nextMonth.total)} comprometidos.`,
   );
+  // Quem recebe a mensagem conhece o app por ela (MARKETING.md › Canais): a frase do app e o link do site.
+  lines.push('', `Saiba se cabe antes de passar o cartão: ${SITE_URL}`);
   return lines.join('\n');
 }
 
