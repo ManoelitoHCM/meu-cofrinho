@@ -1,6 +1,5 @@
 /** Data de hoje no fuso do aparelho, no formato da API ("2026-12-03"). toISOString() usaria UTC. */
-export function today(): string {
-  const now = new Date();
+export function today(now = new Date()): string {
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const day = String(now.getDate()).padStart(2, '0');
   return `${now.getFullYear()}-${month}-${day}`;
@@ -25,4 +24,10 @@ export function daysBetween(from: string, to: string): number {
     return Date.UTC(year, month - 1, day);
   };
   return Math.round((utc(to) - utc(from)) / 86_400_000);
+}
+
+/** Soma (ou subtrai) dias corridos de uma data "2026-12-07". */
+export function addDays(date: string, days: number): string {
+  const [year, month, day] = date.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
 }

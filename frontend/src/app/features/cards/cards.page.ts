@@ -27,6 +27,7 @@ import { problemMessage } from '../../core/api/problem-message';
 import { FeedbackService } from '../../core/ui/feedback.service';
 import { reloadAndWait } from '../../core/ui/reload';
 import { CARD_SECTIONS, SectionNavComponent } from '../../layout/section-nav.component';
+import { RemindersService } from '../reminders/reminders.service';
 import { CARD_BRANDS } from './card-brand';
 import { CardFormModal } from './card-form.modal';
 import { CardService } from './card.service';
@@ -126,6 +127,7 @@ export class CardsPage {
   private readonly modals = inject(ModalController);
   private readonly feedback = inject(FeedbackService);
   private readonly injector = inject(Injector);
+  private readonly reminders = inject(RemindersService);
 
   protected readonly brands = CARD_BRANDS;
   protected readonly cards = resource({ loader: () => this.service.list() });
@@ -150,6 +152,8 @@ export class CardsPage {
     if (role === 'saved' || role === 'deleted') {
       await this.feedback.success(role === 'saved' ? 'Cartão salvo.' : 'Cartão apagado.');
       this.cards.reload();
+      // Fechamento e vencimento podem ter mudado (D-201).
+      void this.reminders.sync().catch(() => undefined);
     }
   }
 }

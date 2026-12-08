@@ -5,6 +5,13 @@ const config: CapacitorConfig = {
   appId: 'br.com.meucofrinho.app',
   appName: 'Meu Cofrinho',
   webDir: 'www/browser',
+  plugins: {
+    // Lembretes (D-201): o ícone pequeno da barra de status é um sino branco (res/drawable), na cor do app.
+    LocalNotifications: {
+      smallIcon: 'ic_stat_reminder',
+      iconColor: '#1f6fd1',
+    },
+  },
 };
 
 export default config;

@@ -19,6 +19,7 @@ import {
   helpCircleOutline,
   lockClosedOutline,
   logOutOutline,
+  notificationsOutline,
   pricetagsOutline,
   shieldCheckmarkOutline,
 } from 'ionicons/icons';
@@ -106,6 +107,10 @@ import { ACCENTS, ThemeService } from '../../core/ui/theme.service';
           <ion-icon slot="start" name="shield-checkmark-outline" color="primary" aria-hidden="true" />
           <ion-label>Conta e segurança</ion-label>
         </ion-item>
+        <ion-item button routerLink="/inicio/perfil/lembretes">
+          <ion-icon slot="start" name="notifications-outline" color="primary" aria-hidden="true" />
+          <ion-label>Lembretes</ion-label>
+        </ion-item>
       </ion-list>
 
       <ion-list inset>
@@ -178,6 +183,7 @@ export class ProfilePage {
       helpCircleOutline,
       lockClosedOutline,
       logOutOutline,
+      notificationsOutline,
       pricetagsOutline,
       shieldCheckmarkOutline,
     });

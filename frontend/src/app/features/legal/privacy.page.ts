@@ -86,8 +86,10 @@ import { legalBackHref } from './legal-back';
         <h2>Cookies e dados no seu aparelho</h2>
         <p>
           O app não usa cookies, ferramentas de análise nem de publicidade. No aparelho ficam só a sua sessão
-          (no Android, cifrada com uma chave protegida pelo sistema) e a cor que você escolheu para o app.
-          Como são necessários para o app funcionar, não pedimos consentimento para eles.
+          (no Android, cifrada com uma chave protegida pelo sistema), a cor que você escolheu para o app e, se você
+          ligar os lembretes, quais avisos quer receber. Os lembretes são agendados no próprio celular, sem passar
+          pelos nossos servidores, e não mostram valores. Como são necessários para o app funcionar, não pedimos
+          consentimento para eles.
         </p>
 
         <h2>Segurança</h2>

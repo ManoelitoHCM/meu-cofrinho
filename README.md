@@ -17,6 +17,7 @@ parcela cai, quanto da fatura já está comprometido nos próximos meses e quant
   - Filtro por cartão e categoria, ordenação por data, valor ou nome, e o total por categoria.
 - **Cabe no cartão?** Simula uma compra parcelada antes de comprar: o limite, o teto do cartão e o que sobra do planejamento em cada mês das parcelas. Se couber, lança a compra já preenchida.
 - **Melhor cartão para comprar hoje:** com dois cartões ou mais, o Início mostra qual dá mais prazo para pagar e quanto ainda cabe no teto de cada um.
+- **Lembretes no celular:** a fatura fecha amanhã, vence em 3 dias e o dia de guardar, por notificação local (sem servidor e sem valores na tela de bloqueio).
 - **Projeção:** as próximas 12 faturas somadas mês a mês, com as contas fixas e o que o planejamento separa para guardar. Tocar num mês abre os lançamentos dele.
 - **Contas fixas:** mensais ou anuais, no cartão ou pagas fora dele (boleto, débito).
 - **Planejamento:**

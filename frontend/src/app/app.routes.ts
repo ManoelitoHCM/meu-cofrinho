@@ -75,6 +75,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/account/account.page').then((m) => m.AccountPage),
       },
       {
+        path: 'inicio/perfil/lembretes',
+        title: 'Lembretes',
+        loadComponent: () => import('./features/reminders/reminders.page').then((m) => m.RemindersPage),
+      },
+      {
         path: 'inicio/perfil/categorias',
         title: 'Categorias',
         loadComponent: () => import('./features/categories/categories.page').then((m) => m.CategoriesPage),
