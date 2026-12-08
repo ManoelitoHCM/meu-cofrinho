@@ -20,6 +20,7 @@ import com.meucofrinho.couple.SettlementResponse.SettlementCategory;
 import com.meucofrinho.invoice.MonthQueries;
 import com.meucofrinho.invoice.MonthQueries.CategoryMonth;
 import com.meucofrinho.shared.BusinessRuleException;
+import com.meucofrinho.shared.DateBounds;
 import com.meucofrinho.shared.MoneyUtils;
 import com.meucofrinho.shared.MonthlyIncome;
 import com.meucofrinho.user.UserService;
@@ -52,6 +53,7 @@ class SettlementService {
     @Transactional(readOnly = true)
     SettlementResponse settlement(UUID userId, YearMonth requested) {
         YearMonth month = requested == null ? YearMonth.now(clock) : requested;
+        DateBounds.requireValid(month, "Mês inválido.");
         if (month.isAfter(YearMonth.now(clock))) {
             throw new BusinessRuleException("O acerto é de um mês que já começou.");
         }

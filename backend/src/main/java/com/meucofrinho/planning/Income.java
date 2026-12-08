@@ -11,6 +11,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import com.meucofrinho.shared.BusinessRuleException;
+import com.meucofrinho.shared.DateBounds;
 import com.meucofrinho.shared.MoneyUtils;
 
 import jakarta.persistence.Column;
@@ -87,6 +88,8 @@ class Income {
     }
 
     private void apply(IncomeRequest request) {
+        DateBounds.requireValid(request.startMonth(), "Mês inicial inválido.");
+        DateBounds.requireValid(request.endMonth(), "Mês final inválido.");
         if (request.frequency() == IncomeFrequency.YEARLY && request.paymentMonth() == null) {
             throw new BusinessRuleException("Renda anual precisa do mês em que entra.");
         }

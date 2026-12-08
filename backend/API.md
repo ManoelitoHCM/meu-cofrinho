@@ -82,15 +82,18 @@ Todo erro vem no formato **Problem Details** ([RFC 9457](https://www.rfc-editor.
 | O quê | Limite |
 | --- | --- |
 | Login, cadastro e recuperação de senha | 20 chamadas a cada 15 minutos por IP, somando as quatro rotas |
+| Renovação e saída (`/auth/refresh`, `/auth/logout`) | 300 chamadas a cada 15 minutos por IP, à parte do login |
 | Pedido de link de senha nova | 3 por hora por e-mail; acima disso a resposta é a mesma, mas nada é enviado |
 | Login com senha errada | 5 erros seguidos travam o e-mail por 15 minutos |
 | Código do casal errado | 5 erros travam a pessoa por 15 minutos |
+| Senha errada numa confirmação (trocar e-mail ou senha, MFA, excluir a conta) | 5 erros travam a pessoa por 15 minutos, à parte do login: errar no login não tranca quem já está logado |
 | Chamadas com login | 300 por minuto por pessoa (as de `/auth` ficam de fora) |
 | Renovação de sessão (`/auth/refresh`) | 20 a cada 15 minutos por pessoa; o refresh token barrado continua valendo |
 | Cópia dos dados (`/account/export`) | 5 por hora por pessoa |
 | Quantidade por conta | 30 cartões, 100 categorias, 10.000 compras, 200 contas fixas, 50 rendas, 50 metas de viagem e 1.000 aportes por meta. Acima: 422 "Você chegou ao limite de..." |
 | Corpo da requisição | 1 MB |
-| Senha | De 8 a 72 bytes (o limite do bcrypt) |
+| Senha | De 8 a 72 bytes (o limite do bcrypt). Acima disso, também no login e nas confirmações: 400 |
+| Datas e meses | Ano de 1900 a 2200. Fora disso: 422 |
 
 ## Autenticação
 
@@ -99,8 +102,8 @@ instante. A sessão dura no máximo **30 dias** desde o login, por mais que seja
 trocado aparecer de novo (sinal de roubo), todas as sessões da pessoa são encerradas.
 
 Cada login abre uma **sessão** com um id próprio, que a renovação mantém. O access token leva esse id no claim
-`sid`. Ligar ou desligar as duas etapas encerra as outras sessões (os refresh tokens delas deixam de existir) e
-mantém a de quem fez a mudança; os outros aparelhos voltam para o login quando o access token deles vencer.
+`sid`. Trocar o e-mail ou a senha e ligar ou desligar as duas etapas encerram as outras sessões (os refresh tokens delas deixam de existir) e
+mantêm a de quem fez a mudança; os outros aparelhos voltam para o login quando o access token deles vencer.
 
 | Método | Rota | Corpo | Resposta |
 | --- | --- | --- | --- |
@@ -146,7 +149,7 @@ perfil `dev`, o link sai no log da API em vez do e-mail.
 | --- | --- | --- | --- |
 | GET | `/users/me` | | 200 `{id, name, email}` |
 | PUT | `/account/name` | `{"name": "Ana Maria"}` | 200 `{id, name, email}` |
-| PUT | `/account/email` | `{"email": "...", "password": "..."}` | 200 `{id, name, email}`. O e-mail é o login, por isso pede a senha. Senha errada: 403. E-mail de outra conta: 409 |
+| PUT | `/account/email` | `{"email": "...", "password": "..."}` | 200 `{id, name, email}`. O e-mail é o login, por isso pede a senha. Encerra as sessões dos outros aparelhos; a atual continua. Senha errada: 403. E-mail de outra conta: 409 |
 | PUT | `/account/password` | `{"currentPassword": "...", "newPassword": "..."}` | 204. Encerra as sessões dos outros aparelhos; a atual continua. Senha atual errada: 403. Nova igual à atual: 422 |
 | GET | `/account/export` | | 200 `application/zip`: cópia dos dados (LGPD), uma planilha CSV por assunto e um `LEIA-ME.txt`. No máximo 5 por hora |
 | DELETE | `/account` | `{"password": "..."}` | 204. Apaga a conta e todos os dados. Senha errada: 403 |

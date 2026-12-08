@@ -9,6 +9,7 @@ import java.util.UUID;
 
 import com.meucofrinho.card.BillingCycle;
 import com.meucofrinho.shared.BusinessRuleException;
+import com.meucofrinho.shared.DateBounds;
 import com.meucofrinho.shared.MoneyUtils;
 
 /**
@@ -69,6 +70,7 @@ public final class Purchase {
     }
 
     private void apply(PurchaseDetails details, BillingCycle cycle) {
+        DateBounds.requireValid(details.purchaseDate(), "Data da compra inválida.");
         int count = details.installmentCount();
         if (count < 1 || count > MAX_INSTALLMENTS) {
             throw new BusinessRuleException("A compra deve ter de 1 a " + MAX_INSTALLMENTS + " parcelas.");

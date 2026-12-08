@@ -2,14 +2,13 @@ package com.meucofrinho.auth;
 
 import java.time.Clock;
 import java.time.Duration;
-import java.time.Instant;
 import java.util.Locale;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+
+import com.meucofrinho.shared.AttemptLimiter;
 
 /**
  * Bloqueia o login de um e-mail por 15 minutos depois de 5 senhas erradas seguidas.
@@ -24,40 +23,28 @@ class LoginAttemptLimiter {
     static final int MAX_FAILURES = 5;
     static final Duration WINDOW = Duration.ofMinutes(15);
 
-    private record Attempts(int failures, Instant firstFailure) {
-    }
-
-    private final Map<String, Attempts> attempts = new ConcurrentHashMap<>();
-    private final Clock clock;
+    private final AttemptLimiter<String> limiter;
 
     LoginAttemptLimiter(Clock clock) {
-        this.clock = clock;
+        this.limiter = new AttemptLimiter<>(MAX_FAILURES, WINDOW, clock);
     }
 
     boolean isBlocked(String email) {
-        Attempts current = attempts.get(key(email));
-        return current != null && !isExpired(current) && current.failures() >= MAX_FAILURES;
+        return limiter.isBlocked(key(email));
     }
 
-    /** compute() é atômico: duas tentativas simultâneas não se perdem na contagem. */
     void recordFailure(String email) {
-        attempts.compute(key(email), (k, current) -> current == null || isExpired(current)
-                ? new Attempts(1, clock.instant())
-                : new Attempts(current.failures() + 1, current.firstFailure()));
+        limiter.recordFailure(key(email));
     }
 
     void reset(String email) {
-        attempts.remove(key(email));
+        limiter.reset(key(email));
     }
 
     /** Remove contagens vencidas para o mapa não crescer para sempre. */
     @Scheduled(fixedRate = 15, timeUnit = TimeUnit.MINUTES)
     void removeExpired() {
-        attempts.values().removeIf(this::isExpired);
-    }
-
-    private boolean isExpired(Attempts current) {
-        return clock.instant().isAfter(current.firstFailure().plus(WINDOW));
+        limiter.removeExpired();
     }
 
     private static String key(String email) {

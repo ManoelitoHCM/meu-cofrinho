@@ -34,9 +34,12 @@ app:
       access-token-ttl: 15m
       # Duração máxima da sessão, contada do login. Renovar o access token não estica esse prazo.
       refresh-token-ttl: 30d
-    # Login e cadastro: no máximo 20 chamadas por IP a cada 15 minutos (além do limite por e-mail).
+    # Login, cadastro e recuperação de senha: no máximo 20 chamadas por IP a cada 15 minutos (além do limite por e-mail).
+    # Renovação e saída contam à parte, com mais folga: cada aparelho logado renova a cada 15 minutos, e muitas
+    # pessoas dividem o mesmo IP na rede do celular (CGNAT). 300 por IP ainda barram um script em loop (D-222).
     rate-limit:
       max-requests: 20
+      session-max-requests: 300
       window: 15m
     # Rotas com login: no máximo 300 chamadas por usuário a cada minuto. Só um script em loop chega perto.
     user-rate-limit:
