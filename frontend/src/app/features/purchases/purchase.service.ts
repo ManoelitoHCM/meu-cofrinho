@@ -11,6 +11,7 @@ import {
   PageResponsePurchaseSummaryResponse,
   PurchaseRequest,
   PurchaseResponse,
+  PurchaseSummaryResponse,
 } from '../../core/api/generated/models';
 
 export type PurchaseSort = 'recent' | 'oldest' | 'highest' | 'lowest' | 'description';
@@ -51,6 +52,23 @@ export class PurchaseService {
       withoutCategory: withoutCategory || undefined,
       sort: [SORT_PARAM[query.sort]],
     });
+  }
+
+  /**
+   * As compras do cartão com data a partir de since (AAAA-MM-DD), das mais recentes para trás, para a
+   * importação da fatura reconhecer as já lançadas (D-205). Para em 1.000 compras.
+   */
+  async listSince(cardId: string, since: string): Promise<PurchaseSummaryResponse[]> {
+    const purchases: PurchaseSummaryResponse[] = [];
+    for (let page = 0; page < 10; page++) {
+      const result = await this.api.invoke(purchaseList, { page, size: 100, cardId, sort: ['purchaseDate,desc'] });
+      purchases.push(...result.content.filter((purchase) => purchase.purchaseDate >= since));
+      const oldest = result.content.at(-1);
+      if (!oldest || oldest.purchaseDate < since || page + 1 >= result.totalPages) {
+        break;
+      }
+    }
+    return purchases;
   }
 
   /**

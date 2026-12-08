@@ -95,6 +95,10 @@ import { legalBackHref } from './legal-back';
           compras) e entrega ao app que você escolher. O envio é seu: a mensagem passa a seguir as regras do WhatsApp
           (ou do app escolhido), e não guardamos com quem você compartilhou.
         </p>
+        <p>
+          Ao importar a fatura, o arquivo do banco é lido no seu aparelho e não é enviado para nós. Só as compras que
+          você confirmar na prévia são gravadas, como se você as tivesse digitado.
+        </p>
 
         <h2>Cookies e dados no seu aparelho</h2>
         <p>

@@ -30,7 +30,7 @@ import {
   RefresherCustomEvent,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, calculatorOutline, swapVertical } from 'ionicons/icons';
+import { add, calculatorOutline, documentAttachOutline, swapVertical } from 'ionicons/icons';
 
 import { PurchaseSummaryResponse } from '../../core/api/generated/models';
 import { problemMessage } from '../../core/api/problem-message';
@@ -39,6 +39,7 @@ import { CardService } from '../cards/card.service';
 import { CategoryService } from '../categories/category.service';
 import { InvoiceService } from '../invoices/invoice.service';
 import { PurchaseCheckModal } from '../purchase-check/purchase-check.modal';
+import { ImportStatementModal } from '../purchase-import/import-statement.modal';
 import { CategoryTotalsComponent } from './category-totals.component';
 import { PurchaseFormModal, PurchaseFormValue } from './purchase-form.modal';
 import { PurchaseService, PurchaseSort, WITHOUT_CATEGORY } from './purchase.service';
@@ -124,6 +125,9 @@ const SORT_LABELS: Record<PurchaseSort, string> = {
         <ion-buttons slot="end">
           <ion-button (click)="check()" aria-label="Cabe no cartão?">
             <ion-icon slot="icon-only" name="calculator-outline" />
+          </ion-button>
+          <ion-button (click)="importStatement()" aria-label="Importar fatura">
+            <ion-icon slot="icon-only" name="document-attach-outline" />
           </ion-button>
           @if (view() === 'list') {
             <ion-button (click)="chooseSort()" aria-label="Ordenar">
@@ -317,7 +321,7 @@ export class PurchasesPage {
   private page = 0;
 
   constructor() {
-    addIcons({ add, calculatorOutline, swapVertical });
+    addIcons({ add, calculatorOutline, documentAttachOutline, swapVertical });
     void this.loadFirstPage();
   }
 
@@ -446,6 +450,23 @@ export class PurchasesPage {
     const { role } = await modal.onDidDismiss();
     if (role === 'saved' || role === 'deleted') {
       await this.feedback.success(role === 'saved' ? 'Compra salva.' : 'Compra apagada.');
+      this.categoryTotals.reload();
+      await this.loadFirstPage();
+    }
+  }
+
+  /** Importar a fatura do banco em CSV ou OFX (D-205). */
+  protected async importStatement(): Promise<void> {
+    const cards = this.cards.value() ?? [];
+    if (cards.length === 0) {
+      await this.feedback.warn('Cadastre o cartão antes de importar a fatura dele.');
+      return;
+    }
+    const modal = await this.modals.create({ component: ImportStatementModal, componentProps: { cards } });
+    await modal.present();
+    const { data, role } = await modal.onDidDismiss<number>();
+    if (role === 'imported' && data) {
+      await this.feedback.success(data === 1 ? '1 compra importada.' : `${data} compras importadas.`);
       this.categoryTotals.reload();
       await this.loadFirstPage();
     }
