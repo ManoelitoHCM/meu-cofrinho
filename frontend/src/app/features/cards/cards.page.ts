@@ -63,7 +63,7 @@ import { CardService } from './card.service';
         <ion-title>Cartões</ion-title>
         <ion-buttons slot="end">
           <ion-button (click)="open()" aria-label="Novo cartão">
-            <ion-icon slot="icon-only" name="add" />
+            <ion-icon slot="icon-only" name="add" aria-hidden="true" />
           </ion-button>
         </ion-buttons>
       </ion-toolbar>

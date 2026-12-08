@@ -40,7 +40,7 @@ if (devices.length === 0) {
   process.exit(1);
 }
 
-run('npx ng build');
+run('npm run build');
 run('npx cap sync android');
 const gradlew = process.platform === 'win32' ? 'gradlew.bat' : './gradlew';
 run(`${gradlew} assembleDebug`, join(root, 'android'));

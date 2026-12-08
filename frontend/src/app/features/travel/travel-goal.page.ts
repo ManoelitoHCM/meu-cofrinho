@@ -102,7 +102,7 @@ import { TravelGoalService } from './travel-goal.service';
         @if (data.value()?.goal?.mine) {
           <ion-buttons slot="end">
             <ion-button (click)="edit()" aria-label="Editar meta">
-              <ion-icon slot="icon-only" name="create-outline" />
+              <ion-icon slot="icon-only" name="create-outline" aria-hidden="true" />
             </ion-button>
           </ion-buttons>
         }
@@ -134,7 +134,7 @@ import { TravelGoalService } from './travel-goal.service';
               {{ progress() | percent }}
             </p>
           </ion-text>
-          <ion-progress-bar [value]="progress()" [color]="value.goal.status === 'REACHED' ? 'success' : 'primary'" />
+          <ion-progress-bar aria-label="Quanto já foi guardado" [value]="progress()" [color]="value.goal.status === 'REACHED' ? 'success' : 'primary'" />
           @if (shareText(); as text) {
             <ion-text color="medium">
               <p><ion-icon name="people-outline" aria-hidden="true" /> {{ text }}</p>

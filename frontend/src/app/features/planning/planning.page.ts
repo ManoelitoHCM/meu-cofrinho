@@ -91,7 +91,7 @@ import { SavingsGoalModal } from './savings-goal.modal';
         <ion-title>Planejamento</ion-title>
         <ion-buttons slot="end">
           <ion-button (click)="openIncome()" aria-label="Nova renda">
-            <ion-icon slot="icon-only" name="add" />
+            <ion-icon slot="icon-only" name="add" aria-hidden="true" />
           </ion-button>
         </ion-buttons>
       </ion-toolbar>
@@ -122,7 +122,8 @@ import { SavingsGoalModal } from './savings-goal.modal';
         }
 
         <ion-list inset>
-          <ion-list-header>
+          <!-- listitem: o botão Adicionar dentro de uma lista precisa estar num item (WCAG 1.3.1, D-219). -->
+          <ion-list-header role="listitem">
             <ion-label>Renda</ion-label>
             <ion-button (click)="openIncome()">Adicionar</ion-button>
           </ion-list-header>

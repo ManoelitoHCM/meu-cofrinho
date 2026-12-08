@@ -61,7 +61,7 @@ interface Row {
             <ion-label>
               <h2>{{ row.name }}</h2>
               <p>{{ row.itemCount }} {{ row.itemCount === 1 ? 'lançamento' : 'lançamentos' }}</p>
-              <ion-progress-bar [value]="row.share" />
+              <ion-progress-bar [value]="row.share" [attr.aria-label]="'Parte de ' + row.name + ' no total'" />
             </ion-label>
             <div slot="end" class="amount">
               <div class="money">{{ row.total | currency }}</div>

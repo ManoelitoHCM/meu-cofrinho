@@ -39,10 +39,11 @@
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" }
       }
     </script>
-    <!-- viewport-fit=cover: o app usa a tela inteira, inclusive atrás do notch; o Ionic respeita as áreas seguras. -->
+    <!-- viewport-fit=cover: o app usa a tela inteira, inclusive atrás do notch; o Ionic respeita as áreas seguras.
+         Sem maximum-scale nem user-scalable=no: a pessoa pode ampliar a tela (WCAG 1.4.4, D-219). -->
     <meta
       name="viewport"
-      content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
+      content="viewport-fit=cover, width=device-width, initial-scale=1.0"
     />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#1b7a50" />

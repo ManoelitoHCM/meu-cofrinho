@@ -210,7 +210,7 @@ import { formatInviteCode, isInviteCodeComplete } from './invite-code';
           <ion-list inset>
             <ion-list-header><ion-label>Convidar</ion-label></ion-list-header>
             @if (newInvite(); as invite) {
-              <div class="invite">
+              <div class="invite" role="listitem">
                 <p class="code">{{ invite.code }}</p>
                 <ion-text color="medium">
                   <p>
@@ -235,7 +235,7 @@ import { formatInviteCode, isInviteCodeComplete } from './invite-code';
                 </ion-label>
               </ion-item>
             }
-            <div class="actions">
+            <div class="actions" role="listitem">
               @if (newInvite(); as invite) {
                 <ion-button (click)="copy(invite.code)">
                   <ion-icon slot="start" name="copy-outline" aria-hidden="true" />
@@ -273,7 +273,7 @@ import { formatInviteCode, isInviteCodeComplete } from './invite-code';
                 (keyup.enter)="join()"
               />
             </ion-item>
-            <div class="actions">
+            <div class="actions" role="listitem">
               <ion-button (click)="join()" [disabled]="busy() || !codeComplete()">
                 @if (busy()) {
                   <ion-spinner name="crescent" />

@@ -15,7 +15,7 @@ npm start            # http://localhost:4200 (precisa do backend em http://local
 | --- | --- |
 | `npm start` | servidor de desenvolvimento com recarga automática |
 | `npm test` | testes unitários (Vitest) |
-| `npm run build` | build de produção em `www/` |
+| `npm run build` | build de produção em `www/`; no fim, o `postbuild` copia a lista de licenças do software de terceiros (`3rdpartylicenses.txt`) para `www/browser`, onde ela vai ao ar e os termos de uso apontam para ela. Os scripts de publicação e do Android passam por ele |
 | `npm run start:pwa` | build de produção apontando para a API local, servido em http://localhost:4200 com service worker (para testar o PWA) |
 | `npm run api:update` | baixa o contrato OpenAPI do backend local e gera o cliente TypeScript |
 | `npm run android:dev` | build para o app Android (API local) e copia para o projeto nativo em `android/` |

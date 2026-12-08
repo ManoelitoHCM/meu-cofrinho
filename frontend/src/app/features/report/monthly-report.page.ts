@@ -139,7 +139,7 @@ const MONTH_FORMAT = /^\d{4}-(0[1-9]|1[0-2])$/;
       } @else {
         <div class="months">
           <ion-button fill="clear" (click)="goTo(-1)" aria-label="Mês anterior">
-            <ion-icon slot="icon-only" name="chevron-back" />
+            <ion-icon slot="icon-only" name="chevron-back" aria-hidden="true" />
           </ion-button>
           <strong>{{ selectedMonth() | statementMonth }}</strong>
           <ion-button
@@ -148,7 +148,7 @@ const MONTH_FORMAT = /^\d{4}-(0[1-9]|1[0-2])$/;
             [disabled]="selectedMonth() >= thisMonth"
             aria-label="Próximo mês"
           >
-            <ion-icon slot="icon-only" name="chevron-forward" />
+            <ion-icon slot="icon-only" name="chevron-forward" aria-hidden="true" />
           </ion-button>
         </div>
 

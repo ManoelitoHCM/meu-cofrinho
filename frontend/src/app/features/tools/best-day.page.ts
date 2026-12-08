@@ -122,7 +122,7 @@ export function validCards(forms: CardForm[]): CardCycle[] {
                       (click)="remove(i)"
                       aria-label="Tirar este cartão"
                     >
-                      <ion-icon slot="icon-only" name="close-outline" />
+                      <ion-icon slot="icon-only" name="close-outline" aria-hidden="true" />
                     </ion-button>
                   }
                 </header>
@@ -162,7 +162,7 @@ export function validCards(forms: CardForm[]): CardCycle[] {
           </p>
           @if (cards.length < maxCards) {
             <ion-button fill="clear" (click)="add()">
-              <ion-icon slot="start" name="add-outline" />
+              <ion-icon slot="start" name="add-outline" aria-hidden="true" />
               Adicionar cartão
             </ion-button>
           }
