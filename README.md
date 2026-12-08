@@ -31,7 +31,7 @@ parcela cai, quanto da fatura já está comprometido nos próximos meses e quant
 - **Casal:** vínculo por código de convite. Cada um decide se mostra o próprio total gasto no mês e quais metas de viagem divide com o outro. O acerto do mês soma o que cada um gastou nas categorias "do casal" e diz quem deve a quem, meio a meio ou pela renda (só com o aceite dos dois, e as metas de viagem seguem a mesma proporção). Do outro, só aparecem totais.
 - **Conta:**
   - Troca de nome, e-mail e senha (e-mail e senha pedem a senha atual; trocar a senha tira os outros aparelhos da conta).
-  - "Esqueci minha senha" com link de uso único por e-mail, que vale 30 minutos (o envio do e-mail entra junto com o provedor).
+  - "Esqueci minha senha" com link de uso único por e-mail, que vale 30 minutos, enviado por SMTP em segundo plano (em produção, liga quando o serviço de e-mail for configurado).
   - Verificação em duas etapas (app autenticador).
   - Cópia dos dados em planilhas (LGPD) e exclusão da conta com todos os dados.
   - Funciona como PWA e como app Android.

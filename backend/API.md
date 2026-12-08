@@ -127,7 +127,9 @@ código de recuperação).
 quem usa o app. O link (`<site>/redefinir-senha?token=...`) vale **30 minutos** e uma vez só; pedir outro invalida o
 anterior. O `token` tem até 100 caracteres e a `newPassword` segue as regras da senha. Trocar a senha pelo link encerra
 todas as sessões e destrava o login do e-mail, mas não desliga as duas etapas: o login continua pedindo o código. No
-perfil `dev`, o link sai no log da API em vez do e-mail.
+perfil `dev`, o link sai no log da API em vez do e-mail. Fora dele, o e-mail sai por SMTP em segundo plano (D-208): o
+204 não espera o envio, e uma falha no servidor de e-mail não muda a resposta (a pessoa pede de novo). Sem servidor
+SMTP configurado, a rota responde 503.
 
 **TokenResponse**
 

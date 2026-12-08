@@ -161,6 +161,29 @@ rede privada mantendo o banco atual (opção 3a). Preços de dezembro de 2026, p
 - A rede própria cobra um balanceador de carga (US$ 18,25) e um IP público (US$ 3,65); é quase todo o custo
   das opções 2 e 3. O *private endpoint* custa US$ 7,30, e o DNS privado, US$ 0,50.
 
+## E-mail da senha nova
+
+Sem configuração, a API sobe com o envio desligado e o "Esqueci minha senha" responde 503 (D-206). Para ligar
+(D-208), com um serviço de e-mail transacional que aceite SMTP:
+
+1. **No serviço de e-mail:** cadastre o domínio que envia e crie os registros SPF, DKIM e DMARC que ele indicar
+   (sem eles, o e-mail cai no spam). Depois, crie uma credencial SMTP: servidor, usuário e senha, porta 587.
+2. **No Azure**, no Git Bash (a senha vira segredo; o resto é variável comum):
+   ```bash
+   az containerapp secret set -g rg-meucofrinho -n meucofrinho-api --secrets smtp-password=<senha SMTP>
+   az containerapp update -g rg-meucofrinho -n meucofrinho-api --set-env-vars \
+     SPRING_MAIL_HOST=<servidor> SPRING_MAIL_USERNAME=<usuário> SPRING_MAIL_PASSWORD=secretref:smtp-password \
+     MAIL_FROM=nao-responda@<domínio>
+   ```
+   O `update` cria uma revisão nova, que já sobe com o envio ligado. Com servidor e sem `MAIL_FROM`, a API não sobe.
+   Porta diferente de 587: acrescente `SPRING_MAIL_PORT`. A conexão exige STARTTLS.
+3. **Teste:** "Esqueci minha senha" no site com a sua conta. No log aparece `E-mail de senha nova enviado` ou
+   `Falha ao enviar o e-mail de senha nova` (com o tipo do erro, sem o endereço).
+4. **Política de privacidade:** cite o serviço como operador em `frontend/src/app/features/legal/privacy.page.ts`
+   (ele recebe o e-mail e o nome de quem pede).
+
+Para desligar: `az containerapp update -g rg-meucofrinho -n meucofrinho-api --remove-env-vars SPRING_MAIL_HOST`.
+
 ## Monitoramento
 
 - **Logs ao vivo:** `az containerapp logs show -g rg-meucofrinho -n meucofrinho-api --follow`
@@ -189,6 +212,7 @@ az containerapp revision restart -g rg-meucofrinho -n meucofrinho-api \
 | Suspeita de sessões roubadas | Revogue todos os refresh tokens: todo mundo faz login de novo. |
 | Senha do `meucofrinho_app` vazou | Em "Acessar o banco": `ALTER ROLE meucofrinho_app PASSWORD '<nova>';`, depois `az containerapp secret set ... --secrets db-app-password=<nova>` e reinicie. |
 | Senha do dono (`meucofrinho`) vazou | `az postgres flexible-server update -g rg-meucofrinho -n <servidor> --admin-password <nova>`, depois `az containerapp secret set ... --secrets db-owner-password=<nova>` e reinicie. |
+| Senha do SMTP vazou | Gere outra no serviço de e-mail e apague a antiga, depois `az containerapp secret set ... --secrets smtp-password=<nova>` e reinicie. |
 | `MFA_ENCRYPTION_KEY` perdida | Ela está nos segredos do Container App e no gerenciador de senhas. Se sumiu dos dois, quem usa duas etapas entra com um código de recuperação, desativa e ativa de novo. |
 | `MFA_ENCRYPTION_KEY` e o banco vazaram juntos | Desligue as duas etapas de todos (`DELETE FROM mfa_recovery_codes; DELETE FROM mfa_settings;`), troque a chave (`mfa-encryption-key`), reinicie e peça para cada pessoa ativar de novo. |
 | Muitas tentativas de login de um IP | Já há limite por IP e por e-mail. Se persistir: `az containerapp ingress access-restriction set -g rg-meucofrinho -n meucofrinho-api --rule-name bloqueio-1 --ip-address <IP>/32 --action Deny`. |

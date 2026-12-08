@@ -1,9 +1,9 @@
 package com.meucofrinho.auth;
 
 /**
- * Quem entrega o link de redefinição de senha (D-206). Enquanto não há um serviço de e-mail, só o
- * perfil dev entrega (no log); fora dele, o envio está desligado e a rota responde 503.
- * Para ligar: uma implementação com o Spring Mail (spring-boot-starter-mail) no lugar da desligada.
+ * Quem entrega o link de redefinição de senha (D-206, D-208). No perfil dev, o log; fora dele, o e-mail por
+ * SMTP quando há servidor configurado, ou ninguém, e a rota responde 503. A escolha fica no
+ * PasswordResetMailerConfig.
  */
 interface PasswordResetMailer {
 
