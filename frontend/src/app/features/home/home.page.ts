@@ -30,6 +30,7 @@ import {
 
 import { problemMessage } from '../../core/api/problem-message';
 import { BudgetBarComponent } from '../../core/ui/budget-bar.component';
+import { LegalNoticeService } from '../../core/legal-notice';
 import { FeedbackService } from '../../core/ui/feedback.service';
 import { reloadAndWait } from '../../core/ui/reload';
 import { addMonths, currentMonth, daysBetween, today } from '../../core/ui/dates';
@@ -537,6 +538,8 @@ export class HomePage {
       cloudOfflineOutline,
       personCircleOutline,
     });
+    // Mudança na política ou nos termos ainda por valer: avisa uma vez, logo depois do login (D-227).
+    void inject(LegalNoticeService).showIfPending();
   }
 
   /** Uma chamada por cartão, em paralelo. Poucos cartões: não vale um endpoint só para isso. */
