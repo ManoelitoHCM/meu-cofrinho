@@ -241,6 +241,12 @@ export function validCards(forms: CardForm[]): CardCycle[] {
             <a routerLink="/simulador-de-compra-parcelada">simulador de compra parcelada</a>.
           </p>
           <p>
+            Guia:
+            <a routerLink="/como-controlar-compras-parceladas"
+              >como controlar compras parceladas no cartão</a
+            >.
+          </p>
+          <p>
             Os dados digitados aqui não saem do seu aparelho.
             <a routerLink="/privacidade">Privacidade</a> · <a routerLink="/termos">Termos de uso</a>
           </p>
