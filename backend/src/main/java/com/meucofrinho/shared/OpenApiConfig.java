@@ -91,7 +91,7 @@ class OpenApiConfig {
      * { "$ref": ..., "type": "null" }, e geradores ignoram o "type" ao lado do $ref.
      * A forma que o OpenAPI 3.1 entende é oneOf: [ $ref, { "type": "null" } ].
      */
-    @SuppressWarnings("rawtypes")
+    @SuppressWarnings({"rawtypes", "unchecked"})
     private static Schema<?> nullableReference(String ref) {
         Schema<?> reference = new Schema<>().specVersion(SpecVersion.V31).$ref(ref);
         Schema<?> nullType = new Schema<>().specVersion(SpecVersion.V31);
