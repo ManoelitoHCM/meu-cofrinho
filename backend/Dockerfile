@@ -2,7 +2,7 @@
 # Imagem da API em produção, em duas fases: compila com Maven e roda só com o JRE
 # (imagem final menor e sem código-fonte nem Maven dentro).
 
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /build
 COPY pom.xml .
 COPY src src
@@ -12,7 +12,7 @@ RUN --mount=type=cache,target=/root/.m2 mvn -q -B package -DskipTests
 # Separa o jar em pastas (o app em app/app.jar, as dependências em app/lib/): o CDS (abaixo) precisa delas fora do jar.
 RUN java -Djarmode=tools -jar target/meu-cofrinho-backend-*.jar extract --destination app --application-filename app.jar
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 # Não roda como root dentro do contêiner.
 RUN useradd --system --no-create-home app
 WORKDIR /app
