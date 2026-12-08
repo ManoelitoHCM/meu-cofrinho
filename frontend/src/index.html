@@ -23,6 +23,22 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Ícone do Meu Cofrinho, um porquinho com uma moeda, e o nome do app." />
     <meta name="twitter:card" content="summary_large_image" />
+    <!-- Dados estruturados (D-211): dizem ao Google que o site é um app de finanças, grátis, em português.
+         É um bloco de dados, não um script: não roda e a CSP não o bloqueia. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Meu Cofrinho",
+        "description": "Controle os gastos do cartão de crédito: compras parceladas, teto mensal por cartão, contas fixas e a projeção das próximas faturas.",
+        "url": "https://meu-cofrinho-app.web.app/",
+        "image": "https://meu-cofrinho-app.web.app/og-image.png",
+        "inLanguage": "pt-BR",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Web",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" }
+      }
+    </script>
     <!-- viewport-fit=cover: o app usa a tela inteira, inclusive atrás do notch; o Ionic respeita as áreas seguras. -->
     <meta
       name="viewport"
