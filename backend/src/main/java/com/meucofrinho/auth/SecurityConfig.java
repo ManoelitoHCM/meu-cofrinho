@@ -32,7 +32,7 @@ import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
 @Configuration
 @EnableConfigurationProperties({ JwtProperties.class, CorsProperties.class, RateLimitProperties.class,
-        UserRateLimitProperties.class, MfaProperties.class })
+        UserRateLimitProperties.class, MfaProperties.class, PasswordResetProperties.class })
 class SecurityConfig {
 
     @Bean
@@ -51,7 +51,9 @@ class SecurityConfig {
                                 "/api/v1/auth/register",
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/refresh",
-                                "/api/v1/auth/logout").permitAll()
+                                "/api/v1/auth/logout",
+                                "/api/v1/auth/password-reset/request",
+                                "/api/v1/auth/password-reset/confirm").permitAll()
                         // Catálogo das categorias sugeridas, usado na tela de cadastro.
                         .requestMatchers(HttpMethod.GET, "/api/v1/categories/defaults").permitAll()
                         .requestMatchers("/actuator/health", "/error").permitAll()

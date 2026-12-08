@@ -75,14 +75,16 @@ Todo erro vem no formato **Problem Details** ([RFC 9457](https://www.rfc-editor.
 | 409 | Conflito com o estado atual (ex.: já está vinculado a alguém no casal) |
 | 411 / 413 | Corpo sem tamanho informado / corpo maior que 1 MB |
 | 422 | Regra de negócio (ex.: renda anual sem o mês em que entra), ou a conta chegou ao limite de um recurso (ver [Limites](#limites)) |
-| 429 | Muitas tentativas ou chamadas (login, cadastro, código do casal, renovações de sessão, chamadas por minuto) |
+| 429 | Muitas tentativas ou chamadas (login, cadastro, recuperação de senha, código do casal, renovações de sessão, chamadas por minuto) |
 | 500 | Erro inesperado. A mensagem é genérica; o detalhe fica só no log |
+| 503 | Recurso desligado nesta instalação (hoje, a recuperação de senha sem o envio de e-mail configurado) |
 
 ## Limites
 
 | O quê | Limite |
 | --- | --- |
-| Login e cadastro | 20 chamadas a cada 15 minutos por IP |
+| Login, cadastro e recuperação de senha | 20 chamadas a cada 15 minutos por IP, somando as quatro rotas |
+| Pedido de link de senha nova | 3 por hora por e-mail; acima disso a resposta é a mesma, mas nada é enviado |
 | Login com senha errada | 5 erros seguidos travam o e-mail por 15 minutos |
 | Código do casal errado | 5 erros travam a pessoa por 15 minutos |
 | Chamadas com login | 300 por minuto por pessoa (as de `/auth` ficam de fora) |
@@ -108,6 +110,8 @@ mantém a de quem fez a mudança; os outros aparelhos voltam para o login quando
 | POST | `/auth/login` | `LoginRequest` | 200 `TokenResponse` |
 | POST | `/auth/refresh` | `{"refreshToken": "..."}` | 200 `TokenResponse` |
 | POST | `/auth/logout` | `{"refreshToken": "..."}` | 204 (token inexistente ou já revogado também é 204) |
+| POST | `/auth/password-reset/request` | `{"email": "..."}` | 204, com ou sem conta no e-mail. Envia o link de senha nova. 503 enquanto o envio de e-mail estiver desligado |
+| POST | `/auth/password-reset/confirm` | `{"token": "...", "newPassword": "..."}` | 204. Grava a senha nova e encerra todas as sessões. Link usado, vencido ou trocado por outro: 422 |
 
 **RegisterRequest**
 
@@ -120,6 +124,12 @@ mantém a de quem fez a mudança; os outros aparelhos voltam para o login quando
 
 **LoginRequest:** `email`, `password` e, com duas etapas ligadas, `code` (os 6 dígitos do app autenticador ou um
 código de recuperação).
+
+**Recuperação de senha** (D-206): o pedido responde 204 mesmo sem conta no e-mail, para ninguém descobrir por aqui
+quem usa o app. O link (`<site>/redefinir-senha?token=...`) vale **30 minutos** e uma vez só; pedir outro invalida o
+anterior. O `token` tem até 100 caracteres e a `newPassword` segue as regras da senha. Trocar a senha pelo link encerra
+todas as sessões e destrava o login do e-mail, mas não desliga as duas etapas: o login continua pedindo o código. No
+perfil `dev`, o link sai no log da API em vez do e-mail.
 
 **TokenResponse**
 

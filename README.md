@@ -30,6 +30,7 @@ parcela cai, quanto da fatura já está comprometido nos próximos meses e quant
 - **Casal:** vínculo por código de convite. Cada um decide se mostra o próprio total gasto no mês e quais metas de viagem divide com o outro. O acerto do mês soma o que cada um gastou nas categorias "do casal" e diz quem deve a quem, meio a meio ou pela renda (só com o aceite dos dois, e as metas de viagem seguem a mesma proporção). Do outro, só aparecem totais.
 - **Conta:**
   - Troca de nome, e-mail e senha (e-mail e senha pedem a senha atual; trocar a senha tira os outros aparelhos da conta).
+  - "Esqueci minha senha" com link de uso único por e-mail, que vale 30 minutos (o envio do e-mail entra junto com o provedor).
   - Verificação em duas etapas (app autenticador).
   - Cópia dos dados em planilhas (LGPD) e exclusão da conta com todos os dados.
   - Funciona como PWA e como app Android.
@@ -68,6 +69,7 @@ controller → service → repository.
   - Access token de 15 minutos e refresh token girado a cada uso, com detecção de reuso. A sessão dura no máximo 30 dias.
   - Verificação em duas etapas com segredo cifrado (AES-GCM). Ligar pede a senha, e ligar ou desligar encerra as sessões dos outros aparelhos.
   - Limites de tentativa por e-mail e por IP, de chamadas por pessoa e de quantidade por conta. Toda consulta é filtrada pelo dono, e o id de outra pessoa dá 404.
+  - Recuperação de senha sem revelar quem tem conta: a resposta é a mesma, o banco guarda só o hash do link, e usar o link encerra todas as sessões.
   - Testes de ataque: token forjado, vencido ou adulterado, SQL injection, mass assignment e vazamento de dados internos.
   - Cada recurso tem testes de acesso aos dados de outra conta.
   - CSP sem script inline no site. No Android, o refresh token é cifrado com chave do Keystore.

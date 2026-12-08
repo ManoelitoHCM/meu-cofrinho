@@ -42,6 +42,17 @@ export function problemType(error: unknown): string | null {
 }
 
 /**
+ * O status HTTP do erro (ex.: 422 para um link de senha que não vale mais). null quando não é
+ * um erro de resposta da API.
+ */
+export function problemStatus(error: unknown): number | null {
+  if (error instanceof Error && error.cause !== undefined) {
+    return problemStatus(error.cause);
+  }
+  return error instanceof HttpErrorResponse ? error.status : null;
+}
+
+/**
  * Chamadas sem corpo de resposta (DELETE, logout) são feitas com responseType 'text',
  * e aí o ProblemDetail de um erro chega como texto JSON, não como objeto.
  */

@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
-import { problemMessage, problemType } from './problem-message';
+import { problemMessage, problemStatus, problemType } from './problem-message';
 
 describe('problemMessage', () => {
   it('should use the detail sent by the API', () => {
@@ -45,5 +45,16 @@ describe('problemType', () => {
     expect(problemType(new HttpErrorResponse({ status: 0 }))).toBeNull();
     expect(problemType(new HttpErrorResponse({ status: 500, error: 'Internal Server Error' }))).toBeNull();
     expect(problemType(new Error('boom'))).toBeNull();
+  });
+});
+
+describe('problemStatus', () => {
+  it('should read the status, also inside resource() errors', () => {
+    expect(problemStatus(new HttpErrorResponse({ status: 422 }))).toBe(422);
+    expect(problemStatus(new Error('wrapped', { cause: new HttpErrorResponse({ status: 503 }) }))).toBe(503);
+  });
+
+  it('should return null when it is not an API response', () => {
+    expect(problemStatus(new Error('boom'))).toBeNull();
   });
 });

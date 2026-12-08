@@ -100,6 +100,12 @@ public class UserService {
         return user;
     }
 
+    /** Para a recuperação de senha (módulo auth): o usuário do e-mail, se existir. */
+    @Transactional(readOnly = true)
+    public Optional<User> findByEmail(String email) {
+        return userRepository.findByEmail(normalizeEmail(email));
+    }
+
     /** Grava o hash da senha nova. Quem chama confere a senha atual antes (módulo auth). */
     @Transactional
     public void changePassword(UUID id, String rawPassword) {

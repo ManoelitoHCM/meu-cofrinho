@@ -49,6 +49,8 @@ export type { PageResponsePurchaseSummaryResponse } from './models/page-response
 export type { PageResponseTravelDepositResponse } from './models/page-response-travel-deposit-response';
 export type { PageResponseTravelGoalResponse } from './models/page-response-travel-goal-response';
 export type { PasswordConfirmationRequest } from './models/password-confirmation-request';
+export type { PasswordResetConfirmRequest } from './models/password-reset-confirm-request';
+export type { PasswordResetRequest } from './models/password-reset-request';
 export type { PlanningMonth } from './models/planning-month';
 export type { PlanningResponse } from './models/planning-response';
 export type { PlanningTravelGoal } from './models/planning-travel-goal';
@@ -182,6 +184,10 @@ export type { AuthLogout$Params as AuthLogout$Params } from './fn/auth/auth-logo
 export { authLogout as authLogout } from './fn/auth/auth-logout';
 export type { AuthLogin$Params as AuthLogin$Params } from './fn/auth/auth-login';
 export { authLogin as authLogin } from './fn/auth/auth-login';
+export type { PasswordResetRequest$Params as PasswordResetRequest$Params } from './fn/password-reset/password-reset-request';
+export { passwordResetRequest as passwordResetRequest } from './fn/password-reset/password-reset-request';
+export type { PasswordResetConfirm$Params as PasswordResetConfirm$Params } from './fn/password-reset/password-reset-confirm';
+export { passwordResetConfirm as passwordResetConfirm } from './fn/password-reset/password-reset-confirm';
 export type { MfaSetup$Params as MfaSetup$Params } from './fn/mfa/mfa-setup';
 export { mfaSetup as mfaSetup } from './fn/mfa/mfa-setup';
 export type { MfaEnable$Params as MfaEnable$Params } from './fn/mfa/mfa-enable';

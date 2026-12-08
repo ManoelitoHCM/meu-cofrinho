@@ -111,6 +111,10 @@ export type { AuthLogout$Params as AuthLogout$Params } from './fn/auth/auth-logo
 export { authLogout as authLogout } from './fn/auth/auth-logout';
 export type { AuthLogin$Params as AuthLogin$Params } from './fn/auth/auth-login';
 export { authLogin as authLogin } from './fn/auth/auth-login';
+export type { PasswordResetRequest$Params as PasswordResetRequest$Params } from './fn/password-reset/password-reset-request';
+export { passwordResetRequest as passwordResetRequest } from './fn/password-reset/password-reset-request';
+export type { PasswordResetConfirm$Params as PasswordResetConfirm$Params } from './fn/password-reset/password-reset-confirm';
+export { passwordResetConfirm as passwordResetConfirm } from './fn/password-reset/password-reset-confirm';
 export type { MfaSetup$Params as MfaSetup$Params } from './fn/mfa/mfa-setup';
 export { mfaSetup as mfaSetup } from './fn/mfa/mfa-setup';
 export type { MfaEnable$Params as MfaEnable$Params } from './fn/mfa/mfa-enable';

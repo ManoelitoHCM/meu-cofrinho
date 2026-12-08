@@ -21,6 +21,18 @@ export const routes: Routes = [
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/register.page').then((m) => m.RegisterPage),
   },
+  {
+    path: 'recuperar-senha',
+    title: 'Esqueci minha senha',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/auth/forgot-password.page').then((m) => m.ForgotPasswordPage),
+  },
+  // Sem guarda: o link do e-mail pode ser aberto num aparelho com a conta aberta (D-206).
+  {
+    path: 'redefinir-senha',
+    title: 'Senha nova',
+    loadComponent: () => import('./features/auth/reset-password.page').then((m) => m.ResetPasswordPage),
+  },
   // Públicas: quem vai criar a conta lê antes, e a Play Store exige o link da política.
   {
     path: 'privacidade',

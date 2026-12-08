@@ -31,6 +31,7 @@ export function toLoginRequest(form: { email: string; password: string; code: st
     }
     .link {
       align-self: center;
+      text-decoration: none;
       padding: 0;
       background: none;
       color: var(--ion-color-primary);
@@ -101,6 +102,8 @@ export function toLoginRequest(form: { email: string; password: string; code: st
 
           @if (needsCode()) {
             <button type="button" class="link" (click)="backToPassword()">Voltar</button>
+          } @else {
+            <a class="link" routerLink="/recuperar-senha">Esqueci minha senha</a>
           }
         </form>
 

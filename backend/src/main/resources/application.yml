@@ -45,6 +45,10 @@ app:
     mfa:
       # Nome que aparece no app autenticador.
       issuer: Meu Cofrinho
+  # Recuperação de senha (D-206): o link do e-mail abre a tela do site, e vale 30 minutos.
+  password-reset:
+    web-url: https://meu-cofrinho-app.web.app
+    token-ttl: 30m
 
 springdoc:
   # Sem isto, o contrato declara as respostas como */* e o cliente gerado lê o corpo como Blob.

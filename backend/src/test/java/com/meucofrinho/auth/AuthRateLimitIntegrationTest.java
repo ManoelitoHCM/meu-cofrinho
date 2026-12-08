@@ -14,7 +14,7 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import com.meucofrinho.TestcontainersConfiguration;
 
 /**
- * Limite por IP em login e cadastro. Usa um limite pequeno (3) só nesta classe; os outros testes
+ * Limite por IP em login, cadastro e recuperação de senha. Usa um limite pequeno (3) só nesta classe; os outros testes
  * rodam com o limite folgado do perfil dev. Cada teste usa um IP próprio (faixa de documentação 203.0.113.x).
  */
 @SpringBootTest(properties = "app.security.rate-limit.max-requests=3")
@@ -65,6 +65,24 @@ class AuthRateLimitIntegrationTest {
                 .with(request -> withIp(request, "203.0.113.30"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\"Bot\",\"email\":\"bot@teste.com\",\"password\":\"senha-forte-123\"}"))
+                .hasStatus(429);
+    }
+
+    /** E a recuperação de senha (D-206): nem tentar tokens, nem disparar links em massa. */
+    @Test
+    void shouldLimitPasswordReset() {
+        for (int i = 0; i < 3; i++) {
+            mvc.post().uri("/api/v1/auth/password-reset/confirm")
+                    .with(request -> withIp(request, "203.0.113.40"))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"token\":\"chute-%d\",\"newPassword\":\"senha-forte-123\"}".formatted(i))
+                    .exchange();
+        }
+
+        assertThat(mvc.post().uri("/api/v1/auth/password-reset/request")
+                .with(request -> withIp(request, "203.0.113.40"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"alguem@teste.com\"}"))
                 .hasStatus(429);
     }
 

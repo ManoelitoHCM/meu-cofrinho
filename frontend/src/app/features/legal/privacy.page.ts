@@ -56,6 +56,10 @@ import { legalBackHref } from './legal-back';
             <strong>Aportes nas metas de viagem divididas:</strong> quem guardou cada valor. Se você excluir a conta,
             os seus aportes saem também das metas da outra pessoa.
           </li>
+          <li>
+            <strong>Senha nova, se você pedir:</strong> um resumo (hash) do link enviado ao seu e-mail. O link vale 30
+            minutos e uma vez só; depois disso é apagado.
+          </li>
           <li><strong>Verificação em duas etapas, se você ativar:</strong> a chave do app autenticador, cifrada, e os códigos de recuperação, só em hash.</li>
           <li><strong>Registros técnicos:</strong> endereço IP, data, hora e endereço das chamadas ao servidor, para proteger a conta contra ataques. Ficam guardados por 30 dias.</li>
         </ul>
@@ -64,6 +68,7 @@ import { legalBackHref } from './legal-back';
         <ul>
           <li>Para o app funcionar: mostrar faturas, parcelas, tetos e a projeção dos próximos meses.</li>
           <li>Para proteger sua conta: limitar tentativas de login, detectar sessão roubada e investigar abusos.</li>
+          <li>Para enviar ao seu e-mail o link de senha nova, só quando você pedir em "Esqueci minha senha".</li>
         </ul>
         <p>
           Não vendemos seus dados, não usamos para publicidade e não montamos perfil para terceiros.
@@ -112,7 +117,8 @@ import { legalBackHref } from './legal-back';
         <h2>Segurança</h2>
         <p>
           Toda comunicação é cifrada (HTTPS). A sessão expira sozinha em até 30 dias, o login tem limite de tentativas
-          e você pode ativar a verificação em duas etapas em Perfil › Conta e segurança. Fazemos cópias de segurança
+          e você pode ativar a verificação em duas etapas em Perfil › Conta e segurança. Criar uma senha nova pelo
+          link do e-mail tira todos os aparelhos da conta e não desliga a verificação em duas etapas. Fazemos cópias de segurança
           diárias, com acesso restrito.
         </p>
 

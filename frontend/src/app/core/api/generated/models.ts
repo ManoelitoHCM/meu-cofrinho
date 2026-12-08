@@ -43,6 +43,8 @@ export type { PageResponsePurchaseSummaryResponse } from './models/page-response
 export type { PageResponseTravelDepositResponse } from './models/page-response-travel-deposit-response';
 export type { PageResponseTravelGoalResponse } from './models/page-response-travel-goal-response';
 export type { PasswordConfirmationRequest } from './models/password-confirmation-request';
+export type { PasswordResetConfirmRequest } from './models/password-reset-confirm-request';
+export type { PasswordResetRequest } from './models/password-reset-request';
 export type { PlanningMonth } from './models/planning-month';
 export type { PlanningResponse } from './models/planning-response';
 export type { PlanningTravelGoal } from './models/planning-travel-goal';

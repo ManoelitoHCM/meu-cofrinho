@@ -24,3 +24,5 @@ app:
       # Angular (ng serve), Ionic (ionic serve) e o app empacotado pelo Capacitor:
       # https://localhost no Android, capacitor://localhost no iOS (http://localhost em versões antigas).
       allowed-origins: http://localhost:4200,http://localhost:8100,http://localhost,https://localhost,capacitor://localhost
+  password-reset:
+    web-url: http://localhost:4200
