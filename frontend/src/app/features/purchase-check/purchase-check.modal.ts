@@ -32,6 +32,7 @@ import { today } from '../../core/ui/dates';
 import { formatMoney, parseMoney } from '../../core/ui/money';
 import { MoneyMaskDirective } from '../../core/ui/money-mask.directive';
 import { StatementMonthPipe } from '../../core/ui/statement-month.pipe';
+import { longestToPay } from '../cards/best-card';
 import { dueDateOf } from '../cards/billing-cycle';
 import { InvoiceService } from '../invoices/invoice.service';
 import { PlanningService } from '../planning/planning.service';
@@ -263,7 +264,7 @@ const STATUS_COLORS: Record<MonthStatus, string> = {
 export class PurchaseCheckModal implements OnInit {
   /** Cartões da tela que abriu a simulação. */
   readonly cards = input.required<CardResponse[]>();
-  /** Cartão já escolhido ao abrir (o melhor para comprar hoje, por exemplo). */
+  /** Cartão já escolhido ao abrir: o melhor para comprar hoje, que o Início calcula (D-200). */
   readonly cardId = input<string>();
 
   private readonly invoices = inject(InvoiceService);
@@ -364,7 +365,8 @@ export class PurchaseCheckModal implements OnInit {
   }
 
   ngOnInit(): void {
-    const cardId = this.cardId() ?? (this.cards().length === 1 ? this.cards()[0].id : null);
+    // Sem cartão indicado, o que dá mais prazo para pagar uma compra de hoje.
+    const cardId = this.cardId() ?? longestToPay(this.cards(), today())?.id ?? null;
     this.form.controls.cardId.setValue(cardId);
   }
 

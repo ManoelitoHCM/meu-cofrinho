@@ -33,7 +33,9 @@ import { AuthService } from '../../core/auth/auth.service';
 import { BudgetBarComponent } from '../../core/ui/budget-bar.component';
 import { FeedbackService } from '../../core/ui/feedback.service';
 import { reloadAndWait } from '../../core/ui/reload';
+import { today } from '../../core/ui/dates';
 import { StatementMonthPipe } from '../../core/ui/statement-month.pipe';
+import { cardToday, noRoomReason, rankCards } from '../cards/best-card';
 import { CardService } from '../cards/card.service';
 import { CategoryService } from '../categories/category.service';
 import { INVOICE_STATUS } from '../invoices/invoice-labels';
@@ -44,7 +46,8 @@ import { PurchaseFormModal, PurchaseFormValue } from '../purchases/purchase-form
 /**
  * Início: a fatura em aberto de cada cartão, com o uso do teto. Tocar num cartão abre a fatura.
  * O ícone no topo abre o perfil (conta, cor, categorias, ajuda e sair). O atalho "Cabe no cartão?"
- * simula uma compra antes de comprar (D-199).
+ * simula uma compra antes de comprar (D-199); com dois cartões ou mais, aparece qual é o melhor para
+ * comprar hoje (D-200).
  * Recarrega ao voltar para a aba, porque compras lançadas em outra aba mudam os totais.
  */
 @Component({
@@ -112,6 +115,41 @@ import { PurchaseFormModal, PurchaseFormValue } from '../purchases/purchase-form
     .shortcut .chevron {
       margin-left: auto;
       color: var(--ion-color-medium);
+    }
+    /* Melhor cartão para comprar hoje: um cartão por linha, o primeiro em destaque. */
+    .best-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+    }
+    .best-row + .best-row {
+      border-top: 1px solid var(--app-border);
+    }
+    .best-row div {
+      flex: 1;
+      min-width: 0;
+    }
+    .best-row strong {
+      font-size: 1rem;
+      color: var(--ion-text-color, #000);
+    }
+    .best-row ion-badge {
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .best-row p,
+    .best-row .room {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--ion-color-medium);
+    }
+    .best-row .room {
+      text-align: end;
+    }
+    .best-row .room strong {
+      display: block;
+      font-size: 0.95rem;
     }
     .section-title {
       margin: 20px 20px 0;
@@ -237,6 +275,33 @@ import { PurchaseFormModal, PurchaseFormValue } from '../purchases/purchase-form
           </div>
         </ion-card>
 
+        @if (ranking(); as ranking) {
+          <p class="section-title">Melhor cartão para comprar hoje</p>
+          <ion-card>
+            <ion-card-content>
+              @for (card of ranking; track card.cardId; let first = $first) {
+                <div class="best-row">
+                  <div>
+                    <strong>{{ card.cardName }}</strong>
+                    @if (first && card.room > 0) {
+                      <ion-badge color="success">Melhor hoje</ion-badge>
+                    }
+                    <p>Paga em {{ card.dueDate | date: 'dd/MM' }} · {{ daysLabel(card.daysToPay) }}</p>
+                  </div>
+                  <span class="room">
+                    @if (card.room > 0) {
+                      cabem
+                      <strong class="money">{{ card.room | currency }}</strong>
+                    } @else {
+                      {{ noRoomReason(card) }}
+                    }
+                  </span>
+                </div>
+              }
+            </ion-card-content>
+          </ion-card>
+        }
+
         <p class="section-title">Faturas do mês</p>
         @for (invoice of invoices.value(); track invoice.cardId) {
           <ion-card button [routerLink]="['/inicio/fatura', invoice.cardId]">
@@ -280,6 +345,7 @@ export class HomePage {
   private visited = false;
 
   protected readonly status = INVOICE_STATUS;
+  protected readonly noRoomReason = noRoomReason;
   protected readonly today = new Date();
 
   constructor() {
@@ -294,6 +360,12 @@ export class HomePage {
     },
   });
 
+  /** Com um cartão só não há o que comparar. */
+  protected readonly ranking = computed(() => {
+    const invoices = this.invoices.value();
+    return invoices && invoices.length > 1 ? rankCards(invoices.map(cardToday), today()) : null;
+  });
+
   protected readonly firstName = computed(() => this.auth.user()?.name.split(' ')[0] ?? '');
   protected readonly grandTotal = computed(() => {
     const invoices = this.invoices.value();
@@ -306,6 +378,10 @@ export class HomePage {
       this.invoices.reload();
     }
     this.visited = true;
+  }
+
+  protected daysLabel(days: number): string {
+    return days === 1 ? '1 dia para pagar' : `${days} dias para pagar`;
   }
 
   protected errorMessage(): string {
@@ -327,7 +403,12 @@ export class HomePage {
       await this.feedback.error(error);
       return;
     }
-    const checkModal = await this.modals.create({ component: PurchaseCheckModal, componentProps: { cards } });
+    // Começa pelo melhor cartão de hoje, se algum tiver espaço.
+    const best = this.ranking()?.[0];
+    const checkModal = await this.modals.create({
+      component: PurchaseCheckModal,
+      componentProps: { cards, cardId: best && best.room > 0 ? best.cardId : undefined },
+    });
     await checkModal.present();
     const { data, role } = await checkModal.onDidDismiss<Partial<PurchaseFormValue>>();
     if (role !== 'register') {

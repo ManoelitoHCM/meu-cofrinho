@@ -17,3 +17,12 @@ export function addMonths(yearMonth: string, months: number): string {
 export function currentMonth(): string {
   return today().slice(0, 7);
 }
+
+/** Dias corridos entre duas datas "2026-12-07" (negativo se `to` vem antes). Em UTC, sem horário de verão. */
+export function daysBetween(from: string, to: string): number {
+  const utc = (date: string) => {
+    const [year, month, day] = date.split('-').map(Number);
+    return Date.UTC(year, month - 1, day);
+  };
+  return Math.round((utc(to) - utc(from)) / 86_400_000);
+}
