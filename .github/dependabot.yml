@@ -2,7 +2,7 @@
 # agrupadas por ecossistema. Os alertas de vulnerabilidade chegam à parte, assim que saem.
 #
 # Fica de fora o que é decisão, não atualização de rotina (D-145):
-# - versão do Java nas imagens Docker: o projeto usa Java 21, o mesmo do CI;
+# - versão do Java nas imagens Docker: o projeto usa Java 25, o mesmo do CI;
 # - TypeScript em versão nova: quem dita a versão aceita é o Angular, que sobe junto.
 version: 2
 updates:
@@ -35,7 +35,7 @@ updates:
     ignore:
       - dependency-name: eclipse-temurin
         update-types: ["version-update:semver-major"]
-      # A tag junta a versão do Maven e a do Java (3.9-eclipse-temurin-21); a atualização trocaria o Java junto.
+      # A tag junta a versão do Maven e a do Java (3.9-eclipse-temurin-25); a atualização trocaria o Java junto.
       - dependency-name: maven
 
   - package-ecosystem: github-actions
