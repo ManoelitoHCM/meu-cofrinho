@@ -69,7 +69,7 @@ desligado até o passo 5. Uma vez:
 2. Na conta criada: Chaves › Adicionar chave › JSON. O arquivo baixa no computador.
 3. No GitHub: Settings › Environments › `production` › Add environment secret: nome
    `FIREBASE_SERVICE_ACCOUNT`, valor = conteúdo do JSON. **Apague o arquivo baixado.**
-4. Confira o e-mail de contato em `frontend/src/app/core/contact.ts` e no `SECURITY.md` (com o marcador
+4. Confira o e-mail de contato em `frontend/src/app/core/contact.ts` e no `.github/SECURITY.md` (com o marcador
    `[EMAIL DE CONTATO]`, o `check:release` barra a publicação).
 5. Ligue a publicação: Settings › Secrets and variables › Actions › Variables › `FIREBASE_DEPLOY_ENABLED` = `true`.
 
@@ -195,7 +195,7 @@ az containerapp revision restart -g rg-meucofrinho -n meucofrinho-api \
 | Gasto inesperado | Veja em Gerenciamento de Custos o que gastou. Para tirar a API do ar na hora: `az containerapp ingress disable -g rg-meucofrinho -n meucofrinho-api` (volta com `ingress enable --type external --target-port 8080`). |
 | CI falha no "Login no Azure" com `AADSTS700213` | O *subject* do token não bate com a credencial federada. O erro mostra o *subject* recebido; rode `infra/azure-setup.sh` de novo (atualiza a credencial) ou corrija `GITHUB_OIDC_SUBJECT` no script (D-147). |
 | Dados pessoais vazaram (banco, backup ou logs) | Contenha primeiro (troque as senhas e chaves acima). Se o vazamento puder causar risco ou dano relevante às pessoas, comunique a ANPD (formulário no site da ANPD) e as pessoas afetadas em **até 3 dias úteis** depois de saber (LGPD art. 48; Resolução CD/ANPD nº 15/2024). Comunicando ou não, registre o incidente (o que houve, quais dados, quantas pessoas, o que foi feito) e guarde o registro por 5 anos. |
-| Alguém relatou uma falha | Ver `SECURITY.md` na raiz. |
+| Alguém relatou uma falha | Ver `.github/SECURITY.md`. |
 
 Revogar todos os refresh tokens (em "Acessar o banco"):
 

@@ -6,8 +6,6 @@ API REST em JSON, versionada em `/api/v1`. Este documento explica as regras gera
 - **Contrato:** [`frontend/openapi/api-docs.json`](../frontend/openapi/api-docs.json), atualizado com
   `npm run api:update` (o front gera o cliente TypeScript a partir dele).
 - **Swagger UI:** http://localhost:8080/swagger-ui.html, só no perfil `dev` (desligado em produção).
-- **Exemplos prontos para rodar:** [`http/meu-cofrinho.http`](http/meu-cofrinho.http) (cliente HTTP do IntelliJ ou
-  extensão REST Client do VS Code), na ordem de uso.
 
 ## Sumário
 
