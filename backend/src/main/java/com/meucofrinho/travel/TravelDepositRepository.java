@@ -1,5 +1,6 @@
 package com.meucofrinho.travel;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
@@ -37,4 +38,11 @@ interface TravelDepositRepository extends JpaRepository<TravelDeposit, UUID> {
     List<TravelDeposit> findAllByUserIdOrderByDepositDate(UUID userId);
 
     long countByGoalId(UUID goalId);
+
+    /** Quanto a pessoa guardou entre duas datas, em qualquer meta (as dela e as do parceiro). */
+    @Query("""
+            select coalesce(sum(d.amount), 0)
+            from TravelDeposit d
+            where d.userId = :userId and d.depositDate between :from and :to""")
+    BigDecimal sumByUserBetween(UUID userId, LocalDate from, LocalDate to);
 }

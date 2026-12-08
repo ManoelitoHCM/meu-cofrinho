@@ -82,6 +82,11 @@ import { legalBackHref } from './legal-back';
           seu e-mail, compras, cartões, rendas ou as metas que você não dividiu. Desfazer o vínculo encerra isso na
           hora; os aportes que a outra pessoa já fez continuam na sua meta.
         </p>
+        <p>
+          Em "Enviar pelo WhatsApp", no fechamento do mês, o app monta um resumo só com totais (sem a lista de
+          compras) e entrega ao app que você escolher. O envio é seu: a mensagem passa a seguir as regras do WhatsApp
+          (ou do app escolhido), e não guardamos com quem você compartilhou.
+        </p>
 
         <h2>Cookies e dados no seu aparelho</h2>
         <p>

@@ -43,6 +43,16 @@ export const routes: Routes = [
         loadComponent: () => import('./features/home/home.page').then((m) => m.HomePage),
       },
       {
+        path: 'inicio/fechamento',
+        title: 'Fechamento do mês',
+        loadComponent: () => import('./features/report/monthly-report.page').then((m) => m.MonthlyReportPage),
+      },
+      {
+        path: 'inicio/fechamento/:month',
+        title: 'Fechamento do mês',
+        loadComponent: () => import('./features/report/monthly-report.page').then((m) => m.MonthlyReportPage),
+      },
+      {
         path: 'inicio/fatura/:cardId',
         title: 'Fatura',
         loadComponent: () => import('./features/invoices/invoice.page').then((m) => m.InvoicePage),

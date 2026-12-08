@@ -22,8 +22,8 @@ import {
 import { addIcons } from 'ionicons';
 import {
   calculatorOutline,
+  calendarOutline,
   cardOutline,
-  chevronForward,
   cloudOfflineOutline,
   personCircleOutline,
 } from 'ionicons/icons';
@@ -33,7 +33,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { BudgetBarComponent } from '../../core/ui/budget-bar.component';
 import { FeedbackService } from '../../core/ui/feedback.service';
 import { reloadAndWait } from '../../core/ui/reload';
-import { today } from '../../core/ui/dates';
+import { addMonths, currentMonth, today } from '../../core/ui/dates';
 import { StatementMonthPipe } from '../../core/ui/statement-month.pipe';
 import { cardToday, noRoomReason, rankCards } from '../cards/best-card';
 import { CardService } from '../cards/card.service';
@@ -42,12 +42,13 @@ import { INVOICE_STATUS } from '../invoices/invoice-labels';
 import { InvoiceService } from '../invoices/invoice.service';
 import { PurchaseCheckModal } from '../purchase-check/purchase-check.modal';
 import { PurchaseFormModal, PurchaseFormValue } from '../purchases/purchase-form.modal';
+import { monthOf } from '../report/report-text';
 
 /**
  * Início: a fatura em aberto de cada cartão, com o uso do teto. Tocar num cartão abre a fatura.
  * O ícone no topo abre o perfil (conta, cor, categorias, ajuda e sair). O atalho "Cabe no cartão?"
- * simula uma compra antes de comprar (D-199); com dois cartões ou mais, aparece qual é o melhor para
- * comprar hoje (D-200).
+ * simula uma compra antes de comprar (D-199), e o "Fechamento" mostra como foi o mês que acabou
+ * (D-202). Com dois cartões ou mais, aparece qual é o melhor para comprar hoje (D-200).
  * Recarrega ao voltar para a aba, porque compras lançadas em outra aba mudam os totais.
  */
 @Component({
@@ -108,13 +109,21 @@ import { PurchaseFormModal, PurchaseFormValue } from '../purchases/purchase-form
       font-weight: 700;
       letter-spacing: -0.02em;
     }
-    /* Atalho para a simulação, entre o resumo e as faturas. */
-    .shortcut .card-head {
-      padding-bottom: 16px;
+    /* Atalhos lado a lado, entre o resumo e as faturas. */
+    .shortcuts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 16px 16px 0;
     }
-    .shortcut .chevron {
-      margin-left: auto;
-      color: var(--ion-color-medium);
+    .shortcuts ion-card {
+      margin: 0;
+    }
+    .shortcuts .card-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      padding-bottom: 16px;
     }
     /* Melhor cartão para comprar hoje: um cartão por linha, o primeiro em destaque. */
     .best-row {
@@ -264,16 +273,26 @@ import { PurchaseFormModal, PurchaseFormValue } from '../purchases/purchase-form
           <ion-button routerLink="/cartoes">Cadastrar cartão</ion-button>
         </div>
       } @else {
-        <ion-card button class="shortcut" (click)="check()">
-          <div class="card-head">
-            <span class="card-icon"><ion-icon name="calculator-outline" aria-hidden="true" /></span>
-            <div>
-              <h2>Cabe no cartão?</h2>
-              <p>Simule uma compra parcelada antes de comprar</p>
+        <div class="shortcuts">
+          <ion-card button class="shortcut-check" (click)="check()">
+            <div class="card-head">
+              <span class="card-icon"><ion-icon name="calculator-outline" aria-hidden="true" /></span>
+              <div>
+                <h2>Cabe no cartão?</h2>
+                <p>Simule antes de comprar</p>
+              </div>
             </div>
-            <ion-icon class="chevron" name="chevron-forward" aria-hidden="true" />
-          </div>
-        </ion-card>
+          </ion-card>
+          <ion-card button class="shortcut-report" routerLink="/inicio/fechamento">
+            <div class="card-head">
+              <span class="card-icon"><ion-icon name="calendar-outline" aria-hidden="true" /></span>
+              <div>
+                <h2>Fechamento</h2>
+                <p>Como foi {{ lastMonth }}</p>
+              </div>
+            </div>
+          </ion-card>
+        </div>
 
         @if (ranking(); as ranking) {
           <p class="section-title">Melhor cartão para comprar hoje</p>
@@ -346,10 +365,12 @@ export class HomePage {
 
   protected readonly status = INVOICE_STATUS;
   protected readonly noRoomReason = noRoomReason;
+  /** O mês do fechamento: o que acabou ("novembro"). */
+  protected readonly lastMonth = monthOf(addMonths(currentMonth(), -1));
   protected readonly today = new Date();
 
   constructor() {
-    addIcons({ calculatorOutline, cardOutline, chevronForward, cloudOfflineOutline, personCircleOutline });
+    addIcons({ calculatorOutline, calendarOutline, cardOutline, cloudOfflineOutline, personCircleOutline });
   }
 
   /** Uma chamada por cartão, em paralelo. Poucos cartões: não vale um endpoint só para isso. */

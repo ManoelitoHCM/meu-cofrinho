@@ -20,6 +20,7 @@ API REST em JSON, versionada em `/api/v1`. Este documento explica as regras gera
 - [Categorias](#categorias)
 - [Compras](#compras)
 - [Faturas e projeção](#faturas-e-projeção)
+- [Fechamento do mês](#fechamento-do-mês)
 - [Contas fixas](#contas-fixas)
 - [Renda e planejamento](#renda-e-planejamento)
 - [Metas de viagem](#metas-de-viagem)
@@ -254,6 +255,40 @@ repete se precisar reenviar. A compra é criada uma vez só, e o reenvio devolve
 
 **Projeção:** para cada mês, `total`, `cardsTotal`, as contas pagas fora do cartão (`otherFixedExpenses`), o teto somado
 (`budget`) e o total de cada cartão (`cards`).
+
+## Fechamento do mês
+
+| Método | Rota | Resposta |
+| --- | --- | --- |
+| GET | `/reports/monthly?month=2026-11` | 200 `MonthlyReportResponse`. Sem `month`, o mês que acabou. Mês que ainda não começou: 422 |
+
+Os totais são os da projeção: as faturas que **fecham** no mês mais as contas pagas fora do cartão. Assim o fechamento,
+a projeção e o planejamento mostram o mesmo número para o mesmo mês (D-202).
+
+```json
+{
+  "month": "2026-11",
+  "total": 1600.00,
+  "previousTotal": 1200.00,
+  "cardsTotal": 600.00,
+  "otherFixedExpenses": 1000.00,
+  "cards": [
+    { "cardId": "…", "cardName": "Nubank", "total": 600.00, "budget": 400.00, "overBudget": true }
+  ],
+  "categories": [
+    { "categoryId": null, "categoryName": "Sem categoria", "total": 1300.00, "previousTotal": 1000.00 },
+    { "categoryId": "…", "categoryName": "Mercado", "total": 300.00, "previousTotal": 200.00 }
+  ],
+  "saved": 150.00,
+  "nextMonth": { "month": "2026-12", "total": 1200.00 }
+}
+```
+
+- **`previousTotal`:** o `total` do mês anterior, para comparar.
+- **`cards`:** a fatura de cada cartão que fechou no mês; `budget` é o teto (`null` sem teto).
+- **`categories`:** as do mês e as do anterior juntas (a que zerou aparece com `total` 0), do maior total para o menor.
+- **`saved`:** o que a pessoa guardou nas metas de viagem no mês (as dela e as divididas com ela).
+- **`nextMonth`:** o que já está comprometido no mês seguinte (parcelas e contas fixas).
 
 ## Contas fixas
 

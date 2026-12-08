@@ -1651,6 +1651,36 @@
         }
       }
     },
+    "/api/v1/reports/monthly": {
+      "get": {
+        "tags": [
+          "MonthlyReport"
+        ],
+        "operationId": "monthlyReportMonthly",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthlyReportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/planning": {
       "get": {
         "tags": [
@@ -3159,6 +3189,126 @@
           "size",
           "totalElements",
           "totalPages"
+        ]
+      },
+      "MonthlyReportResponse": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          },
+          "previousTotal": {
+            "type": "number"
+          },
+          "cardsTotal": {
+            "type": "number"
+          },
+          "otherFixedExpenses": {
+            "type": "number"
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportCard"
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportCategory"
+            }
+          },
+          "saved": {
+            "type": "number"
+          },
+          "nextMonth": {
+            "$ref": "#/components/schemas/ReportNextMonth"
+          }
+        },
+        "required": [
+          "cards",
+          "cardsTotal",
+          "categories",
+          "month",
+          "nextMonth",
+          "otherFixedExpenses",
+          "previousTotal",
+          "saved",
+          "total"
+        ]
+      },
+      "ReportCard": {
+        "type": "object",
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "cardName": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          },
+          "budget": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "overBudget": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "cardId",
+          "cardName",
+          "overBudget",
+          "total"
+        ]
+      },
+      "ReportCategory": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "categoryName": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          },
+          "previousTotal": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "categoryName",
+          "previousTotal",
+          "total"
+        ]
+      },
+      "ReportNextMonth": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "month",
+          "total"
         ]
       },
       "PageResponsePurchaseSummaryResponse": {

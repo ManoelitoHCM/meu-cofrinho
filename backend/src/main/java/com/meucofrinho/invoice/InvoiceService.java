@@ -57,7 +57,11 @@ class InvoiceService {
 
     /** Projeção de todos os cartões e contas fixas do usuário, do mês atual em diante. */
     ProjectionResponse projection(UUID userId, int months) {
-        YearMonth from = YearMonth.from(today());
+        return projection(userId, YearMonth.from(today()), months);
+    }
+
+    /** Os mesmos números a partir de qualquer mês: o fechamento do mês olha para trás (D-202). */
+    ProjectionResponse projection(UUID userId, YearMonth from, int months) {
         YearMonth to = from.plusMonths(months - 1L);
 
         List<Card> cards = cardService.listAll(userId);
@@ -86,11 +90,34 @@ class InvoiceService {
         for (Card card : cardService.listAll(userId)) {
             items.addAll(itemsOf(userId, card, card.billingCycle().statementMonthFor(today()), expenses));
         }
-        YearMonth thisMonth = YearMonth.from(today());
-        expenses.stream()
-                .filter(expense -> !expense.isChargedOnCard() && expense.occursIn(thisMonth))
-                .forEach(expense -> items.add(toItem(expense, expense.chargeDateIn(thisMonth))));
+        items.addAll(offCardItems(expenses, YearMonth.from(today())));
+        return new CategoryTotalsResponse(sum(items), byCategory(items));
+    }
 
+    /**
+     * Total de cada categoria num mês: a fatura que fecha no mês em cada cartão e as contas pagas fora
+     * do cartão no mês. São os lançamentos que a projeção soma para aquele mês (D-202).
+     */
+    List<CategoryTotal> categoryTotalsOf(UUID userId, YearMonth month) {
+        List<FixedExpense> expenses = fixedExpenseService.listAll(userId);
+        List<Item> items = new ArrayList<>();
+        for (Card card : cardService.listAll(userId)) {
+            items.addAll(itemsOf(userId, card, month, expenses));
+        }
+        items.addAll(offCardItems(expenses, month));
+        return byCategory(items);
+    }
+
+    /** Contas pagas fora do cartão (boleto, débito) que vencem no mês. */
+    private static List<Item> offCardItems(List<FixedExpense> expenses, YearMonth month) {
+        return expenses.stream()
+                .filter(expense -> !expense.isChargedOnCard() && expense.occursIn(month))
+                .map(expense -> toItem(expense, expense.chargeDateIn(month)))
+                .toList();
+    }
+
+    /** Soma por categoria, do maior total para o menor. */
+    private static List<CategoryTotal> byCategory(List<Item> items) {
         // HashMap aceita chave null: é o grupo "sem categoria".
         Map<UUID, BigDecimal> totals = new HashMap<>();
         Map<UUID, Integer> counts = new HashMap<>();
@@ -98,13 +125,11 @@ class InvoiceService {
             totals.merge(item.categoryId(), item.amount(), BigDecimal::add);
             counts.merge(item.categoryId(), 1, Integer::sum);
         }
-        List<CategoryTotal> categories = totals.entrySet().stream()
+        return totals.entrySet().stream()
                 .map(entry -> new CategoryTotal(entry.getKey(), MoneyUtils.normalize(entry.getValue()),
                         counts.get(entry.getKey())))
                 .sorted(Comparator.comparing(CategoryTotal::total).reversed())
                 .toList();
-
-        return new CategoryTotalsResponse(sum(items), categories);
     }
 
     private InvoiceResponse build(UUID userId, Card card, YearMonth month) {

@@ -117,6 +117,8 @@ export type { MfaDisable$Params as MfaDisable$Params } from './fn/mfa/mfa-disabl
 export { mfaDisable as mfaDisable } from './fn/mfa/mfa-disable';
 export type { UserMe$Params as UserMe$Params } from './fn/user/user-me';
 export { userMe as userMe } from './fn/user/user-me';
+export type { MonthlyReportMonthly$Params as MonthlyReportMonthly$Params } from './fn/monthly-report/monthly-report-monthly';
+export { monthlyReportMonthly as monthlyReportMonthly } from './fn/monthly-report/monthly-report-monthly';
 export type { InvoiceProjection$Params as InvoiceProjection$Params } from './fn/invoice/invoice-projection';
 export { invoiceProjection as invoiceProjection } from './fn/invoice/invoice-projection';
 export type { InvoiceCurrentCategories$Params as InvoiceCurrentCategories$Params } from './fn/invoice/invoice-current-categories';
