@@ -58,7 +58,7 @@ export function groupSecret(secret: string): string {
     h2 {
       margin: 20px 0 6px;
       font-size: 1rem;
-      font-weight: 700;
+      font-weight: 600;
     }
     p {
       margin: 0 0 12px;

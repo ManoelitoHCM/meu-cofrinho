@@ -83,12 +83,14 @@ const MONTH_FORMAT = /^\d{4}-(0[1-9]|1[0-2])$/;
       border-radius: var(--app-radius);
       background: var(--app-surface);
       box-shadow: var(--app-shadow);
-      border: 1px solid var(--app-border);
+      border: 1px solid var(--app-card-border);
     }
     .summary h2 {
       margin: 0;
+      font-family: var(--app-font-display);
       font-size: 1.4rem;
-      letter-spacing: -0.01em;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
     }
     .summary p {
       margin: 6px 0 0;

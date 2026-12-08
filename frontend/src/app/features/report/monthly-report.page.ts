@@ -81,7 +81,7 @@ const MONTH_FORMAT = /^\d{4}-(0[1-9]|1[0-2])$/;
       border-radius: var(--app-radius);
       background: var(--app-surface);
       box-shadow: var(--app-shadow);
-      border: 1px solid var(--app-border);
+      border: 1px solid var(--app-card-border);
     }
     .summary span {
       font-size: 0.85rem;
@@ -90,8 +90,9 @@ const MONTH_FORMAT = /^\d{4}-(0[1-9]|1[0-2])$/;
     .summary .total {
       margin: 2px 0 0;
       font-size: 2rem;
-      letter-spacing: -0.02em;
-      font-weight: 700;
+      font-family: var(--app-font-display);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
       color: var(--ion-text-color, #000);
     }
     .summary p {

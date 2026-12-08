@@ -1,9 +1,11 @@
-// Estilos globais. Os CSS do Ionic entram pelo angular.json (array "styles").
+// Estilos globais. Os CSS do Ionic e das fontes entram pelo angular.json (array "styles").
+// Visual "Cofrinho" (D-210): superfícies neutras, a cor só onde significa algo, números em
+// Bricolage Grotesque e a moeda dourada como assinatura.
 @use './theme/variables';
 
 // ---------- Superfícies ----------
 
-// Fundo das telas e dos modais. Cards e listas ficam em branco por cima (variables.scss).
+// Fundo das telas e dos modais. Cards e listas ficam na superfície por cima (variables.scss).
 ion-content {
   --background: var(--app-background);
 }
@@ -17,13 +19,16 @@ ion-toolbar {
   --border-width: 0;
 }
 ion-title {
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-family: var(--app-font-display);
+  font-size: 1.3rem;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 ion-tab-bar {
   --background: var(--app-surface);
   --border: 1px solid var(--app-border);
+  --color: var(--app-text-muted);
   height: 64px;
 }
 ion-tab-button {
@@ -32,36 +37,47 @@ ion-tab-button {
 }
 
 ion-card {
-  --color: var(--ion-text-color, #000);
+  --color: var(--ion-text-color);
   margin: 12px 16px;
   border-radius: var(--app-radius);
   box-shadow: var(--app-shadow);
-  border: 1px solid var(--app-border);
+  border: 1px solid var(--app-card-border);
 }
 
-// Listas "inset": cartão branco arredondado sobre o fundo. Seletor com as classes de modo
+// Listas "inset": cartão arredondado sobre o fundo. Seletor com as classes de modo
 // (.list-md / .list-ios) para ganhar da regra do próprio Ionic, que usa canto de 2px.
 ion-list.list-md.list-inset,
 ion-list.list-ios.list-inset {
   margin: 12px 16px;
   border-radius: var(--app-radius);
   box-shadow: var(--app-shadow);
-  border: 1px solid var(--app-border);
+  border: 1px solid var(--app-card-border);
   padding-block: 0;
   overflow: hidden;
 }
-// Ícone no início do item vira um "ladrilho" com fundo suave da própria cor do ícone
-// (color="primary" → verde, color="danger" → vermelho). --ion-color-base-rgb vem da classe ion-color-*.
+ion-item {
+  --border-color: var(--app-border);
+}
+// Ícone no início do item: traço simples na cor do texto apagado, sem ladrilho colorido. Só o
+// vermelho das ações destrutivas (color="danger") continua, porque ali a cor avisa.
 ion-item > ion-icon[slot='start'] {
   margin-inline-end: 16px;
-  padding: 9px;
-  font-size: 20px;
-  border-radius: 12px;
-  background: rgba(var(--ion-color-base-rgb, var(--ion-color-primary-rgb)), 0.12);
+  font-size: 22px;
+}
+ion-item > ion-icon[slot='start']:not(.ion-color-danger) {
+  --ion-color-base: var(--app-text-muted) !important;
+  color: var(--app-text-muted);
 }
 
 ion-list-header {
-  font-weight: 600;
+  font-weight: 500;
+}
+
+// Valor no fim de um item (Renda R$ 7.200,00): é o conteúdo da linha, não uma nota, então fica na
+// cor e no tamanho do texto. As linhas de detalhe (.split, recuadas) continuam apagadas.
+ion-item:not(.split) > ion-note.money[slot='end'] {
+  font-size: 0.95rem;
+  color: var(--ion-text-color);
 }
 
 // Lista dentro de um card/acordeão não vira outro card.
@@ -79,7 +95,7 @@ ion-button {
   --box-shadow: none;
   text-transform: none;
   letter-spacing: 0;
-  font-weight: 600;
+  font-weight: 500;
 }
 ion-button[size='default'],
 ion-button:not([size]) {
@@ -90,27 +106,44 @@ ion-back-button {
   text-transform: none;
 }
 
-// Ação principal do cabeçalho (Salvar, +) na cor da marca.
+// Ação principal do cabeçalho (Salvar, +) na cor da marca. Os outros ícones (ordenar, importar,
+// perfil) ficam neutros: com três ícones coloridos lado a lado, a cor deixa de apontar a ação.
 :root ion-toolbar ion-buttons[slot='end'] ion-button {
   --color: var(--ion-color-primary);
 }
+:root ion-toolbar ion-buttons[slot='end'] ion-button:has(> ion-icon[slot='icon-only']:not([name='add'])) {
+  --color: var(--ion-color-medium);
+}
 
 ion-fab-button {
-  --border-radius: 18px;
-  --box-shadow: 0 4px 14px rgba(var(--ion-color-primary-rgb), 0.35);
+  --border-radius: 16px;
+  --box-shadow: 0 4px 12px rgba(17, 24, 39, 0.16);
 }
 
+// Abas internas (Orçamento · Viagens · Casal) sem CAIXA ALTA.
+ion-segment {
+  --background: var(--app-surface);
+}
+ion-segment-button {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+  min-height: 44px;
+}
+
+// Selos discretos: texto pequeno num retângulo de canto curto, não uma pílula colorida.
 ion-badge {
-  --padding-start: 8px;
-  --padding-end: 8px;
-  --padding-top: 4px;
-  --padding-bottom: 4px;
-  border-radius: 999px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  --padding-start: 6px;
+  --padding-end: 6px;
+  --padding-top: 3px;
+  --padding-bottom: 3px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
-// Campos com contorno: fundo branco e cantos arredondados. O ":root" dá a especificidade
+// Campos com contorno: fundo da superfície e cantos arredondados. O ":root" dá a especificidade
 // necessária para ganhar da regra do Ionic (.input-fill-outline.sc-ion-input-md-h).
 :root ion-input.input-fill-outline,
 :root ion-select.select-fill-outline,
@@ -122,10 +155,6 @@ ion-badge {
   --highlight-color-valid: var(--ion-color-primary);
 }
 
-ion-segment {
-  --background: var(--app-surface);
-}
-
 ion-skeleton-text {
   border-radius: 6px;
 }
@@ -135,6 +164,35 @@ ion-skeleton-text {
 // Valores monetários alinhados pela casa decimal em listas e tabelas.
 .money {
   font-variant-numeric: tabular-nums;
+}
+
+// Número em destaque (total da fatura, do mês): a fonte de títulos, peso 500, algarismos alinhados.
+.figure {
+  font-family: var(--app-font-display);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+// Título de seção dentro da tela ("Faturas do mês"): frase normal, sem caixa alta.
+.section-title {
+  margin: 24px 20px 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ion-color-medium);
+}
+
+// A moeda do ícone: ao lado de "quanto ainda cabe" e do que vai para o cofrinho. Decorativa
+// (use aria-hidden="true"); o texto ao lado diz o que ela marca.
+.coin {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--app-coin);
+  box-shadow: inset 0 0 0 2px var(--app-coin-ring);
+  vertical-align: baseline;
 }
 
 // Estado vazio ou de erro: ícone, texto e ação centralizados.
@@ -149,8 +207,7 @@ ion-skeleton-text {
 
   ion-icon {
     font-size: 48px;
-    color: var(--ion-color-primary);
-    opacity: 0.8;
+    color: var(--app-text-muted);
   }
   p {
     margin: 0 0 8px;

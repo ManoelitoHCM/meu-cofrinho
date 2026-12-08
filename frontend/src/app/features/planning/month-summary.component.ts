@@ -15,8 +15,9 @@ import { HEALTH_COLORS, monthHealth, toSave, travelBeyondGoal, travelGoalsIn } f
   imports: [CurrencyPipe, IonList, IonListHeader, IonItem, IonLabel, IonNote, IonText],
   styles: `
     .free {
-      font-size: 1.25rem;
-      font-weight: 600;
+      font-family: var(--app-font-display);
+      font-size: 1.4rem;
+      font-weight: 500;
     }
     .message {
       margin: 0 0 8px;

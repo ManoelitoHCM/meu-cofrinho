@@ -69,7 +69,7 @@ import { InvoiceService } from './invoice.service';
       border-radius: var(--app-radius);
       background: var(--app-surface);
       box-shadow: var(--app-shadow);
-      border: 1px solid var(--app-border);
+      border: 1px solid var(--app-card-border);
     }
     .summary p {
       margin: 4px 0 12px;
@@ -78,8 +78,9 @@ import { InvoiceService } from './invoice.service';
     .summary p.total {
       margin: 0;
       font-size: 2rem;
-      letter-spacing: -0.02em;
-      font-weight: 700;
+      font-family: var(--app-font-display);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
       color: var(--ion-text-color, #000);
     }
   `,

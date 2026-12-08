@@ -71,7 +71,9 @@ import { TravelGoalService } from './travel-goal.service';
     }
     .hero .saved {
       font-size: 2rem;
-      font-weight: 700;
+      font-family: var(--app-font-display);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
       margin: 0;
     }
     .hero p {

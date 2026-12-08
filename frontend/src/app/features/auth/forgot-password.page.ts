@@ -24,7 +24,7 @@ import { CONTACT_EMAIL } from '../../core/contact';
       border-radius: var(--app-radius);
       background: var(--app-surface);
       box-shadow: var(--app-shadow);
-      border: 1px solid var(--app-border);
+      border: 1px solid var(--app-card-border);
       text-align: start;
     }
     .sent p {
