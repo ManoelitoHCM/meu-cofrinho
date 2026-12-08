@@ -30,7 +30,7 @@ import {
   RefresherCustomEvent,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, swapVertical } from 'ionicons/icons';
+import { add, calculatorOutline, swapVertical } from 'ionicons/icons';
 
 import { PurchaseSummaryResponse } from '../../core/api/generated/models';
 import { problemMessage } from '../../core/api/problem-message';
@@ -38,8 +38,9 @@ import { FeedbackService } from '../../core/ui/feedback.service';
 import { CardService } from '../cards/card.service';
 import { CategoryService } from '../categories/category.service';
 import { InvoiceService } from '../invoices/invoice.service';
+import { PurchaseCheckModal } from '../purchase-check/purchase-check.modal';
 import { CategoryTotalsComponent } from './category-totals.component';
-import { PurchaseFormModal } from './purchase-form.modal';
+import { PurchaseFormModal, PurchaseFormValue } from './purchase-form.modal';
 import { PurchaseService, PurchaseSort, WITHOUT_CATEGORY } from './purchase.service';
 
 type Status = 'loading' | 'ready' | 'error';
@@ -120,13 +121,16 @@ const SORT_LABELS: Record<PurchaseSort, string> = {
     <ion-header>
       <ion-toolbar>
         <ion-title>Compras</ion-title>
-        @if (view() === 'list') {
-          <ion-buttons slot="end">
+        <ion-buttons slot="end">
+          <ion-button (click)="check()" aria-label="Cabe no cartão?">
+            <ion-icon slot="icon-only" name="calculator-outline" />
+          </ion-button>
+          @if (view() === 'list') {
             <ion-button (click)="chooseSort()" aria-label="Ordenar">
               <ion-icon slot="icon-only" name="swap-vertical" />
             </ion-button>
-          </ion-buttons>
-        }
+          }
+        </ion-buttons>
       </ion-toolbar>
       <ion-toolbar>
         <ion-segment [value]="view()" (ionChange)="showView($event.detail.value)">
@@ -313,7 +317,7 @@ export class PurchasesPage {
   private page = 0;
 
   constructor() {
-    addIcons({ add, swapVertical });
+    addIcons({ add, calculatorOutline, swapVertical });
     void this.loadFirstPage();
   }
 
@@ -425,11 +429,15 @@ export class PurchasesPage {
     await this.loadFirstPage();
   }
 
-  protected async open(purchase?: PurchaseSummaryResponse): Promise<void> {
+  protected async open(
+    purchase?: PurchaseSummaryResponse,
+    draft?: Partial<PurchaseFormValue>,
+  ): Promise<void> {
     const modal = await this.modals.create({
       component: PurchaseFormModal,
       componentProps: {
         purchase,
+        draft,
         cards: this.cards.value() ?? [],
         categories: this.categories.value() ?? [],
       },
@@ -440,6 +448,19 @@ export class PurchasesPage {
       await this.feedback.success(role === 'saved' ? 'Compra salva.' : 'Compra apagada.');
       this.categoryTotals.reload();
       await this.loadFirstPage();
+    }
+  }
+
+  /** "Cabe no cartão?" (D-199): simula antes; se a pessoa decidir, abre o formulário já preenchido. */
+  protected async check(): Promise<void> {
+    const modal = await this.modals.create({
+      component: PurchaseCheckModal,
+      componentProps: { cards: this.cards.value() ?? [] },
+    });
+    await modal.present();
+    const { data, role } = await modal.onDidDismiss<Partial<PurchaseFormValue>>();
+    if (role === 'register') {
+      await this.open(undefined, data);
     }
   }
 }

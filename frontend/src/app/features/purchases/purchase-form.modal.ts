@@ -230,6 +230,8 @@ export class PurchaseFormModal implements OnInit {
   /** Cartões e categorias vêm da tela de compras, que já os carregou. */
   readonly cards = input.required<CardResponse[]>();
   readonly categories = input<CategoryResponse[]>([]);
+  /** Valores para começar uma compra nova (vindos do "Cabe no cartão?", D-199). */
+  readonly draft = input<Partial<PurchaseFormValue>>();
 
   private readonly purchases = inject(PurchaseService);
   private readonly modalController = inject(ModalController);
@@ -274,6 +276,8 @@ export class PurchaseFormModal implements OnInit {
         cardId: purchase.cardId,
         categoryId: purchase.categoryId ?? null,
       });
+    } else if (this.draft()) {
+      this.form.patchValue(this.draft()!);
     } else if (this.cards().length === 1) {
       // Um cartão só: já vem escolhido.
       this.form.controls.cardId.setValue(this.cards()[0].id);

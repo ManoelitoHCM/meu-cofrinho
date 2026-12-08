@@ -16,23 +16,35 @@ import {
   IonText,
   IonTitle,
   IonToolbar,
+  ModalController,
   RefresherCustomEvent,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { cardOutline, cloudOfflineOutline, personCircleOutline } from 'ionicons/icons';
+import {
+  calculatorOutline,
+  cardOutline,
+  chevronForward,
+  cloudOfflineOutline,
+  personCircleOutline,
+} from 'ionicons/icons';
 
 import { problemMessage } from '../../core/api/problem-message';
 import { AuthService } from '../../core/auth/auth.service';
 import { BudgetBarComponent } from '../../core/ui/budget-bar.component';
+import { FeedbackService } from '../../core/ui/feedback.service';
 import { reloadAndWait } from '../../core/ui/reload';
 import { StatementMonthPipe } from '../../core/ui/statement-month.pipe';
 import { CardService } from '../cards/card.service';
+import { CategoryService } from '../categories/category.service';
 import { INVOICE_STATUS } from '../invoices/invoice-labels';
 import { InvoiceService } from '../invoices/invoice.service';
+import { PurchaseCheckModal } from '../purchase-check/purchase-check.modal';
+import { PurchaseFormModal, PurchaseFormValue } from '../purchases/purchase-form.modal';
 
 /**
  * Início: a fatura em aberto de cada cartão, com o uso do teto. Tocar num cartão abre a fatura.
- * O ícone no topo abre o perfil (conta, cor, categorias, ajuda e sair).
+ * O ícone no topo abre o perfil (conta, cor, categorias, ajuda e sair). O atalho "Cabe no cartão?"
+ * simula uma compra antes de comprar (D-199).
  * Recarrega ao voltar para a aba, porque compras lançadas em outra aba mudam os totais.
  */
 @Component({
@@ -92,6 +104,14 @@ import { InvoiceService } from '../invoices/invoice.service';
       font-size: 2rem;
       font-weight: 700;
       letter-spacing: -0.02em;
+    }
+    /* Atalho para a simulação, entre o resumo e as faturas. */
+    .shortcut .card-head {
+      padding-bottom: 16px;
+    }
+    .shortcut .chevron {
+      margin-left: auto;
+      color: var(--ion-color-medium);
     }
     .section-title {
       margin: 20px 20px 0;
@@ -206,6 +226,17 @@ import { InvoiceService } from '../invoices/invoice.service';
           <ion-button routerLink="/cartoes">Cadastrar cartão</ion-button>
         </div>
       } @else {
+        <ion-card button class="shortcut" (click)="check()">
+          <div class="card-head">
+            <span class="card-icon"><ion-icon name="calculator-outline" aria-hidden="true" /></span>
+            <div>
+              <h2>Cabe no cartão?</h2>
+              <p>Simule uma compra parcelada antes de comprar</p>
+            </div>
+            <ion-icon class="chevron" name="chevron-forward" aria-hidden="true" />
+          </div>
+        </ion-card>
+
         <p class="section-title">Faturas do mês</p>
         @for (invoice of invoices.value(); track invoice.cardId) {
           <ion-card button [routerLink]="['/inicio/fatura', invoice.cardId]">
@@ -240,8 +271,11 @@ import { InvoiceService } from '../invoices/invoice.service';
 })
 export class HomePage {
   private readonly cards = inject(CardService);
+  private readonly categories = inject(CategoryService);
   private readonly invoiceService = inject(InvoiceService);
   private readonly auth = inject(AuthService);
+  private readonly modals = inject(ModalController);
+  private readonly feedback = inject(FeedbackService);
   private readonly injector = inject(Injector);
   private visited = false;
 
@@ -249,7 +283,7 @@ export class HomePage {
   protected readonly today = new Date();
 
   constructor() {
-    addIcons({ cardOutline, cloudOfflineOutline, personCircleOutline });
+    addIcons({ calculatorOutline, cardOutline, chevronForward, cloudOfflineOutline, personCircleOutline });
   }
 
   /** Uma chamada por cartão, em paralelo. Poucos cartões: não vale um endpoint só para isso. */
@@ -281,5 +315,32 @@ export class HomePage {
   protected async refresh(event: RefresherCustomEvent): Promise<void> {
     await reloadAndWait(this.invoices, this.injector);
     await event.target.complete();
+  }
+
+  /** "Cabe no cartão?" (D-199). Se a pessoa decidir comprar, lança a compra daqui mesmo. */
+  protected async check(): Promise<void> {
+    let cards;
+    let categories;
+    try {
+      [cards, categories] = await Promise.all([this.cards.list(), this.categories.list()]);
+    } catch (error) {
+      await this.feedback.error(error);
+      return;
+    }
+    const checkModal = await this.modals.create({ component: PurchaseCheckModal, componentProps: { cards } });
+    await checkModal.present();
+    const { data, role } = await checkModal.onDidDismiss<Partial<PurchaseFormValue>>();
+    if (role !== 'register') {
+      return;
+    }
+    const formModal = await this.modals.create({
+      component: PurchaseFormModal,
+      componentProps: { cards, categories, draft: data },
+    });
+    await formModal.present();
+    if ((await formModal.onDidDismiss()).role === 'saved') {
+      await this.feedback.success('Compra salva.');
+      this.invoices.reload();
+    }
   }
 }
