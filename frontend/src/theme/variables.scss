@@ -68,7 +68,8 @@ $default-accent: 'green';
   --app-background: #f5f7fa;
   --app-surface: #ffffff;
   --app-raised: #eceff4;
-  --app-text-muted: #6b7487;
+  // 4,6:1 ou mais sobre o fundo, a superfície e a superfície elevada (WCAG 1.4.3, D-219).
+  --app-text-muted: #626b7d;
   --app-border: rgba(17, 24, 39, 0.08);
   // No claro, o card se separa do fundo pela sombra; no escuro, por uma linha fina.
   --app-card-border: transparent;

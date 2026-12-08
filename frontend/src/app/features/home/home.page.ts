@@ -339,7 +339,7 @@ import { monthOf } from '../report/report-text';
         </ion-title>
         <ion-buttons slot="end">
           <ion-button routerLink="/inicio/perfil" aria-label="Perfil e ajustes">
-            <ion-icon slot="icon-only" name="person-circle-outline" />
+            <ion-icon slot="icon-only" name="person-circle-outline" aria-hidden="true" />
           </ion-button>
         </ion-buttons>
       </ion-toolbar>

@@ -1,5 +1,10 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+
 import { DefaultCategoryResponse } from '../../core/api/generated/models';
-import { toRegisterRequest, toggled } from './register.page';
+import { AuthService } from '../../core/auth/auth.service';
+import { CategoryService } from '../categories/category.service';
+import { RegisterPage, toRegisterRequest, toggled } from './register.page';
 
 describe('toggled', () => {
   it('should add a missing key and remove a present one, always returning a new set', () => {
@@ -34,5 +39,41 @@ describe('toRegisterRequest', () => {
   it('should send an empty list when nothing was chosen or the catalog did not load', () => {
     expect(toRegisterRequest(form, new Set(), catalog).categories).toEqual([]);
     expect(toRegisterRequest(form, new Set(['RENT'] as const), []).categories).toEqual([]);
+  });
+});
+
+/** As categorias são chips: precisam funcionar também pelo teclado (WCAG 2.1.1, D-219). */
+describe('RegisterPage categories', () => {
+  async function render() {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: {} },
+        {
+          provide: CategoryService,
+          useValue: { defaults: () => Promise.resolve([{ key: 'RENT', name: 'Aluguel', color: '#795548' }]) },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(RegisterPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return { fixture, chip: fixture.nativeElement.querySelector('ion-chip') as HTMLElement };
+  }
+
+  it('should be reachable with Tab and toggle with Enter and Space', async () => {
+    const { fixture, chip } = await render();
+    expect(chip.getAttribute('tabindex')).toBe('0');
+
+    chip.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    fixture.detectChanges();
+    expect(chip.getAttribute('aria-pressed')).toBe('true');
+
+    const space = new KeyboardEvent('keydown', { key: ' ', cancelable: true });
+    chip.dispatchEvent(space);
+    fixture.detectChanges();
+    expect(chip.getAttribute('aria-pressed')).toBe('false');
+    expect(space.defaultPrevented).toBe(true);
   });
 });

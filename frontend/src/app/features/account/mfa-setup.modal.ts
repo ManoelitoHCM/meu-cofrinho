@@ -138,7 +138,7 @@ export function groupSecret(secret: string): string {
           <div class="secret">
             <span>{{ group(key.secret) }}</span>
             <ion-button fill="clear" size="small" (click)="copy(key.secret, 'Chave copiada.')" aria-label="Copiar chave">
-              <ion-icon slot="icon-only" name="copy-outline" />
+              <ion-icon slot="icon-only" name="copy-outline" aria-hidden="true" />
             </ion-button>
           </div>
 

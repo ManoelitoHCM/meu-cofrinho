@@ -7,7 +7,7 @@ import { legalBackHref } from './legal-back';
 
 /**
  * Política de privacidade (LGPD, Lei 13.709/2018). Pública: a Play Store exige o link, e quem
- * vai criar a conta precisa poder ler antes. Descreve só o que o app faz de verdade.
+ * vai criar a conta precisa poder ler antes. Descreve só o que o app faz de verdade (D-186, D-218).
  */
 @Component({
   selector: 'app-privacy',
@@ -29,15 +29,33 @@ import { legalBackHref } from './legal-back';
         <p class="updated">Atualizada em {{ updatedAt }}.</p>
 
         <p>
-          O Meu Cofrinho ajuda você a controlar os gastos no cartão de crédito. Esta política explica,
-          sem juridiquês, quais dados o app guarda, para quê e como você controla tudo isso. O responsável
-          pelos dados (controlador, na LGPD) é {{ responsible }}, que você encontra em
-          <a [href]="'mailto:' + email">{{ email }}</a>. Esse e-mail também é o canal do encarregado de dados.
+          O Meu Cofrinho ajuda você a controlar os gastos no cartão de crédito. Esta política explica quais dados o
+          app guarda, para quê, com quem eles ficam e como você controla tudo isso, como pede a Lei Geral de Proteção
+          de Dados (LGPD, Lei 13.709/2018).
+        </p>
+
+        <h2>Em poucas palavras</h2>
+        <ul>
+          <li>Guardamos o que você digita para o app funcionar e o necessário para proteger a sua conta.</li>
+          <li>Não pedimos número de cartão nem senha de banco, e o app não se conecta ao seu banco.</li>
+          <li>Não vendemos seus dados, não mostramos anúncios e não usamos ferramentas de rastreamento.</li>
+          <li>Os dados da sua conta ficam em servidores no Brasil.</li>
+          <li>Você baixa uma cópia de tudo ou exclui a conta no próprio app, quando quiser.</li>
+        </ul>
+
+        <h2>Quem cuida dos seus dados</h2>
+        <p>
+          O responsável pelos dados (o controlador, na LGPD) é {{ responsible }}, pessoa física que desenvolve e mantém
+          o app. Ele também faz o papel de encarregado, quem atende você e a Autoridade Nacional de Proteção de Dados
+          (ANPD): qualquer assunto sobre os seus dados vai para <a [href]="'mailto:' + email">{{ email }}</a>.
         </p>
 
         <h2>Quais dados guardamos</h2>
         <ul>
-          <li><strong>Cadastro:</strong> nome e e-mail. A senha nunca é guardada: só um resumo cifrado (hash bcrypt) que não dá para reverter.</li>
+          <li>
+            <strong>Cadastro:</strong> nome e e-mail. A senha nunca é guardada: só um resumo cifrado (hash bcrypt) que
+            não dá para reverter.
+          </li>
           <li>
             <strong>O que você digita no app:</strong> cartões (apelido, bandeira, limite, teto, dias de fechamento e
             vencimento), compras, parcelas, contas fixas e categorias.
@@ -60,27 +78,52 @@ import { legalBackHref } from './legal-back';
             <strong>Senha nova, se você pedir:</strong> um resumo (hash) do link enviado ao seu e-mail. O link vale 30
             minutos e uma vez só; depois disso é apagado.
           </li>
-          <li><strong>Verificação em duas etapas, se você ativar:</strong> a chave do app autenticador, cifrada, e os códigos de recuperação, só em hash.</li>
-          <li><strong>Registros técnicos:</strong> endereço IP, data, hora e endereço das chamadas ao servidor, para proteger a conta contra ataques. Ficam guardados por 30 dias.</li>
-        </ul>
-
-        <h2>Para que usamos</h2>
-        <ul>
-          <li>Para o app funcionar: mostrar faturas, parcelas, tetos e a projeção dos próximos meses.</li>
-          <li>Para proteger sua conta: limitar tentativas de login, detectar sessão roubada e investigar abusos.</li>
-          <li>Para enviar ao seu e-mail o link de senha nova, só quando você pedir em "Esqueci minha senha".</li>
+          <li>
+            <strong>Verificação em duas etapas, se você ativar:</strong> a chave do app autenticador, cifrada, e os
+            códigos de recuperação, só em hash.
+          </li>
+          <li>
+            <strong>Registros de segurança:</strong> data e hora de eventos da conta (criação, login, troca de senha ou
+            de e-mail, verificação em duas etapas, exclusão), ligados ao número interno da conta, e as tentativas
+            bloqueadas, com o e-mail mascarado. O endereço IP só fica registrado quando alguém passa do limite de
+            tentativas de login ou de cadastro; fora isso, ele serve na hora para contar as tentativas e não é gravado.
+          </li>
         </ul>
         <p>
-          Não vendemos seus dados, não usamos para publicidade e não montamos perfil para terceiros.
-          As bases legais são a execução do contrato de uso do app (art. 7º, V, da LGPD) e, para os registros
-          de segurança, o legítimo interesse (art. 7º, IX).
+          Não pedimos dados sensíveis, como saúde, religião ou origem racial. Os campos de texto livre, como a descrição
+          de uma compra ou o nome de uma categoria, são seus: evite escrever neles esse tipo de informação.
+        </p>
+
+        <h2>Para que usamos, e com que base legal</h2>
+        <ul>
+          <li>
+            <strong>Para o app funcionar</strong> (execução do contrato, art. 7º, V, da LGPD): mostrar faturas,
+            parcelas, tetos e a projeção, calcular o planejamento, mostrar à pessoa vinculada a você o que você escolheu
+            compartilhar e enviar o link de senha nova quando você pede.
+          </li>
+          <li>
+            <strong>Para proteger a sua conta e o serviço</strong> (legítimo interesse, art. 7º, IX): limitar
+            tentativas de login, detectar sessão roubada e investigar abusos. Você pode se opor a esse uso, mas sem ele
+            não conseguimos manter a conta segura.
+          </li>
+        </ul>
+        <p>
+          Não vendemos seus dados, não os usamos para publicidade e não montamos perfil para terceiros. Os cálculos do
+          app (fatura, projeção, "Cabe no cartão?" e o líquido estimado do salário) aparecem só para você: nenhum deles
+          decide algo sobre você nem é enviado a ninguém.
         </p>
 
         <h2>Com quem os dados ficam</h2>
         <p>
-          Só com os serviços que fazem o app funcionar: o servidor da API e o banco de dados ficam no Microsoft Azure
-          (região Brasil Sul, em São Paulo), e o site é entregue pelo Firebase Hosting, do Google. Esses provedores podem manter servidores fora do Brasil.
-          Eles só guardam e transmitem os dados; não podem usá-los para outros fins.
+          Os dados da sua conta, inclusive as cópias de segurança, ficam no Microsoft Azure, na região Brasil Sul (São
+          Paulo). O site e os arquivos do app são entregues pelo Firebase Hosting, do Google, por uma rede de servidores
+          espalhada pelo mundo: por ela passa o pedido de cada página (o endereço IP e dados técnicos do navegador), não
+          os dados da sua conta. Essa transferência internacional é necessária para entregar o serviço que você pediu
+          (art. 33, IX, da LGPD).
+        </p>
+        <p>
+          Microsoft e Google atuam como operadores: só guardam e transmitem os dados, seguem contratos de proteção de
+          dados e não podem usá-los para fins próprios.
         </p>
         <p>
           No casal, a outra pessoa vê só o seu nome e, se você ligar essa opção, o total do seu mês. Se você dividir
@@ -107,54 +150,92 @@ import { legalBackHref } from './legal-back';
 
         <h2>Cookies e dados no seu aparelho</h2>
         <p>
-          O app não usa cookies, ferramentas de análise nem de publicidade. No aparelho ficam só a sua sessão
-          (no Android, cifrada com uma chave protegida pelo sistema), a cor que você escolheu para o app e, se você
-          ligar os lembretes, quais avisos quer receber. Os lembretes são agendados no próprio celular, sem passar
-          pelos nossos servidores, e não mostram valores. Como são necessários para o app funcionar, não pedimos
-          consentimento para eles.
+          O app não usa cookies, ferramentas de análise nem de publicidade. No seu aparelho ficam só as informações de
+          que ele precisa para funcionar:
+        </p>
+        <ul>
+          <li>
+            a sua sessão, para você não precisar entrar a cada visita: no navegador, no armazenamento local; no
+            Android, cifrada com uma chave protegida pelo sistema. Ela expira em até 30 dias, ou quando você sai;
+          </li>
+          <li>a cor que você escolheu para o app;</li>
+          <li>
+            se você ligar os lembretes, quais avisos quer receber. Eles são agendados no próprio celular, sem passar
+            pelos nossos servidores, e não mostram valores;
+          </li>
+          <li>
+            no site, uma cópia dos arquivos do app (o service worker), para abrir mais rápido e avisar quando há versão
+            nova. Nenhum dado seu entra nela.
+          </li>
+        </ul>
+        <p>
+          O site só carrega scripts e fontes servidos por ele mesmo (as fontes não vêm do Google Fonts), e a política de
+          segurança do navegador (CSP) bloqueia qualquer outro. Como tudo acima é estritamente necessário para o serviço
+          que você pediu, não há aviso de consentimento de cookies. Se um dia o app usar algo que não seja necessário,
+          como medir o uso ou mostrar anúncios, vamos pedir a sua permissão antes.
         </p>
 
         <h2>Segurança</h2>
         <p>
           Toda comunicação é cifrada (HTTPS). A sessão expira sozinha em até 30 dias, o login tem limite de tentativas
           e você pode ativar a verificação em duas etapas em Perfil › Conta e segurança. Criar uma senha nova pelo
-          link do e-mail tira todos os aparelhos da conta e não desliga a verificação em duas etapas. Fazemos cópias de segurança
-          diárias, com acesso restrito.
+          link do e-mail tira todos os aparelhos da conta e não desliga a verificação em duas etapas. O banco tem
+          cópias de segurança diárias, cifradas e com acesso restrito.
+        </p>
+        <p>
+          Se acontecer um incidente de segurança que possa trazer risco ou dano relevante a você, avisamos você e a
+          ANPD, como manda a LGPD (art. 48).
         </p>
 
         <h2>Por quanto tempo</h2>
-        <p>
-          Enquanto sua conta existir. Ao excluí-la, os dados saem do banco na hora; as cópias de segurança
-          são apagadas automaticamente em até 30 dias.
-        </p>
+        <ul>
+          <li><strong>Seus dados:</strong> enquanto a conta existir. Ao excluí-la, eles saem do banco na hora.</li>
+          <li>
+            <strong>Cópias de segurança do banco:</strong> são substituídas automaticamente em até 7 dias. Nesse
+            período, só servem para recuperar o serviço depois de uma falha.
+          </li>
+          <li><strong>Registros de segurança:</strong> 30 dias.</li>
+        </ul>
 
         <h2>Seus direitos</h2>
         <p>Pela LGPD (art. 18), você pode, a qualquer momento:</p>
         <ul>
           <li>
-            saber quais dados temos e receber uma cópia deles: em
-            <a routerLink="/inicio/perfil/conta">Perfil › Conta e segurança › Baixar meus dados</a>, em planilhas;
+            confirmar que temos dados seus e acessá-los: em
+            <a routerLink="/inicio/perfil/conta">Perfil › Conta e segurança › Baixar meus dados</a>, na hora, em
+            planilhas;
+          </li>
+          <li>
+            levar seus dados para outro serviço (portabilidade): as mesmas planilhas, em formato aberto (CSV), abrem em
+            qualquer programa;
           </li>
           <li>corrigir seus dados: nome, e-mail e senha em Perfil › Conta e segurança; o resto, na própria tela de cada um;</li>
           <li>
             excluir a conta e todos os dados: em <a routerLink="/inicio/perfil/conta">Perfil › Conta e segurança › Excluir conta</a>,
             ou pedindo por e-mail;
           </li>
-          <li>saber com quem os dados são compartilhados.</li>
+          <li>
+            desfazer o que você escolheu compartilhar: o vínculo do casal, o total do mês e a divisão pela renda se
+            desligam quando você quiser;
+          </li>
+          <li>saber com quem os dados são compartilhados: está na seção "Com quem os dados ficam";</li>
+          <li>opor-se ao uso por legítimo interesse e pedir que apaguemos dados desnecessários ou excessivos.</li>
         </ul>
         <p>
           Para pedir qualquer um desses, escreva para <a [href]="'mailto:' + email">{{ email }}</a>.
-          Respondemos em até 15 dias. Se não ficar satisfeito, você pode reclamar à Autoridade Nacional de Proteção
-          de Dados (ANPD).
+          Respondemos em até 15 dias (art. 19). Se não ficar satisfeito, você pode reclamar à ANPD.
         </p>
 
         <h2>Idade mínima</h2>
-        <p>O Meu Cofrinho é para maiores de 18 anos.</p>
+        <p>
+          O Meu Cofrinho é para maiores de 18 anos. Se soubermos de uma conta de alguém mais novo, ela é excluída.
+        </p>
 
         <h2>Mudanças nesta política</h2>
         <p>
-          Se esta política mudar, avisamos no app antes de a mudança valer. Leia também os
-          <a routerLink="/termos">Termos de uso</a>.
+          Se mudarmos algo importante, como um dado novo, uma finalidade nova ou um serviço novo que receba seus dados,
+          avisamos no app antes de a mudança valer. A data no alto desta página mostra a versão em vigor. Leia também
+          os <a routerLink="/termos">Termos de uso</a>.
         </p>
       </article>
     </ion-content>

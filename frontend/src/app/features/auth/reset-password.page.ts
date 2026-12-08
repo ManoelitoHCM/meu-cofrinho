@@ -1,15 +1,9 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import {
-  IonButton,
-  IonContent,
-  IonInput,
-  IonInputPasswordToggle,
-  IonSpinner,
-  IonText,
-} from '@ionic/angular';
+import { IonButton, IonContent, IonInput, IonSpinner, IonText } from '@ionic/angular';
 
+import { PasswordToggleComponent } from '../../core/ui/password-toggle.component';
 import { Api } from '../../core/api/generated/api';
 import { passwordResetConfirm } from '../../core/api/generated/functions';
 import { problemMessage, problemStatus } from '../../core/api/problem-message';
@@ -29,7 +23,7 @@ import { maxUtf8Bytes } from '../../core/ui/validators';
     RouterLink,
     IonContent,
     IonInput,
-    IonInputPasswordToggle,
+    PasswordToggleComponent,
     IonButton,
     IonSpinner,
     IonText,
@@ -64,7 +58,7 @@ import { maxUtf8Bytes } from '../../core/ui/validators';
               helperText="Mínimo de 8 caracteres."
               errorText="A senha precisa ter de 8 a 72 caracteres (acentos e emojis contam mais)."
             >
-              <ion-input-password-toggle slot="end" />
+              <app-password-toggle slot="end" />
             </ion-input>
 
             @if (error(); as message) {

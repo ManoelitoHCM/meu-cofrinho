@@ -1,8 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { IonButton, IonContent, IonInput, IonInputPasswordToggle, IonSpinner, IonText } from '@ionic/angular';
+import { IonButton, IonContent, IonInput, IonSpinner, IonText } from '@ionic/angular';
 
+import { PasswordToggleComponent } from '../../core/ui/password-toggle.component';
 import { ApiWakeUp } from '../../core/api/api-wake-up';
 import { LoginRequest } from '../../core/api/generated/models';
 import { problemMessage } from '../../core/api/problem-message';
@@ -21,7 +22,16 @@ export function toLoginRequest(form: { email: string; password: string; code: st
  */
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, IonContent, IonInput, IonInputPasswordToggle, IonButton, IonSpinner, IonText],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    IonContent,
+    IonInput,
+    PasswordToggleComponent,
+    IonButton,
+    IonSpinner,
+    IonText,
+  ],
   styleUrl: './auth-page.scss',
   styles: `
     .step {
@@ -67,7 +77,7 @@ export function toLoginRequest(form: { email: string; password: string; code: st
               autocomplete="current-password"
               errorText="Informe a senha."
             >
-              <ion-input-password-toggle slot="end" />
+              <app-password-toggle slot="end" />
             </ion-input>
           } @else {
             <p class="step">
@@ -87,7 +97,9 @@ export function toLoginRequest(form: { email: string; password: string; code: st
           }
 
           @if (error(); as message) {
-            <ion-text color="danger"><p role="alert">{{ message }}</p></ion-text>
+            <ion-text color="danger"
+              ><p role="alert">{{ message }}</p></ion-text
+            >
           }
 
           <ion-button type="submit" expand="block" [disabled]="submitting()">
@@ -108,7 +120,9 @@ export function toLoginRequest(form: { email: string; password: string; code: st
         </form>
 
         <p class="switch">Ainda não tem conta? <a routerLink="/cadastro">Criar conta</a></p>
-        <p class="tool-link"><a routerLink="/melhor-dia-de-compra">Qual o melhor dia para comprar no cartão?</a></p>
+        <p class="tool-link">
+          <a routerLink="/melhor-dia-de-compra">Qual o melhor dia para comprar no cartão?</a>
+        </p>
       </main>
     </ion-content>
   `,

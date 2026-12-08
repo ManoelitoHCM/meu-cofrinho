@@ -103,7 +103,7 @@ const BAR_COLORS: Record<TravelGoalResponse['status'], string> = {
         <ion-title>Metas de viagem</ion-title>
         <ion-buttons slot="end">
           <ion-button (click)="openForm()" aria-label="Nova meta">
-            <ion-icon slot="icon-only" name="add" />
+            <ion-icon slot="icon-only" name="add" aria-hidden="true" />
           </ion-button>
         </ion-buttons>
       </ion-toolbar>
@@ -162,7 +162,7 @@ const BAR_COLORS: Record<TravelGoalResponse['status'], string> = {
                 <ion-label>
                   <h2>{{ goal.name }}</h2>
                   <p>{{ goal.travelDate | date: 'longDate' }}</p>
-                  <ion-progress-bar [value]="progress(goal)" [color]="barColor(goal)" />
+                  <ion-progress-bar [attr.aria-label]="'Quanto já foi guardado para ' + goal.name" [value]="progress(goal)" [color]="barColor(goal)" />
                   <p>
                     <span class="money">{{ goal.saved | currency }}</span> de
                     <span class="money">{{ goal.targetAmount | currency }}</span>

@@ -124,14 +124,14 @@ const SORT_LABELS: Record<PurchaseSort, string> = {
         <ion-title>Compras</ion-title>
         <ion-buttons slot="end">
           <ion-button (click)="check()" aria-label="Cabe no cartão?">
-            <ion-icon slot="icon-only" name="calculator-outline" />
+            <ion-icon slot="icon-only" name="calculator-outline" aria-hidden="true" />
           </ion-button>
           <ion-button (click)="importStatement()" aria-label="Importar fatura">
-            <ion-icon slot="icon-only" name="document-attach-outline" />
+            <ion-icon slot="icon-only" name="document-attach-outline" aria-hidden="true" />
           </ion-button>
           @if (view() === 'list') {
             <ion-button (click)="chooseSort()" aria-label="Ordenar">
-              <ion-icon slot="icon-only" name="swap-vertical" />
+              <ion-icon slot="icon-only" name="swap-vertical" aria-hidden="true" />
             </ion-button>
           }
         </ion-buttons>
@@ -272,7 +272,7 @@ const SORT_LABELS: Record<PurchaseSort, string> = {
       @if (cards.value()?.length) {
         <ion-fab slot="fixed" vertical="bottom" horizontal="end">
           <ion-fab-button (click)="open()" aria-label="Nova compra">
-            <ion-icon name="add" />
+            <ion-icon name="add" aria-hidden="true" />
           </ion-fab-button>
         </ion-fab>
       }
