@@ -26,6 +26,11 @@ management:
     web:
       exposure:
         include: health
+  # Com o envio de e-mail ligado, o /actuator/health conectaria no servidor SMTP a cada chamada (inclusive a do
+  # CI depois do deploy) e cairia junto com ele. O e-mail não é o que diz se a API está no ar (D-208).
+  health:
+    mail:
+      enabled: false
 
 app:
   security:

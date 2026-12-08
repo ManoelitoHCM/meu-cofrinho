@@ -2,12 +2,11 @@ package com.meucofrinho.auth;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.annotation.Profile;
-import org.springframework.stereotype.Component;
 
-/** Em desenvolvimento, o link vai para o log em vez de um e-mail. Nunca sobe em produção (perfil dev). */
-@Component
-@Profile("dev")
+/**
+ * Em desenvolvimento, o link vai para o log em vez de um e-mail. Só existe no perfil dev
+ * (PasswordResetMailerConfig), nunca em produção.
+ */
 class DevPasswordResetMailer implements PasswordResetMailer {
 
     private static final Logger log = LoggerFactory.getLogger(DevPasswordResetMailer.class);
