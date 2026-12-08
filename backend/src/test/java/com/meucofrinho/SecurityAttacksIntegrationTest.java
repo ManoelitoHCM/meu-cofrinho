@@ -234,6 +234,16 @@ class SecurityAttacksIntegrationTest {
     }
 
     @Test
+    void shouldRejectOversizedRefreshTokens() {
+        String oversized = "{\"refreshToken\":\"%s\"}".formatted("a".repeat(101));
+
+        assertThat(mvc.post().uri("/api/v1/auth/refresh").contentType(MediaType.APPLICATION_JSON).content(oversized))
+                .hasStatus(400);
+        assertThat(mvc.post().uri("/api/v1/auth/logout").contentType(MediaType.APPLICATION_JSON).content(oversized))
+                .hasStatus(400);
+    }
+
+    @Test
     void shouldRejectPasswordsLongerThan72BytesOnVerificationEndpoints() throws Exception {
         String authorization = registerAndGetAuthorization(mvc);
         String over72 = "ç".repeat(40);

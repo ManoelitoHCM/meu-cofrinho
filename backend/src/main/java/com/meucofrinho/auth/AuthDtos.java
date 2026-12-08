@@ -42,7 +42,8 @@ final class AuthDtos {
             @Size(max = 20) String code) {
     }
 
-    record RefreshRequest(@NotBlank String refreshToken) {
+    /** O refresh token tem 43 caracteres (32 bytes em Base64): o teto barra corpo enorme antes do hash e do banco. */
+    record RefreshRequest(@NotBlank @Size(max = 100) String refreshToken) {
     }
 
     /** expiresIn em segundos, como no padrão OAuth2. */

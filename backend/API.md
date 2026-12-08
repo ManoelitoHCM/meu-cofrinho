@@ -94,6 +94,7 @@ Todo erro vem no formato **Problem Details** ([RFC 9457](https://www.rfc-editor.
 | Corpo da requisição | 1 MB |
 | Senha | De 8 a 72 bytes (o limite do bcrypt). Acima disso, também no login e nas confirmações: 400 |
 | Datas e meses | Ano de 1900 a 2200. Fora disso: 422 |
+| Refresh token (`/auth/refresh`, `/auth/logout`) | Até 100 caracteres (o token tem 43). Acima disso: 400 |
 
 ## Autenticação
 
