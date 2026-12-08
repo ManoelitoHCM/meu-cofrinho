@@ -37,11 +37,12 @@ class AccountService {
         return UserResponse.from(userService.changeName(userId, name));
     }
 
-    /** O e-mail é o login: trocar pede a senha, para quem pegou a sessão não tomar a conta. */
+    /** O e-mail é o login: trocar pede a senha e encerra as outras sessões, para quem pegou a sessão não tomar a conta. */
     @Transactional
-    UserResponse changeEmail(UUID userId, String email, String password) {
+    UserResponse changeEmail(UUID userId, String email, String password, String currentSessionId) {
         passwordConfirmation.confirm(userId, password);
         UserResponse user = UserResponse.from(userService.changeEmail(userId, email));
+        sessions.endOthers(userId, currentSessionId);
         log.info("Usuário {}: e-mail de login alterado", userId);
         return user;
     }

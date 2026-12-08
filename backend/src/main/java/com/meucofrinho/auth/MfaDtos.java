@@ -2,8 +2,11 @@ package com.meucofrinho.auth;
 
 import java.util.List;
 
+import com.meucofrinho.shared.MaxUtf8Bytes;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 /** Contratos da API da conta: verificação em duas etapas e confirmação por senha. */
 final class MfaDtos {
@@ -31,6 +34,6 @@ final class MfaDtos {
     }
 
     /** Senha atual, pedida de novo antes de ações que não têm volta. */
-    record PasswordConfirmationRequest(@NotBlank String password) {
+    record PasswordConfirmationRequest(@NotBlank @Size(max = 72) @MaxUtf8Bytes(72) String password) {
     }
 }

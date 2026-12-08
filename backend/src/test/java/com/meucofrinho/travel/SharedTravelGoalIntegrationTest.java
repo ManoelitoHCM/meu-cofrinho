@@ -195,6 +195,14 @@ class SharedTravelGoalIntegrationTest {
         assertThat(brunoDeposits).extracting(row -> row.get(0) + ";" + row.get(2)).containsExactly("Chile;300,00");
         assertThat(csv(userId("Bruno"), "metas-de-viagem.csv")).isEmpty();
         assertThat(csv(userId("Ana"), "metas-de-viagem.csv")).extracting(row -> row.get(3)).containsExactly("sim");
+
+        // Depois de desfazer o casal e renomear a meta, o ex-parceiro não vê o nome novo da meta da Ana.
+        assertThat(delete("/api/v1/couple", ana)).hasStatus(204);
+        assertThat(put("/api/v1/travel-goals/" + id, SHARED_TRIP.replace("Chile", "Segredo").replace("true", "false"),
+                ana)).hasStatusOk();
+        assertThat(csv(userId("Bruno"), "aportes.csv"))
+                .extracting(row -> row.get(0) + ";" + row.get(2))
+                .containsExactly("Meta compartilhada anterior;300,00");
     }
 
     private List<List<String>> csv(UUID userId, String name) {

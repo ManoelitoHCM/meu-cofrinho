@@ -9,6 +9,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import com.meucofrinho.shared.BusinessRuleException;
+import com.meucofrinho.shared.DateBounds;
 import com.meucofrinho.shared.MoneyUtils;
 
 import jakarta.persistence.Column;
@@ -78,6 +79,7 @@ class TravelGoal {
     }
 
     private void apply(TravelGoalRequest request, UUID sharedWith) {
+        DateBounds.requireValid(request.travelDate(), "Data da viagem inválida.");
         this.name = request.name().trim();
         this.targetAmount = MoneyUtils.normalize(request.targetAmount());
         this.travelDate = request.travelDate();

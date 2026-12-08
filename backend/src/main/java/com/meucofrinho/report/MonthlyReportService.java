@@ -22,6 +22,7 @@ import com.meucofrinho.report.MonthlyReportResponse.ReportCard;
 import com.meucofrinho.report.MonthlyReportResponse.ReportCategory;
 import com.meucofrinho.report.MonthlyReportResponse.ReportNextMonth;
 import com.meucofrinho.shared.BusinessRuleException;
+import com.meucofrinho.shared.DateBounds;
 import com.meucofrinho.travel.TravelQueries;
 
 @Service
@@ -49,6 +50,7 @@ class MonthlyReportService {
     }
 
     MonthlyReportResponse monthly(UUID userId, YearMonth month) {
+        DateBounds.requireValid(month, "Mês inválido.");
         if (month.isAfter(YearMonth.now(clock))) {
             throw new BusinessRuleException(
                     "O fechamento é de um mês que já começou. Para os próximos, veja a projeção.");

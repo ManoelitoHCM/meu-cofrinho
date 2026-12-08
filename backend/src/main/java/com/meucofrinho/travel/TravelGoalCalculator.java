@@ -40,7 +40,8 @@ final class TravelGoalCalculator {
         BigDecimal remaining = atLeastZero(target.subtract(saved));
 
         // Meses para juntar: do mês atual até o mês anterior ao da viagem (o dinheiro fica pronto antes de ir).
-        int monthsLeft = (int) Math.max(0, YearMonth.from(today).until(YearMonth.from(travelDate), ChronoUnit.MONTHS));
+        long months = Math.max(0L, YearMonth.from(today).until(YearMonth.from(travelDate), ChronoUnit.MONTHS));
+        int monthsLeft = (int) Math.min(Integer.MAX_VALUE, months);
 
         if (remaining.signum() == 0) {
             return new Progress(saved, remaining, totals.savedThisMonth(), ZERO, ZERO, monthsLeft,

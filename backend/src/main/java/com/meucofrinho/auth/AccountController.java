@@ -45,10 +45,11 @@ class AccountController {
         return accountService.changeName(userId, request.name());
     }
 
-    /** Senha atual errada: 403. E-mail de outra conta: 409. */
+    /** Senha atual errada: 403. E-mail de outra conta: 409. Encerra as sessões dos outros aparelhos. */
     @PutMapping("/email")
-    UserResponse changeEmail(@CurrentUserId UUID userId, @Valid @RequestBody ChangeEmailRequest request) {
-        return accountService.changeEmail(userId, request.email(), request.password());
+    UserResponse changeEmail(@CurrentUserId UUID userId, @CurrentSessionId String sessionId,
+            @Valid @RequestBody ChangeEmailRequest request) {
+        return accountService.changeEmail(userId, request.email(), request.password(), sessionId);
     }
 
     /** Senha atual errada: 403. Encerra as sessões dos outros aparelhos. */

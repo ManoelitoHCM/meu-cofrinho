@@ -8,6 +8,7 @@ import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 
 import com.meucofrinho.shared.BusinessRuleException;
+import com.meucofrinho.shared.DateBounds;
 import com.meucofrinho.shared.MoneyUtils;
 
 import jakarta.persistence.Column;
@@ -50,6 +51,7 @@ class TravelDeposit {
     }
 
     TravelDeposit(UUID goalId, UUID userId, TravelDepositRequest request, LocalDate today) {
+        DateBounds.requireValid(request.depositDate(), "Data do aporte inválida.");
         if (request.depositDate().isAfter(today)) {
             throw new BusinessRuleException("O aporte não pode ter data futura.");
         }
