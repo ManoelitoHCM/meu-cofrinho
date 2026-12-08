@@ -280,6 +280,12 @@ import { hasChecks, toSimulatorInput } from './installment-simulator';
             <a routerLink="/melhor-dia-de-compra">melhor dia de compra</a>.
           </p>
           <p>
+            Guia:
+            <a routerLink="/como-controlar-compras-parceladas"
+              >como controlar compras parceladas no cartão</a
+            >.
+          </p>
+          <p>
             Os dados digitados aqui não saem do seu aparelho.
             <a routerLink="/privacidade">Privacidade</a> · <a routerLink="/termos">Termos de uso</a>
           </p>
