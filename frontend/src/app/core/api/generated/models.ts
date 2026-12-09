@@ -35,6 +35,8 @@ export type { MfaSetupResponse } from './models/mfa-setup-response';
 export type { MfaStatusResponse } from './models/mfa-status-response';
 export type { Month } from './models/month';
 export type { MonthlyReportResponse } from './models/monthly-report-response';
+export type { OpeningBalanceRequest } from './models/opening-balance-request';
+export type { OpeningBalanceResponse } from './models/opening-balance-response';
 export type { PageResponseCardResponse } from './models/page-response-card-response';
 export type { PageResponseCategoryResponse } from './models/page-response-category-response';
 export type { PageResponseFixedExpenseResponse } from './models/page-response-fixed-expense-response';

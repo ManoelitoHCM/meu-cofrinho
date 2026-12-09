@@ -1,6 +1,8 @@
 import {
+  balanceAtStart,
   describeGoal,
   describeIncome,
+  firstNegativeMonth,
   monthHealth,
   savingLines,
   savingsByMonth,
@@ -24,6 +26,30 @@ describe('describeGoal', () => {
 
   it('should describe a fixed amount goal', () => {
     expect(describeGoal({ mode: 'AMOUNT', value: 1500 })).toBe('R$ 1.500,00 por mês');
+  });
+});
+
+describe('balanceAtStart', () => {
+  it('should take what is free out of the balance at the end of the month', () => {
+    expect(balanceAtStart({ estimatedBalance: 2500.3, freeToSpend: 1500.1 })).toBe(1000.2);
+    expect(balanceAtStart({ estimatedBalance: 0, freeToSpend: 500 })).toBe(-500);
+  });
+
+  it('should be null when the person did not inform the balance', () => {
+    expect(balanceAtStart({ estimatedBalance: null, freeToSpend: 500 })).toBeNull();
+  });
+});
+
+describe('firstNegativeMonth', () => {
+  it('should find the first month that ends below zero', () => {
+    const months = [
+      { month: '2026-12', estimatedBalance: 0 },
+      { month: '2027-01', estimatedBalance: -10 },
+      { month: '2027-02', estimatedBalance: -20 },
+    ];
+    expect(firstNegativeMonth(months)).toBe('2027-01');
+    expect(firstNegativeMonth(months.slice(0, 1))).toBeNull();
+    expect(firstNegativeMonth([{ month: '2026-12', estimatedBalance: null }])).toBeNull();
   });
 });
 

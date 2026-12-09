@@ -22,7 +22,7 @@ import {
   RefresherCustomEvent,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, flagOutline, trendingUpOutline } from 'ionicons/icons';
+import { add, cashOutline, flagOutline, trendingUpOutline } from 'ionicons/icons';
 
 import { IncomeResponse, PlanningMonth } from '../../core/api/generated/models';
 import { problemMessage } from '../../core/api/problem-message';
@@ -36,13 +36,22 @@ import { IncomeFormModal } from './income-form.modal';
 import { IncomeService } from './income.service';
 import { describeIncomeType } from './income-type';
 import { MonthSummaryComponent } from './month-summary.component';
-import { HEALTH_COLORS, describeGoal, describeIncome, monthHealth, toSave } from './planning';
+import { OpeningBalanceModal } from './opening-balance.modal';
+import {
+  HEALTH_COLORS,
+  balanceAtStart,
+  describeGoal,
+  describeIncome,
+  firstNegativeMonth,
+  monthHealth,
+  toSave,
+} from './planning';
 import { PlanningService } from './planning.service';
 import { SavingsGoalModal } from './savings-goal.modal';
 
 /**
- * Planejamento (aba Planejar, seção Orçamento): renda, meta de guardar (dividida entre viagens e poupança)
- * e a sobra de cada mês.
+ * Planejamento (aba Planejar, seção Orçamento): renda, saldo inicial, meta de guardar (dividida entre viagens
+ * e poupança), a sobra de cada mês e o saldo estimado da conta.
  * Os gastos de cada mês são os da projeção; tocar num mês abre o detalhe dele lá.
  */
 @Component({
@@ -155,6 +164,23 @@ import { SavingsGoalModal } from './savings-goal.modal';
         </ion-list>
 
         <ion-list inset>
+          <ion-item button (click)="openBalance()">
+            <ion-icon slot="start" name="cash-outline" color="primary" aria-hidden="true" />
+            <ion-label class="ion-text-wrap">
+              Saldo inicial
+              @if (value.summary.openingBalance; as balance) {
+                <p>
+                  <span class="money">{{ balance.amount | currency }}</span> no começo de
+                  {{ balance.month | statementMonth }}
+                </p>
+                @if (balanceOutdated()) {
+                  <p>O mês virou: confira e atualize o valor</p>
+                }
+              } @else {
+                <p>Informe quanto tinha na conta para estimar o saldo de cada mês</p>
+              }
+            </ion-label>
+          </ion-item>
           <ion-item button (click)="openGoal()">
             <ion-icon slot="start" name="flag-outline" color="primary" aria-hidden="true" />
             <ion-label>
@@ -173,6 +199,13 @@ import { SavingsGoalModal } from './savings-goal.modal';
 
         <ion-list inset>
           <ion-list-header><ion-label>Próximos 12 meses</ion-label></ion-list-header>
+          @if (negativeMonth(); as month) {
+            <ion-item lines="none">
+              <ion-label color="danger" class="ion-text-wrap">
+                Pela estimativa, a conta fica negativa em {{ month | statementMonth }}.
+              </ion-label>
+            </ion-item>
+          }
           @for (month of value.summary.months; track month.month) {
             <ion-item button detail [routerLink]="['/projecao', month.month]">
               <ion-label>
@@ -181,6 +214,9 @@ import { SavingsGoalModal } from './savings-goal.modal';
                 <p>Gastos <span class="money">{{ month.committed | currency }}</span></p>
                 @if (saving(month) > 0) {
                   <p>Guardar <span class="money">{{ saving(month) | currency }}</span></p>
+                }
+                @if (value.summary.openingBalance) {
+                  <p>Saldo no fim <span class="money">{{ month.estimatedBalance | currency }}</span></p>
                 }
               </ion-label>
               <div slot="end" class="free">
@@ -194,6 +230,10 @@ import { SavingsGoalModal } from './savings-goal.modal';
           <p class="footnote">
             Gastos previstos: as faturas que fecham no mês e as contas pagas fora do cartão, os mesmos valores da
             Projeção. O valor à direita é o que fica livre depois de guardar a meta e as parcelas das viagens.
+            @if (value.summary.openingBalance) {
+              O saldo no fim do mês soma o que fica livre ao saldo do mês anterior: é uma estimativa, e o que você
+              gastar sem lançar no app não entra nela.
+            }
           </p>
         </ion-text>
       }
@@ -223,6 +263,12 @@ export class PlanningPage {
     const goal = this.data.value()?.summary.savingsGoal;
     return goal ? describeGoal(goal) : '';
   });
+  /** Informado num mês que já passou: o app continua a conta, mas o que não foi lançado ficou de fora. */
+  protected readonly balanceOutdated = computed(() => {
+    const balance = this.data.value()?.summary.openingBalance;
+    return !!balance && balance.month < this.thisMonth;
+  });
+  protected readonly negativeMonth = computed(() => firstNegativeMonth(this.data.value()?.summary.months ?? []));
   /** O simulador já abre com a poupança deste mês, se houver: o dinheiro das viagens não fica investido. */
   protected readonly simulatorParams = computed(() => {
     const savings = this.thisMonthPlan()?.generalSavings ?? 0;
@@ -233,7 +279,7 @@ export class PlanningPage {
   private visited = false;
 
   constructor() {
-    addIcons({ add, flagOutline, trendingUpOutline });
+    addIcons({ add, cashOutline, flagOutline, trendingUpOutline });
   }
 
   /** Volta das metas de viagem: a divisão do que guardar pode ter mudado. */
@@ -279,6 +325,20 @@ export class PlanningPage {
     const { role } = await modal.onDidDismiss();
     if (role === 'saved' || role === 'deleted') {
       await this.feedback.success(role === 'saved' ? 'Renda salva.' : 'Renda apagada.');
+      this.data.reload();
+    }
+  }
+
+  protected async openBalance(): Promise<void> {
+    const month = this.thisMonthPlan();
+    const modal = await this.modals.create({
+      component: OpeningBalanceModal,
+      componentProps: { balance: month ? balanceAtStart(month) : null, estimated: this.balanceOutdated() },
+    });
+    await modal.present();
+    const { role } = await modal.onDidDismiss();
+    if (role === 'saved' || role === 'deleted') {
+      await this.feedback.success(role === 'saved' ? 'Saldo salvo.' : 'Saldo removido.');
       this.data.reload();
     }
   }

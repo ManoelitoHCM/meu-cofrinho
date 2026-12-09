@@ -14,6 +14,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
@@ -42,6 +43,9 @@ class PlanningIntegrationTest {
 
     @Autowired
     MockMvcTester mvc;
+
+    @Autowired
+    JdbcTemplate jdbc;
 
     private String authorization;
 
@@ -237,6 +241,73 @@ class PlanningIntegrationTest {
         assertThat(mvc.get().uri("/api/v1/planning")
                 .header(HttpHeaders.AUTHORIZATION, registerAndGetAuthorization(mvc)).exchange())
                 .bodyJson().extractingPath("$.savingsGoal").isNull();
+    }
+
+    @Test
+    void shouldEstimateTheBalanceFromTheOpeningOne() {
+        post("/api/v1/incomes", SALARY);
+
+        assertThat(get("/api/v1/planning")).bodyJson().extractingPath("$.openingBalance").isNull();
+        assertThat(get("/api/v1/planning")).bodyJson().extractingPath("$.months[0].estimatedBalance").isNull();
+
+        MvcTestResult saved = put("/api/v1/planning/opening-balance", "{\"amount\":-200.50}");
+        assertThat(saved).hasStatusOk();
+        assertThat(saved).bodyJson().extractingPath("$.amount").isEqualTo(-200.5);
+        assertThat(saved).bodyJson().extractingPath("$.month").isEqualTo(THIS_MONTH.toString());
+
+        MvcTestResult summary = get("/api/v1/planning?months=2");
+        assertThat(summary).bodyJson().extractingPath("$.openingBalance.amount").isEqualTo(-200.5);
+        assertThat(summary).bodyJson().extractingPath("$.months[0].estimatedBalance").isEqualTo(4799.5);
+        assertThat(summary).bodyJson().extractingPath("$.months[1].estimatedBalance").isEqualTo(9799.5);
+    }
+
+    /** Informado há dois meses: o saldo de hoje soma o que sobrou nesses meses, e a lista começa no atual. */
+    @Test
+    void shouldCarryAnOlderOpeningBalanceToTheCurrentMonth() {
+        post("/api/v1/incomes", SALARY.replace(THIS_MONTH.toString(), THIS_MONTH.minusMonths(1).toString()));
+        post("/api/v1/fixed-expenses", """
+                {"name":"Aluguel","amount":1500.00,"dueDay":5,"frequency":"MONTHLY","startMonth":"%s"}"""
+                .formatted(THIS_MONTH.minusMonths(2)));
+        put("/api/v1/planning/opening-balance", "{\"amount\":10000.00}");
+        // Só esta conta tem 10000,00 de saldo.
+        assertThat(jdbc.update("update opening_balances set balance_month = ? where amount = 10000.00",
+                THIS_MONTH.minusMonths(2).atDay(1))).isEqualTo(1);
+
+        MvcTestResult summary = get("/api/v1/planning?months=2");
+
+        assertThat(summary).bodyJson().extractingPath("$.openingBalance.month")
+                .isEqualTo(THIS_MONTH.minusMonths(2).toString());
+        assertThat(summary).bodyJson().extractingPath("$.months.length()").isEqualTo(2);
+        assertThat(summary).bodyJson().extractingPath("$.months[0].month").isEqualTo(THIS_MONTH.toString());
+        // 10000 − 1500 (sem renda) + 3500 + 3500 no mês atual.
+        assertThat(summary).bodyJson().extractingPath("$.months[0].estimatedBalance").isEqualTo(15500.0);
+
+        // Informar de novo recomeça do mês atual.
+        put("/api/v1/planning/opening-balance", "{\"amount\":0}");
+        assertThat(get("/api/v1/planning?months=2"))
+                .bodyJson().extractingPath("$.months[0].estimatedBalance").isEqualTo(3500.0);
+    }
+
+    @Test
+    void shouldDeleteAndKeepOpeningBalancePerUser() throws Exception {
+        put("/api/v1/planning/opening-balance", "{\"amount\":800.00}");
+
+        assertThat(mvc.get().uri("/api/v1/planning")
+                .header(HttpHeaders.AUTHORIZATION, registerAndGetAuthorization(mvc)).exchange())
+                .bodyJson().extractingPath("$.openingBalance").isNull();
+
+        for (int i = 0; i < 2; i++) { // Apagar de novo não é erro.
+            assertThat(mvc.delete().uri("/api/v1/planning/opening-balance")
+                    .header(HttpHeaders.AUTHORIZATION, authorization)).hasStatus(204);
+        }
+        assertThat(get("/api/v1/planning")).bodyJson().extractingPath("$.openingBalance").isNull();
+    }
+
+    @Test
+    void shouldRejectInvalidOpeningBalance() {
+        assertThat(put("/api/v1/planning/opening-balance", "{}")).hasStatus(400);
+        assertThat(put("/api/v1/planning/opening-balance", "{\"amount\":10.005}")).hasStatus(400);
+        assertThat(put("/api/v1/planning/opening-balance", "{\"amount\":12345678901.00}")).hasStatus(400);
     }
 
     @Test

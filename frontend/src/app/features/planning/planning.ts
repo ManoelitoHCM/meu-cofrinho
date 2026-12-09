@@ -53,6 +53,17 @@ export function toSave(month: Pick<PlanningMonth, 'travelSavings' | 'generalSavi
   return (Math.round(month.travelSavings * 100) + Math.round(month.generalSavings * 100)) / 100;
 }
 
+/** O saldo da conta no começo do mês, em centavos; null se a pessoa não informou o saldo inicial (D-233). */
+export function balanceAtStart(month: Pick<PlanningMonth, 'estimatedBalance' | 'freeToSpend'>): number | null {
+  const atEnd = month.estimatedBalance ?? null;
+  return atEnd === null ? null : (Math.round(atEnd * 100) - Math.round(month.freeToSpend * 100)) / 100;
+}
+
+/** O primeiro mês ("AAAA-MM") em que o saldo estimado fica abaixo de zero, ou null se nenhum. */
+export function firstNegativeMonth(months: Pick<PlanningMonth, 'month' | 'estimatedBalance'>[]): string | null {
+  return months.find((month) => (month.estimatedBalance ?? 0) < 0)?.month ?? null;
+}
+
 /** As metas de viagem que pedem parcela no mês ("AAAA-MM"): até o mês antes da viagem. */
 export function travelGoalsIn(goals: PlanningTravelGoal[], month: string): PlanningTravelGoal[] {
   return goals.filter((goal) => goal.lastMonth >= month);

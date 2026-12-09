@@ -63,7 +63,7 @@ import { legalBackHref } from './legal-back';
           </li>
           <li>
             <strong>Planejamento, se você usar:</strong> rendas (inclusive salário bruto, 13º e férias, para calcular o
-            líquido), meta de guardar, metas de viagem e aportes.
+            líquido), o saldo da conta que você digitar, meta de guardar, metas de viagem e aportes.
           </li>
           <li>
             <strong>Casal, se você se vincular a alguém:</strong> com quem você está vinculado, se escolheu mostrar o
@@ -128,7 +128,7 @@ import { legalBackHref } from './legal-back';
         <p>
           No casal, a outra pessoa vê só o seu nome e, se você ligar essa opção, o total do seu mês. Se você dividir
           uma meta de viagem com ela, ela vê essa meta (nome, valor e data) e os aportes que cada um fez nela. Nunca o
-          seu e-mail, compras, cartões, rendas ou as metas que você não dividiu. Desfazer o vínculo encerra isso na
+          seu e-mail, compras, cartões, rendas, saldo ou as metas que você não dividiu. Desfazer o vínculo encerra isso na
           hora; os aportes que a outra pessoa já fez continuam na sua meta.
         </p>
         <p>

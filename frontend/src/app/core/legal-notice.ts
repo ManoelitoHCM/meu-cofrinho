@@ -18,8 +18,13 @@ export interface LegalNotice {
   summary: string;
 }
 
-/** Nenhuma mudança a avisar. Preencha antes de publicar a política ou os termos novos. */
-export const LEGAL_NOTICE: LegalNotice | null = null;
+/** A mudança a avisar, ou null. Preencha antes de publicar a política ou os termos novos. */
+export const LEGAL_NOTICE: LegalNotice | null = {
+  id: '2026-12-saldo-inicial',
+  document: 'privacy',
+  effectiveAt: '10 de dezembro de 2026',
+  summary: 'O app passa a guardar o saldo da conta, só se você digitar em Planejar, para estimar o saldo de cada mês.',
+};
 
 /** Último aviso já mostrado neste aparelho. */
 export const LEGAL_NOTICE_SEEN_KEY = 'meu-cofrinho.legal-notice-seen';

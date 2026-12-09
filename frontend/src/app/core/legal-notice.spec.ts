@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { AlertController } from '@ionic/angular';
 
-import { LEGAL_NOTICE, LEGAL_NOTICE_SEEN_KEY, LegalNotice, LegalNoticeService, pendingNotice } from './legal-notice';
+import { LEGAL_NOTICE_SEEN_KEY, LegalNotice, LegalNoticeService, pendingNotice } from './legal-notice';
 
 const notice: LegalNotice = {
   id: '2027-02-anuncios',
@@ -20,10 +20,6 @@ describe('pendingNotice', () => {
   it('should not show a notice twice, nor when there is none', () => {
     expect(pendingNotice(notice, notice.id)).toBeNull();
     expect(pendingNotice(null, null)).toBeNull();
-  });
-
-  it('should have no notice while no change is planned', () => {
-    expect(LEGAL_NOTICE).toBeNull();
   });
 });
 

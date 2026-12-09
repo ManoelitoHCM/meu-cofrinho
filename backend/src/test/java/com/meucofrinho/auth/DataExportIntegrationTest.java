@@ -8,6 +8,8 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.zip.ZipEntry;
@@ -64,6 +66,9 @@ class DataExportIntegrationTest {
         assertThat(post("/api/v1/travel-goals/" + goalId + "/deposits",
                 "{\"amount\":500.00,\"depositDate\":\"2026-01-05\"}")).hasStatus(201);
 
+        assertThat(mvc.put().uri("/api/v1/planning/opening-balance").header(HttpHeaders.AUTHORIZATION, authorization)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"amount\":-150.75}")).hasStatusOk();
+
         MvcTestResult result = export(authorization);
 
         assertThat(result).hasStatusOk()
@@ -73,7 +78,7 @@ class DataExportIntegrationTest {
         Map<String, String> files = unzip(result.getResponse().getContentAsByteArray());
         assertThat(files).containsOnlyKeys("LEIA-ME.txt", "aportes.csv", "cartoes.csv", "casal.csv",
                 "categorias.csv", "compras.csv", "contas-fixas.csv", "meta-de-guardar.csv", "metas-de-viagem.csv",
-                "parcelas.csv", "perfil.csv", "rendas.csv", "seguranca.csv");
+                "parcelas.csv", "perfil.csv", "rendas.csv", "saldo-inicial.csv", "seguranca.csv");
 
         // BOM no começo (o Excel precisa dele para os acentos), ";" entre as colunas e vírgula decimal.
         assertThat(files.get("cartoes.csv")).startsWith("﻿nome;bandeira;limite")
@@ -83,6 +88,8 @@ class DataExportIntegrationTest {
         assertThat(files.get("parcelas.csv").lines()).hasSize(4);
         assertThat(files.get("contas-fixas.csv")).contains("Streaming;40,00;mensal;5;;01/2027;;Nubank;");
         assertThat(files.get("rendas.csv")).contains("Salário;líquido;5000,00;5000,00;mensal;");
+        assertThat(files.get("saldo-inicial.csv"))
+                .contains(YearMonth.now(TimeConfig.ZONE).format(DateTimeFormatter.ofPattern("MM/yyyy")) + ";-150,75");
         assertThat(files.get("aportes.csv")).contains("Chile;05/01/2026;500,00");
         assertThat(files.get("seguranca.csv")).contains("desativada");
         assertThat(files.get("LEIA-ME.txt")).contains("- compras.csv (1 linha)", "- parcelas.csv (3 linhas)");
