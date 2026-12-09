@@ -153,6 +153,16 @@ describe('splitInstallment', () => {
     expect(splitInstallment('Loja 5/3').installment).toBeNull();
     expect(splitInstallment('Assinatura 1/1').installment).toBeNull();
   });
+
+  it('não trava com milhares de espaços seguidos (arquivo adulterado)', () => {
+    const start = performance.now();
+
+    expect(splitInstallment(`Loja${' '.repeat(100_000)}Centro 2/10`)).toEqual({
+      description: 'Loja Centro',
+      installment: { current: 2, total: 10 },
+    });
+    expect(performance.now() - start).toBeLessThan(1_000);
+  });
 });
 
 describe('decodeStatement', () => {
