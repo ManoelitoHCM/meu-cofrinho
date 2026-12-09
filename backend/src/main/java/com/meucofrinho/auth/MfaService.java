@@ -8,6 +8,7 @@ import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.OptionalLong;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
@@ -121,7 +122,8 @@ class MfaService {
                 .filter(current -> !current.isEnabled())
                 .orElseThrow(() -> new BusinessRuleException("Não há ativação em andamento. Comece de novo."));
 
-        if (!matchesTotp(settings, code)) {
+        OptionalLong step = matchingStep(settings, code);
+        if (step.isEmpty() || !settings.markStepUsed(step.getAsLong())) {
             throw new BusinessRuleException(
                     "Código inválido. Confira se o horário do celular está automático e tente de novo.");
         }
@@ -150,33 +152,35 @@ class MfaService {
             return false;
         }
         String typed = code.strip();
-        return TOTP_CODE.matcher(typed).matches()
-                ? matchesTotp(settings, typed)
-                : useRecoveryCode(userId, typed);
+        if (!TOTP_CODE.matcher(typed).matches()) {
+            return useRecoveryCode(userId, typed);
+        }
+        // O banco decide quem usou primeiro: dois logins simultâneos com o mesmo código não passam (D-231).
+        OptionalLong step = matchingStep(settings, typed);
+        return step.isPresent() && settingsRepository.markStepUsed(userId, step.getAsLong()) == 1;
     }
 
-    private boolean matchesTotp(MfaSettings settings, String code) {
+    /** O passo de tempo em que este código vale, se valer em algum dos aceitos. */
+    private OptionalLong matchingStep(MfaSettings settings, String code) {
         byte[] secret = encryptor.decrypt(settings.getSecretEncrypted());
         long currentStep = Totp.stepAt(clock.instant());
         for (long step = currentStep - ALLOWED_DRIFT_STEPS; step <= currentStep + ALLOWED_DRIFT_STEPS; step++) {
             // isEqual compara em tempo constante: o tempo de resposta não revela quantos dígitos bateram.
             if (MessageDigest.isEqual(Totp.code(secret, step).getBytes(StandardCharsets.US_ASCII),
                     code.getBytes(StandardCharsets.US_ASCII))) {
-                return settings.markStepUsed(step);
+                return OptionalLong.of(step);
             }
         }
-        return false;
+        return OptionalLong.empty();
     }
 
     private boolean useRecoveryCode(UUID userId, String code) {
-        return recoveryCodeRepository
-                .findByUserIdAndCodeHashAndUsedAtIsNull(userId, Hashes.sha256Hex(normalizeRecoveryCode(code)))
-                .map(recoveryCode -> {
-                    recoveryCode.markUsed(clock.instant());
-                    log.info("Código de recuperação do MFA usado pelo usuário {}", userId);
-                    return true;
-                })
-                .orElse(false);
+        String hash = Hashes.sha256Hex(normalizeRecoveryCode(code));
+        if (recoveryCodeRepository.markUsed(userId, hash, clock.instant()) == 0) {
+            return false;
+        }
+        log.info("Código de recuperação do MFA usado pelo usuário {}", userId);
+        return true;
     }
 
     private List<String> replaceRecoveryCodes(UUID userId) {

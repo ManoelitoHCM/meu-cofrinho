@@ -109,23 +109,24 @@ class CoupleService {
     /** Quem recebeu o código entra no casal de quem o gerou. */
     @Transactional
     CoupleResponse join(UUID userId, String rawCode) {
-        if (limiter.isBlocked(userId)) {
+        requireNotLinked(userId);
+        if (!limiter.tryAcquire(userId)) {
             log.warn("Usuário {} bloqueado por tentativas de código de convite", userId);
             throw new TooManyRequestsException("Muitas tentativas com código errado. Tente de novo em 15 minutos.");
         }
-        requireNotLinked(userId);
 
         String code = InviteCode.normalize(rawCode);
         Optional<CoupleInvite> found = code == null ? Optional.empty() : invites.findByCodeHash(InviteCode.hash(code));
         CoupleInvite invite = found.filter(candidate -> candidate.isValidAt(clock.instant()))
-                .orElseThrow(() -> invalidCode(userId));
+                .orElseThrow(() -> new BusinessRuleException(INVALID_CODE));
         UUID partnerId = invite.getUserId();
         if (partnerId.equals(userId)) {
+            limiter.release(userId);
             throw new BusinessRuleException("Esse código é seu. Envie para a outra pessoa digitar no app dela.");
         }
         if (links.existsById(partnerId)) {
             // Não deveria acontecer (vincular apaga os convites), mas não se entra num casal que já existe.
-            throw invalidCode(userId);
+            throw new BusinessRuleException(INVALID_CODE);
         }
 
         CoupleLink mine = new CoupleLink(userId, partnerId);
@@ -204,10 +205,5 @@ class CoupleService {
         if (links.existsById(userId)) {
             throw new ConflictException("Você já está vinculado a alguém. Desfaça o vínculo atual antes.");
         }
-    }
-
-    private BusinessRuleException invalidCode(UUID userId) {
-        limiter.recordFailure(userId);
-        return new BusinessRuleException(INVALID_CODE);
     }
 }

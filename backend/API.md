@@ -70,7 +70,7 @@ Todo erro vem no formato **Problem Details** ([RFC 9457](https://www.rfc-editor.
 | 401 | Sem token, token vencido, e-mail ou senha errados, refresh token inválido, conta excluída (o access token dela ainda não venceu). No login com duas etapas ligadas e sem `code`, o `type` é `urn:meu-cofrinho:problem:mfa-required` |
 | 403 | Senha errada numa ação que pede a senha de novo (excluir conta, ligar ou desligar duas etapas). Nunca 401, porque para o app 401 quer dizer "sessão vencida" |
 | 404 | Recurso não existe ou é de outra pessoa |
-| 409 | Conflito com o estado atual (ex.: já está vinculado a alguém no casal) |
+| 409 | Conflito com o estado atual (ex.: já está vinculado a alguém no casal, ou a mesma compra está sendo gravada agora) |
 | 411 / 413 | Corpo sem tamanho informado / corpo maior que 1 MB |
 | 422 | Regra de negócio (ex.: renda anual sem o mês em que entra), ou a conta chegou ao limite de um recurso (ver [Limites](#limites)) |
 | 429 | Muitas tentativas ou chamadas (login, cadastro, recuperação de senha, código do casal, renovações de sessão, chamadas por minuto) |

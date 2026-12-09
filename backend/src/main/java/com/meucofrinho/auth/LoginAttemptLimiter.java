@@ -29,12 +29,14 @@ class LoginAttemptLimiter {
         this.limiter = new AttemptLimiter<>(MAX_FAILURES, WINDOW, clock);
     }
 
-    boolean isBlocked(String email) {
-        return limiter.isBlocked(key(email));
+    /** Conta a tentativa antes de conferir a senha; false se o e-mail está bloqueado (AttemptLimiter). */
+    boolean tryAcquire(String email) {
+        return limiter.tryAcquire(key(email));
     }
 
-    void recordFailure(String email) {
-        limiter.recordFailure(key(email));
+    /** A tentativa não era um erro: não conta. */
+    void release(String email) {
+        limiter.release(key(email));
     }
 
     void reset(String email) {

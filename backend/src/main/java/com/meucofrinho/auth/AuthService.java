@@ -81,14 +81,13 @@ class AuthService {
      */
     @Transactional
     TokenResponse login(LoginRequest request) {
-        if (loginAttemptLimiter.isBlocked(request.email())) {
+        if (!loginAttemptLimiter.tryAcquire(request.email())) {
             log.warn("Login bloqueado por excesso de tentativas: {}", maskEmail(request.email()));
             throw new TooManyRequestsException("Muitas tentativas de login. Tente novamente em alguns minutos.");
         }
 
         User user = userService.authenticate(request.email(), request.password()).orElse(null);
         if (user == null) {
-            loginAttemptLimiter.recordFailure(request.email());
             log.warn("Login com e-mail ou senha inválidos: {}", maskEmail(request.email()));
             throw new UnauthorizedException("E-mail ou senha inválidos.");
         }
@@ -96,10 +95,10 @@ class AuthService {
         if (mfaService.isEnabled(user.getId())) {
             // Senha certa sem código não conta como erro: é o primeiro passo normal de quem tem MFA.
             if (request.code() == null || request.code().isBlank()) {
+                loginAttemptLimiter.release(request.email());
                 throw new MfaRequiredException();
             }
             if (!mfaService.verifyLoginCode(user.getId(), request.code())) {
-                loginAttemptLimiter.recordFailure(request.email());
                 log.warn("Login com código de verificação inválido: usuário {}", user.getId());
                 throw new UnauthorizedException("Código de verificação inválido.");
             }
@@ -118,10 +117,7 @@ class AuthService {
         Instant now = clock.instant();
 
         if (token.isRevoked()) {
-            int revoked = refreshTokenRepository.revokeAllActiveByUserId(token.getUserId(), now);
-            log.warn("Refresh token reutilizado (possível roubo): usuário {}, {} sessões encerradas",
-                    token.getUserId(), revoked);
-            throw new UnauthorizedException(INVALID_REFRESH_TOKEN);
+            throw endSessionsAfterReuse(token.getUserId(), now);
         }
         if (token.isExpired(now)) {
             throw new UnauthorizedException(INVALID_REFRESH_TOKEN);
@@ -129,9 +125,19 @@ class AuthService {
         // Antes de revogar: barrado, o token continua valendo e o app tenta de novo depois.
         refreshRateLimiter.check(token.getUserId());
 
-        token.revoke(now);
+        // Quem roubou o token pode usá-lo no mesmo instante que a pessoa: só uma das chamadas consegue
+        // revogar, e a outra conta como reuso (D-231).
+        if (refreshTokenRepository.revokeIfActive(token.getId(), now) == 0) {
+            throw endSessionsAfterReuse(token.getUserId(), now);
+        }
         // O token novo herda a sessão e o vencimento: renovar não estica a sessão além de 30 dias do login.
         return issueTokens(token.getUserId(), token.getSessionId(), token.getExpiresAt());
+    }
+
+    private UnauthorizedException endSessionsAfterReuse(UUID userId, Instant now) {
+        int revoked = refreshTokenRepository.revokeAllActiveByUserId(userId, now);
+        log.warn("Refresh token reutilizado (possível roubo): usuário {}, {} sessões encerradas", userId, revoked);
+        return new UnauthorizedException(INVALID_REFRESH_TOKEN);
     }
 
     /** Idempotente: deslogar com token inexistente ou já revogado não é erro. */

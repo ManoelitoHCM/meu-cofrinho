@@ -20,6 +20,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 import com.jayway.jsonpath.JsonPath;
+import com.meucofrinho.Simultaneous;
 import com.meucofrinho.TestcontainersConfiguration;
 
 /** Verificação em duas etapas de ponta a ponta: ativação, login com código, recuperação e desativação. */
@@ -162,6 +163,20 @@ class MfaIntegrationTest {
 
         assertThat(mvc.get().uri("/api/v1/account/mfa").header(HttpHeaders.AUTHORIZATION, authorization))
                 .bodyJson().isLenientlyEqualTo("{\"enabled\":true,\"recoveryCodesLeft\":9}");
+    }
+
+    /** Quem viu o código tenta usá-lo no mesmo instante que a dona: só um entra (D-231). */
+    @Test
+    void shouldAcceptACodeOnlyOnceEvenAtTheSameTime() throws Exception {
+        MvcTestResult enabled = startAndEnable();
+        String recoveryCode = read(enabled, "$.recoveryCodes[0]");
+        String code = codeAt(decodeBase32(setupSecret), 1);
+
+        assertThat(Simultaneous.statuses(4, i -> login(code))).containsOnlyOnce(200);
+        assertThat(login(recoveryCode)).hasStatusOk();
+
+        String otherRecoveryCode = read(enabled, "$.recoveryCodes[1]");
+        assertThat(Simultaneous.statuses(4, i -> login(otherRecoveryCode))).containsOnlyOnce(200);
     }
 
     @Test
