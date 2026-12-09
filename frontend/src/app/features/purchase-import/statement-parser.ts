@@ -36,6 +36,8 @@ interface RawLine {
 }
 
 const MAX_DESCRIPTION = 100;
+/** O que se lê da descrição no arquivo, antes de tirar a parcela, que costuma vir no fim. */
+const MAX_RAW_DESCRIPTION = 500;
 
 /**
  * Bytes → texto. Os bancos exportam em UTF-8 ou no padrão antigo do Windows (acentos em
@@ -139,11 +141,15 @@ const INSTALLMENT_PATTERNS = [
   /\s*[-–]?\s*\(?(\d{1,2})\s*\/\s*(\d{1,2})\)?\s*$/,
 ];
 
-/** Separa a marcação da parcela ("2/10") da descrição. */
-export function splitInstallment(text: string): {
+/**
+ * Separa a marcação da parcela ("2/10") da descrição. Antes, junta os espaços repetidos e corta o texto:
+ * com milhares de espaços seguidos, os padrões acima travariam a tela (arquivo adulterado).
+ */
+export function splitInstallment(rawText: string): {
   description: string;
   installment: StatementLine['installment'];
 } {
+  const text = rawText.replace(/\s+/g, ' ').slice(0, MAX_RAW_DESCRIPTION);
   for (const pattern of INSTALLMENT_PATTERNS) {
     const match = text.match(pattern);
     if (match?.index !== undefined) {
