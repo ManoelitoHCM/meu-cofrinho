@@ -1,7 +1,6 @@
 import { HttpClient, HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { provideApiConfiguration } from '../api/generated/api-configuration';
@@ -14,19 +13,19 @@ const API = 'http://api.test';
 describe('authInterceptor', () => {
   let client: HttpClient;
   let http: HttpTestingController;
-  let auth: { getAccessToken: ReturnType<typeof vi.fn>; refresh: ReturnType<typeof vi.fn>; isAuthenticated: ReturnType<typeof vi.fn> };
+  let auth: Record<'getAccessToken' | 'refresh' | 'isAuthenticated' | 'goToLogin', ReturnType<typeof vi.fn>>;
 
   beforeEach(() => {
     auth = {
       getAccessToken: vi.fn().mockReturnValue('access-1'),
       refresh: vi.fn(),
       isAuthenticated: vi.fn().mockReturnValue(true),
+      goToLogin: vi.fn().mockResolvedValue(undefined),
     };
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([authInterceptor])),
         provideHttpClientTesting(),
-        provideRouter([]),
         provideApiConfiguration(API),
         { provide: AuthService, useValue: auth },
       ],
@@ -69,7 +68,6 @@ describe('authInterceptor', () => {
   });
 
   it('should go to the login page when the session cannot be renewed', async () => {
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     auth.refresh.mockResolvedValue(false);
     auth.isAuthenticated.mockReturnValue(false);
     const response = firstValueFrom(client.get(`${API}/api/v1/cards`));
@@ -77,6 +75,6 @@ describe('authInterceptor', () => {
     http.expectOne(`${API}/api/v1/cards`).flush(null, { status: 401, statusText: 'Unauthorized' });
 
     await expect(response).rejects.toBeInstanceOf(HttpErrorResponse);
-    expect(navigate).toHaveBeenCalledWith('/login');
+    expect(auth.goToLogin).toHaveBeenCalled();
   });
 });
