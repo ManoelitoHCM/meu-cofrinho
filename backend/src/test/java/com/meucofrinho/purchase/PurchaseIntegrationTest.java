@@ -20,6 +20,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
+import com.meucofrinho.Simultaneous;
 import com.meucofrinho.TestcontainersConfiguration;
 import com.meucofrinho.shared.UsageLimits;
 
@@ -67,6 +68,16 @@ class PurchaseIntegrationTest {
         String secondId = read(postWithKey(purchase(cardId, "100.00", 1), key), "$.id");
 
         assertThat(secondId).isEqualTo(firstId);
+        assertThat(get("/api/v1/purchases")).bodyJson().extractingPath("$.totalElements").isEqualTo(1);
+    }
+
+    /** O reenvio que chega junto com o original não duplica a compra nem vira erro interno (D-231). */
+    @Test
+    void shouldNotDuplicateWhenTheSameKeyArrivesAtTheSameTime() throws Exception {
+        String key = UUID.randomUUID().toString();
+
+        assertThat(Simultaneous.statuses(8, i -> postWithKey(purchase(cardId, "100.00", 1), key)))
+                .contains(201).allMatch(status -> status == 201 || status == 409);
         assertThat(get("/api/v1/purchases")).bodyJson().extractingPath("$.totalElements").isEqualTo(1);
     }
 

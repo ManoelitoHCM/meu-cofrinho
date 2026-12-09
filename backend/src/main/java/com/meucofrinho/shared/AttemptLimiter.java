@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.Comparator;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Bloqueia uma chave por uma janela após excesso de falhas, com limite máximo de entradas em
@@ -35,17 +36,31 @@ public final class AttemptLimiter<K> {
         this.maxEntries = maxEntries;
     }
 
-    public boolean isBlocked(K key) {
-        Attempts current = attempts.get(key);
-        return current != null && !isExpired(current) && current.failures() >= maxFailures;
+    /**
+     * Conta a tentativa antes de conferir a senha ou o código e diz se ela pode seguir. Contar só depois do
+     * erro deixava passar tentativas simultâneas: todas liam "ainda não bloqueado" (D-231).
+     * Depois, chame reset() se deu certo ou release() se não era um erro. compute() é atômico.
+     */
+    public boolean tryAcquire(K key) {
+        evictIfNeeded(key);
+        AtomicBoolean acquired = new AtomicBoolean();
+        attempts.compute(key, (k, current) -> {
+            if (current != null && !isExpired(current) && current.failures() >= maxFailures) {
+                return current;
+            }
+            acquired.set(true);
+            return current == null || isExpired(current)
+                    ? new Attempts(1, clock.instant())
+                    : new Attempts(current.failures() + 1, current.firstFailure());
+        });
+        return acquired.get();
     }
 
-    /** compute() é atômico: duas tentativas simultâneas não se perdem na contagem. */
-    public void recordFailure(K key) {
-        evictIfNeeded(key);
-        attempts.compute(key, (k, current) -> current == null || isExpired(current)
-                ? new Attempts(1, clock.instant())
-                : new Attempts(current.failures() + 1, current.firstFailure()));
+    /** Desfaz a contagem de uma tentativa que não era um erro. */
+    public void release(K key) {
+        attempts.computeIfPresent(key, (k, current) -> current.failures() <= 1
+                ? null
+                : new Attempts(current.failures() - 1, current.firstFailure()));
     }
 
     public void reset(K key) {

@@ -9,15 +9,20 @@ import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
 import javax.crypto.spec.SecretKeySpec;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -28,6 +33,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
@@ -53,6 +59,70 @@ class SecurityAttacksIntegrationTest {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    @Qualifier("requestMappingHandlerMapping")
+    RequestMappingHandlerMapping routes;
+
+    // ---- Rotas abertas ---------------------------------------------------------------------
+
+    /**
+     * Percorre todas as rotas da API, inclusive as que ainda vão ser criadas: sem login, só estas respondem.
+     * Rota nova que precise ser pública entra aqui e no SecurityConfig, de propósito (D-231).
+     */
+    @Test
+    void shouldRequireLoginOnEveryRouteButThePublicOnes() {
+        Set<String> open = new TreeSet<>();
+        routes.getHandlerMethods().keySet().forEach(route -> route.getPatternValues().stream()
+                .filter(path -> path.startsWith("/api/"))
+                .forEach(path -> route.getMethodsCondition().getMethods().forEach(method -> {
+                    String uri = path.replaceAll("\\{\\w+}", "00000000-0000-0000-0000-000000000000");
+                    MvcTestResult result = mvc.method(HttpMethod.valueOf(method.name())).uri(uri)
+                            .contentType(MediaType.APPLICATION_JSON).content("{}").exchange();
+                    if (result.getResponse().getStatus() != 401) {
+                        open.add(method + " " + path);
+                    }
+                })));
+
+        assertThat(open).containsExactlyInAnyOrder(
+                "POST /api/v1/auth/register",
+                "POST /api/v1/auth/login",
+                "POST /api/v1/auth/refresh",
+                "POST /api/v1/auth/logout",
+                "POST /api/v1/auth/password-reset/request",
+                "POST /api/v1/auth/password-reset/confirm",
+                "GET /api/v1/categories/defaults");
+    }
+
+    // ---- Chamadas simultâneas --------------------------------------------------------------
+
+    /**
+     * Quem roubou o refresh token o usa no mesmo instante que a dona, para escapar da detecção de reuso.
+     * Só uma renovação passa, e as outras contam como reuso: a sessão inteira cai (D-231).
+     */
+    @Test
+    void shouldRenewOnlyOnceWithTheSameRefreshTokenAtTheSameTime() throws Exception {
+        String refreshToken = read(register("corrida-" + System.nanoTime() + "@teste.com"), "$.refreshToken");
+        String body = "{\"refreshToken\":\"%s\"}".formatted(refreshToken);
+
+        List<Integer> statuses = Simultaneous.statuses(8, i -> postWithoutLogin("/api/v1/auth/refresh", body));
+
+        assertThat(statuses).containsOnlyOnce(200).allMatch(status -> status == 200 || status == 401);
+    }
+
+    /** Muitas senhas de uma vez não furam o limite de 5 erros, nem no login nem na confirmação (D-231). */
+    @Test
+    void shouldCheckAtMostFivePasswordsAtTheSameTime() throws Exception {
+        String email = "forca-bruta-" + System.nanoTime() + "@teste.com";
+        String authorization = "Bearer " + read(register(email), "$.accessToken");
+
+        assertThat(Simultaneous.statuses(30, i -> postWithoutLogin("/api/v1/auth/login",
+                "{\"email\":\"%s\",\"password\":\"chute-errado-%d\"}".formatted(email, i))))
+                .filteredOn(status -> status == 401).hasSize(5);
+        assertThat(Simultaneous.statuses(30, i -> post("/api/v1/account/mfa/setup",
+                "{\"password\":\"chute-errado-%d\"}".formatted(i), authorization)))
+                .filteredOn(status -> status == 403).hasSize(5);
+    }
 
     // ---- Tokens forjados -------------------------------------------------------------------
 
@@ -169,6 +239,11 @@ class SecurityAttacksIntegrationTest {
     }
 
     @Test
+    void shouldRejectAPageTooFarWithoutServerError() throws Exception {
+        assertThat(get("/api/v1/purchases?page=2147483647&size=100", registerAndGetAuthorization(mvc))).hasStatus(400);
+    }
+
+    @Test
     void shouldNotLeakInternalsOnMalformedJson() throws Exception {
         String authorization = registerAndGetAuthorization(mvc);
 
@@ -218,11 +293,7 @@ class SecurityAttacksIntegrationTest {
      */
     @Test
     void shouldNotAuthenticateThroughCookies() throws Exception {
-        MvcTestResult login = mvc.post().uri("/api/v1/auth/register")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"name\":\"Teste\",\"email\":\"csrf-%s@teste.com\",\"password\":\"senha-forte-123\"}"
-                        .formatted(System.nanoTime()))
-                .exchange();
+        MvcTestResult login = register("csrf-" + System.nanoTime() + "@teste.com");
         assertThat(login).hasStatus(201).doesNotContainHeader(HttpHeaders.SET_COOKIE);
 
         String accessToken = read(login, "$.accessToken");
@@ -306,6 +377,15 @@ class SecurityAttacksIntegrationTest {
 
     private static String base64Url(String json) {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(json.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private MvcTestResult register(String email) {
+        return postWithoutLogin("/api/v1/auth/register",
+                "{\"name\":\"Teste\",\"email\":\"%s\",\"password\":\"senha-forte-123\"}".formatted(email));
+    }
+
+    private MvcTestResult postWithoutLogin(String uri, String json) {
+        return mvc.post().uri(uri).contentType(MediaType.APPLICATION_JSON).content(json).exchange();
     }
 
     private MvcTestResult getMe(String authorization) {

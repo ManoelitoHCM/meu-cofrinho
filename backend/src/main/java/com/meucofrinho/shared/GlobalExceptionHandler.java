@@ -138,6 +138,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         if (ex.getMessage() != null && ex.getMessage().startsWith("Sort expression")) {
             return problem(HttpStatus.BAD_REQUEST, "Ordenação inválida", "Não é possível ordenar por esse campo.");
         }
+        // ?page=2147483647: a posição passa do maior número inteiro (D-231).
+        if (ex.getMessage() != null && ex.getMessage().startsWith("Page offset")) {
+            return problem(HttpStatus.BAD_REQUEST, "Página inválida", "Essa página não existe.");
+        }
         return handleUnexpected(ex);
     }
 

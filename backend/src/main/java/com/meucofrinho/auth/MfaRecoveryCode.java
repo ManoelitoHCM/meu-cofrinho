@@ -27,7 +27,7 @@ class MfaRecoveryCode {
     @Column(nullable = false, length = 64)
     private String codeHash;
 
-    // Só as consultas do repositório leem (...UsedAtIsNull); o código Java só grava.
+    // Só as consultas do repositório leem e gravam.
     @SuppressWarnings("unused")
     private Instant usedAt;
 
@@ -41,9 +41,5 @@ class MfaRecoveryCode {
     MfaRecoveryCode(UUID userId, String codeHash) {
         this.userId = userId;
         this.codeHash = codeHash;
-    }
-
-    void markUsed(Instant now) {
-        this.usedAt = now;
     }
 }
