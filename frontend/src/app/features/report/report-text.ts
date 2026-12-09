@@ -1,6 +1,6 @@
 import { MonthlyReportResponse } from '../../core/api/generated/models';
 import { addMonths } from '../../core/ui/dates';
-import { SITE_URL } from '../../core/ui/page-title.strategy';
+import { SITE_URL } from '../../core/seo';
 
 /**
  * Textos do fechamento do mês (D-202) e o resumo para o WhatsApp (D-195). O resumo leva só

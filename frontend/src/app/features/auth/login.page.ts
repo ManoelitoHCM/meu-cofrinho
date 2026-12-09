@@ -120,9 +120,12 @@ export function toLoginRequest(form: { email: string; password: string; code: st
         </form>
 
         <p class="switch">Ainda não tem conta? <a routerLink="/cadastro">Criar conta</a></p>
-        <p class="tool-link">
-          <a routerLink="/melhor-dia-de-compra">Qual o melhor dia para comprar no cartão?</a>
-        </p>
+        <!-- As páginas públicas (D-212 a D-214): o login é a página mais visitada, e o link ajuda a busca a achá-las -->
+        <ul class="tool-links" aria-label="Ferramentas grátis">
+          <li><a routerLink="/melhor-dia-de-compra">Qual o melhor dia para comprar no cartão?</a></li>
+          <li><a routerLink="/simulador-de-compra-parcelada">Simule uma compra parcelada</a></li>
+          <li><a routerLink="/como-controlar-compras-parceladas">Como controlar as compras parceladas</a></li>
+        </ul>
       </main>
     </ion-content>
   `,

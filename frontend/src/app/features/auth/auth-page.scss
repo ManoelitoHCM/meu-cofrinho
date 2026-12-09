@@ -49,11 +49,14 @@ form {
 }
 
 // Link para a calculadora pública (D-212): discreto, abaixo do "Criar conta"
-.tool-link {
-  margin-top: 8px;
+.tool-links {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
   font-size: 0.875rem;
+  line-height: 2;
 }
 
-.tool-link a {
+.tool-links a {
   color: var(--ion-color-medium);
 }
