@@ -47,4 +47,17 @@ class PlanningController {
     void deleteSavingsGoal(@CurrentUserId UUID userId) {
         service.deleteGoal(userId);
     }
+
+    /** PUT, como a meta: o saldo é um só por pessoa e vale para o começo do mês atual. */
+    @PutMapping("/opening-balance")
+    OpeningBalanceResponse saveOpeningBalance(@CurrentUserId UUID userId,
+            @Valid @RequestBody OpeningBalanceRequest request) {
+        return OpeningBalanceResponse.from(service.saveOpeningBalance(userId, request));
+    }
+
+    @DeleteMapping("/opening-balance")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void deleteOpeningBalance(@CurrentUserId UUID userId) {
+        service.deleteOpeningBalance(userId);
+    }
 }

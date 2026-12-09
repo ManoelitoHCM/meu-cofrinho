@@ -9,6 +9,7 @@ import { HEALTH_COLORS, monthHealth, toSave, travelBeyondGoal, travelGoalsIn } f
 /**
  * Conta do mês: renda, menos gastos, menos o que guardar, igual ao que fica livre para gastar.
  * Com metas de viagem, o "Guardar" se divide entre cada viagem e a poupança (D-189).
+ * Com o saldo inicial, mostra também quanto deve ter na conta no fim do mês (D-233).
  */
 @Component({
   selector: 'app-month-summary',
@@ -64,10 +65,21 @@ import { HEALTH_COLORS, monthHealth, toSave, travelBeyondGoal, travelGoalsIn } f
           }
         }
       }
-      <ion-item [lines]="message() ? 'none' : 'full'">
+      <ion-item [lines]="message() || balance() !== null ? 'none' : 'full'">
         <ion-label><strong>Livre para gastar</strong></ion-label>
         <ion-text slot="end" class="money free" [color]="color()">{{ month().freeToSpend | currency }}</ion-text>
       </ion-item>
+      @if (balance(); as value) {
+        <ion-item [lines]="message() ? 'none' : 'full'">
+          <ion-label class="ion-text-wrap">
+            Saldo no fim do mês
+            <p>Se você não gastar o que está livre</p>
+          </ion-label>
+          <ion-text slot="end" class="money" [color]="value.amount < 0 ? 'danger' : undefined">
+            {{ value.amount | currency }}
+          </ion-text>
+        </ion-item>
+      }
       @if (message(); as text) {
         <ion-item>
           <ion-text [color]="messageColor()"><p class="message">{{ text }}</p></ion-text>
@@ -86,6 +98,11 @@ export class MonthSummaryComponent {
   protected readonly color = computed(() => HEALTH_COLORS[this.health()]);
   protected readonly saving = computed(() => toSave(this.month()));
   protected readonly goals = computed(() => travelGoalsIn(this.travelGoals(), this.month().month));
+  /** Num objeto, para o @if não confundir saldo zero com saldo não informado. */
+  protected readonly balance = computed(() => {
+    const amount = this.month().estimatedBalance ?? null;
+    return amount === null ? null : { amount };
+  });
   private readonly beyondGoal = computed(() => travelBeyondGoal(this.month()));
 
   /** Só fala quando há problema ou quando as viagens passam da meta; no mês tranquilo, o número verde basta. */

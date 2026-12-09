@@ -47,6 +47,15 @@ describe('MonthSummaryComponent', () => {
     expect(text).not.toContain('você planeja');
   });
 
+  it('should show the balance at the end of the month only when there is an opening one', () => {
+    expect(render(month)).not.toContain('Saldo no fim do mês');
+    TestBed.resetTestingModule();
+    expect(render({ ...month, estimatedBalance: 2500 })).toContain('R$ 2.500,00');
+    TestBed.resetTestingModule();
+    // Zero é um saldo, não a falta dele.
+    expect(render({ ...month, estimatedBalance: 0 })).toContain('Saldo no fim do mês');
+  });
+
   it('should hide the savings line without a goal', () => {
     expect(render({ ...month, savingsTarget: 0, generalSavings: 0, freeToSpend: 2000 })).not.toContain('Guardar');
   });

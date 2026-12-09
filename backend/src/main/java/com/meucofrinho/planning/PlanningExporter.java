@@ -9,16 +9,19 @@ import org.springframework.stereotype.Component;
 import com.meucofrinho.shared.CsvFile;
 import com.meucofrinho.shared.UserDataExporter;
 
-/** rendas.csv e meta-de-guardar.csv da cópia dos dados (D-183). */
+/** rendas.csv, meta-de-guardar.csv e saldo-inicial.csv da cópia dos dados (D-183). */
 @Component
 class PlanningExporter implements UserDataExporter {
 
     private final IncomeRepository incomeRepository;
     private final SavingsGoalRepository savingsGoalRepository;
+    private final OpeningBalanceRepository openingBalanceRepository;
 
-    PlanningExporter(IncomeRepository incomeRepository, SavingsGoalRepository savingsGoalRepository) {
+    PlanningExporter(IncomeRepository incomeRepository, SavingsGoalRepository savingsGoalRepository,
+            OpeningBalanceRepository openingBalanceRepository) {
         this.incomeRepository = incomeRepository;
         this.savingsGoalRepository = savingsGoalRepository;
+        this.openingBalanceRepository = openingBalanceRepository;
     }
 
     @Override
@@ -42,13 +45,18 @@ class PlanningExporter implements UserDataExporter {
                         savingsGoal.getMode() == SavingsGoalMode.AMOUNT ? "valor por mês" : "porcentagem da renda",
                         CsvFile.money(savingsGoal.getValue()))))
                 .orElse(List.of());
+        List<List<String>> balance = openingBalanceRepository.findById(userId)
+                .map(opening -> List.of(List.of(
+                        CsvFile.month(opening.getMonth()), CsvFile.money(opening.getAmount()))))
+                .orElse(List.of());
 
         return List.of(
                 new CsvFile("rendas.csv",
                         List.of("nome", "tipo", "valor informado", "valor que entra", "frequência",
                                 "mês (anual)", "dias de férias", "dias vendidos", "início", "fim"),
                         incomes),
-                new CsvFile("meta-de-guardar.csv", List.of("tipo", "valor"), goal));
+                new CsvFile("meta-de-guardar.csv", List.of("tipo", "valor"), goal),
+                new CsvFile("saldo-inicial.csv", List.of("começo do mês", "saldo"), balance));
     }
 
     private static String typeName(IncomeType type) {
