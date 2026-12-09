@@ -16,10 +16,12 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 import com.meucofrinho.TestcontainersConfiguration;
+import com.meucofrinho.shared.UsageLimits;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -32,6 +34,9 @@ class PurchaseIntegrationTest {
 
     @Autowired
     MockMvcTester mvc;
+
+    @Autowired
+    JdbcTemplate jdbc;
 
     private String authorization;
     private String cardId;
@@ -63,6 +68,21 @@ class PurchaseIntegrationTest {
 
         assertThat(secondId).isEqualTo(firstId);
         assertThat(get("/api/v1/purchases")).bodyJson().extractingPath("$.totalElements").isEqualTo(1);
+    }
+
+    /** No limite da conta (D-229) não entra compra nova, mas o reenvio e a edição das que já existem funcionam. */
+    @Test
+    void shouldLimitPurchasesPerAccount() throws Exception {
+        insertPurchases(UsageLimits.PURCHASES - 1);
+        String key = UUID.randomUUID().toString();
+        String lastId = read(postWithKey(purchase(cardId, "100.00", 1), key), "$.id");
+
+        assertThat(post("/api/v1/purchases", purchase(cardId, "100.00", 1), authorization))
+                .hasStatus(422)
+                .bodyJson().extractingPath("$.detail").isEqualTo("Você chegou ao limite de 1.000 compras por conta.");
+
+        assertThat(read(postWithKey(purchase(cardId, "100.00", 1), key), "$.id")).isEqualTo(lastId);
+        assertThat(put("/api/v1/purchases/" + lastId, purchase(cardId, "50.00", 1))).hasStatusOk();
     }
 
     @Test
@@ -221,6 +241,16 @@ class PurchaseIntegrationTest {
     private MvcTestResult post(String uri, String json, String authorization) {
         return mvc.post().uri(uri).header(HttpHeaders.AUTHORIZATION, authorization)
                 .contentType(MediaType.APPLICATION_JSON).content(json).exchange();
+    }
+
+    /** Direto no banco: pela API seriam centenas de chamadas. */
+    private void insertPurchases(int count) {
+        jdbc.update("""
+                INSERT INTO purchases (id, user_id, card_id, description, total_amount, installment_count,
+                                       purchase_date, created_at, updated_at)
+                SELECT gen_random_uuid(), c.user_id, c.id, 'Compra', 10, 1, DATE '2026-12-10', now(), now()
+                FROM cards c, generate_series(1, ?)
+                WHERE c.id = ?""", count, UUID.fromString(cardId));
     }
 
     private MvcTestResult postWithKey(String json, String key) {

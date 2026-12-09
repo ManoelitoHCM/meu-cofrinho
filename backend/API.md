@@ -90,7 +90,7 @@ Todo erro vem no formato **Problem Details** ([RFC 9457](https://www.rfc-editor.
 | Chamadas com login | 300 por minuto por pessoa (as de `/auth` ficam de fora) |
 | Renovação de sessão (`/auth/refresh`) | 20 a cada 15 minutos por pessoa; o refresh token barrado continua valendo |
 | Cópia dos dados (`/account/export`) | 5 por hora por pessoa |
-| Quantidade por conta | 30 cartões, 100 categorias, 10.000 compras, 200 contas fixas, 50 rendas, 50 metas de viagem e 1.000 aportes por meta. Acima: 422 "Você chegou ao limite de..." |
+| Quantidade por conta | 30 cartões, 100 categorias, 1.000 compras, 200 contas fixas, 50 rendas, 50 metas de viagem e 1.000 aportes por meta. Acima: 422 "Você chegou ao limite de..." |
 | Corpo da requisição | 1 MB |
 | Senha | De 8 a 72 bytes (o limite do bcrypt). Acima disso, também no login e nas confirmações: 400 |
 | Datas e meses | Ano de 1900 a 2200. Fora disso: 422 |

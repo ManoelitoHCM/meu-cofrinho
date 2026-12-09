@@ -4,14 +4,14 @@ import java.util.Locale;
 
 /**
  * Quantidade máxima de cada cadastro por conta (D-177). Bem acima do uso de qualquer pessoa: o limite
- * serve para um script não encher o banco. Quando o plano grátis tiver limites menores, eles moram aqui.
+ * serve para um script não encher o banco. As compras já têm o limite do plano grátis (D-229).
  */
 public final class UsageLimits {
 
     public static final int CARDS = 30;
     public static final int CATEGORIES = 100;
-    /** Umas 40 compras por mês durante 20 anos. */
-    public static final int PURCHASES = 10_000;
+    /** Plano grátis (D-229): umas 40 compras por mês durante 2 anos. No Premium (etapa 30) serão 10.000. */
+    public static final int PURCHASES = 1_000;
     public static final int FIXED_EXPENSES = 200;
     public static final int INCOMES = 50;
     public static final int TRAVEL_GOALS = 50;
