@@ -35,11 +35,10 @@ class PasswordConfirmation {
     }
 
     void confirm(UUID userId, String password) {
-        if (limiter.isBlocked(userId)) {
+        if (!limiter.tryAcquire(userId)) {
             throw new TooManyRequestsException("Muitas tentativas. Tente novamente em alguns minutos.");
         }
         if (!userService.checkPassword(userId, password)) {
-            limiter.recordFailure(userId);
             log.warn("Senha incorreta ao confirmar ação sensível do usuário {}", userId);
             throw new ForbiddenException("Senha incorreta.");
         }

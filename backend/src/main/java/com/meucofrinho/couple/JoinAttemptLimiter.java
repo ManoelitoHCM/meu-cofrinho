@@ -27,12 +27,14 @@ class JoinAttemptLimiter {
         this.limiter = new AttemptLimiter<>(MAX_FAILURES, WINDOW, clock);
     }
 
-    boolean isBlocked(UUID userId) {
-        return limiter.isBlocked(userId);
+    /** Conta a tentativa antes de conferir o código; false se a pessoa está bloqueada (AttemptLimiter). */
+    boolean tryAcquire(UUID userId) {
+        return limiter.tryAcquire(userId);
     }
 
-    void recordFailure(UUID userId) {
-        limiter.recordFailure(userId);
+    /** A tentativa não era um erro: não conta. */
+    void release(UUID userId) {
+        limiter.release(userId);
     }
 
     void reset(UUID userId) {

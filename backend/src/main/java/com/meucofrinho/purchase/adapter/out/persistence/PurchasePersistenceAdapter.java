@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
@@ -13,11 +15,15 @@ import com.meucofrinho.purchase.application.PurchaseFilter;
 import com.meucofrinho.purchase.application.PurchaseRepository;
 import com.meucofrinho.purchase.domain.Installment;
 import com.meucofrinho.purchase.domain.Purchase;
+import com.meucofrinho.shared.ConflictException;
 import com.meucofrinho.shared.ResourceNotFoundException;
 
 /** Implementa a porta PurchaseRepository com JPA, convertendo entre domínio e entidades. */
 @Component
 class PurchasePersistenceAdapter implements PurchaseRepository {
+
+    /** Índice único da migração V6. */
+    private static final String IDEMPOTENCY_INDEX = "ux_purchases_user_id_idempotency_key";
 
     private final PurchaseJpaRepository jpaRepository;
 
@@ -33,7 +39,16 @@ class PurchasePersistenceAdapter implements PurchaseRepository {
                         .orElseThrow(() -> new ResourceNotFoundException("Compra não encontrada."));
 
         copyToEntity(purchase, entity);
-        return toDomain(jpaRepository.saveAndFlush(entity));
+        try {
+            return toDomain(jpaRepository.saveAndFlush(entity));
+        } catch (DataIntegrityViolationException ex) {
+            // O reenvio chegou junto com o original: o índice único do banco barra o segundo.
+            if (ex.getCause() instanceof ConstraintViolationException violation
+                    && IDEMPOTENCY_INDEX.equals(violation.getConstraintName())) {
+                throw new ConflictException("Esta compra já está sendo gravada. Confira a lista antes de tentar de novo.");
+            }
+            throw ex;
+        }
     }
 
     @Override

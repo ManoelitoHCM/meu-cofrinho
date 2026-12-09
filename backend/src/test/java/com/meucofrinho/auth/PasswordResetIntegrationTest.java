@@ -20,6 +20,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
+import com.meucofrinho.Simultaneous;
 import com.meucofrinho.TestcontainersConfiguration;
 import com.meucofrinho.shared.Hashes;
 
@@ -58,6 +59,16 @@ class PasswordResetIntegrationTest {
         // Uso único.
         assertThat(confirm(token, "mais-uma-senha-789")).hasStatus(422)
                 .bodyJson().extractingPath("$.detail").isEqualTo(PasswordResetService.INVALID_LINK);
+    }
+
+    /** Uso único também para chamadas simultâneas (D-231). */
+    @Test
+    void shouldAcceptTheLinkOnlyOnceEvenAtTheSameTime(CapturedOutput output) throws Exception {
+        String email = newEmail();
+        register(email);
+        String token = requestLink(email, output);
+
+        assertThat(Simultaneous.statuses(6, i -> confirm(token, "senha-nova-" + i))).containsOnlyOnce(204);
     }
 
     @Test

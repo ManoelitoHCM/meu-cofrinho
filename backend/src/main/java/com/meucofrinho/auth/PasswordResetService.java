@@ -84,8 +84,11 @@ class PasswordResetService {
                 .filter(candidate -> candidate.isValidAt(clock.instant()))
                 .orElseThrow(() -> new BusinessRuleException(INVALID_LINK));
         UUID userId = reset.getUserId();
+        // Apaga antes de trocar: com o mesmo link em chamadas simultâneas, só uma acha o que apagar (D-231).
+        if (tokens.deleteAllByUserId(userId) == 0) {
+            throw new BusinessRuleException(INVALID_LINK);
+        }
         users.changePassword(userId, newPassword);
-        tokens.deleteAllByUserId(userId);
         // Quem pediu o link pode estar fugindo de alguém que tem a senha antiga: todas as sessões caem.
         sessions.endOthers(userId, null);
         loginAttempts.reset(users.getById(userId).getEmail());

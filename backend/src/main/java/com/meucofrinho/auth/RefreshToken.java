@@ -53,6 +53,10 @@ class RefreshToken {
         this.expiresAt = expiresAt;
     }
 
+    UUID getId() {
+        return id;
+    }
+
     UUID getUserId() {
         return userId;
     }
