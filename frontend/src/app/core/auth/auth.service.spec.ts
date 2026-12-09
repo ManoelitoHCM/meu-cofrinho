@@ -2,11 +2,12 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { NavController } from '@ionic/angular';
 
 import { provideApiConfiguration } from '../api/generated/api-configuration';
 import { AuthService } from './auth.service';
 import { InMemoryTokenStorage } from './testing/in-memory-token-storage';
-import { TokenStorage } from './token-storage';
+import { REFRESH_TOKEN_KEY, TokenStorage } from './token-storage';
 
 const API = 'http://api.test';
 const tokens = (n: number) => ({ accessToken: `access-${n}`, refreshToken: `refresh-${n}`, tokenType: 'Bearer', expiresIn: 900 });
@@ -50,6 +51,34 @@ describe('AuthService', () => {
     expect(storage.token).toBe('refresh-1');
     expect(auth.user()).toEqual(user);
     expect(auth.isAuthenticated()).toBe(true);
+  });
+
+  /** Sem o navigateRoot, as telas da pessoa anterior ficam na memória e aparecem para a próxima (D-232). */
+  it('should destroy the open pages on logout', async () => {
+    const navigateRoot = vi.spyOn(TestBed.inject(NavController), 'navigateRoot');
+    storage.token = 'refresh-1';
+
+    const logout = auth.logout();
+    await settle();
+    http.expectOne(`${API}/api/v1/auth/logout`).flush(null, { status: 204, statusText: 'No Content' });
+    await logout;
+
+    expect(navigateRoot).toHaveBeenCalledWith('/login', { replaceUrl: true });
+    expect(storage.token).toBeNull();
+  });
+
+  it('should also end the session here when the person logs out in another tab', async () => {
+    auth.updateUser(user);
+
+    // Outra aba renovou a sessão: esta continua.
+    window.dispatchEvent(new StorageEvent('storage', { key: REFRESH_TOKEN_KEY, newValue: 'refresh-2' }));
+    await settle();
+    expect(auth.isAuthenticated()).toBe(true);
+
+    window.dispatchEvent(new StorageEvent('storage', { key: REFRESH_TOKEN_KEY, newValue: null }));
+    await settle();
+    expect(auth.isAuthenticated()).toBe(false);
+    expect(TestBed.inject(Router).url).toBe('/login');
   });
 
   it('should update the logged user after a name or e-mail change', () => {
