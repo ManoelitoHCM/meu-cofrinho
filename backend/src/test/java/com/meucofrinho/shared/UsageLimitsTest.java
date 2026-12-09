@@ -14,8 +14,8 @@ class UsageLimitsTest {
 
     @Test
     void shouldRefuseAtTheLimitWithTheNumberInPortuguese() {
-        assertThatThrownBy(() -> UsageLimits.check(10_000, UsageLimits.PURCHASES, "compras por conta"))
+        assertThatThrownBy(() -> UsageLimits.check(1_000, UsageLimits.PURCHASES, "compras por conta"))
                 .isInstanceOf(BusinessRuleException.class)
-                .hasMessage("Você chegou ao limite de 10.000 compras por conta.");
+                .hasMessage("Você chegou ao limite de 1.000 compras por conta.");
     }
 }
