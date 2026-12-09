@@ -343,6 +343,8 @@ a projeção e o planejamento mostram o mesmo número para o mesmo mês (D-202).
 | GET | `/planning?months=12` | 200 `PlanningResponse`: a sobra de cada mês, de 1 a 24 meses (padrão 12) |
 | PUT | `/planning/savings-goal` | 200 `SavingsGoalResponse`: cria ou troca a meta de guardar |
 | DELETE | `/planning/savings-goal` | 204 (sem meta também é 204) |
+| PUT | `/planning/opening-balance` | `{"amount": 1500.00}`. 200 `{amount, month}`: cria ou troca o saldo da conta no começo do mês atual. Pode ser zero ou negativo |
+| DELETE | `/planning/opening-balance` | 204 (sem saldo também é 204) |
 
 **IncomeRequest**
 
@@ -397,6 +399,7 @@ no `PERCENT`).
 **PlanningResponse:**
 
 - **`savingsGoal`:** a meta de guardar, ou `null` sem meta.
+- **`openingBalance`:** o saldo inicial (`amount`) e o mês em que foi informado (`month`, `AAAA-MM`), ou `null`.
 - **`travelGoals`:** as metas de viagem em andamento, com `name`, `monthlyAmount` (a parcela), `lastMonth`
   (`AAAA-MM`, o último mês em que a parcela entra: o mês antes da viagem) e `shared`. Na meta dividida com o
   parceiro, `monthlyAmount` é a parte de quem pergunta (a metade).
@@ -408,7 +411,9 @@ no `PERCENT`).
   - `generalSavings`: a poupança, o que sobra da meta depois das viagens (`savingsTarget − travelSavings`, nunca
     negativo);
   - `leftover = income − committed`;
-  - `freeToSpend = leftover − travelSavings − generalSavings`. Se as viagens passam da meta, a diferença sai daqui.
+  - `freeToSpend = leftover − travelSavings − generalSavings`. Se as viagens passam da meta, a diferença sai daqui;
+  - `estimatedBalance`: o saldo do mês anterior mais `freeToSpend`, ou `null` sem saldo inicial. Se ele foi
+    informado num mês que já passou, a conta começa naquele mês.
 
 Exemplo: meta de R$ 1.000,00 e uma viagem de R$ 400,00 por mês dão `travelSavings` 400 e `generalSavings` 600. Com
 meta de R$ 300,00, `generalSavings` é zero e os R$ 100,00 a mais saem do `freeToSpend`.

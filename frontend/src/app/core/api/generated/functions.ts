@@ -25,6 +25,10 @@ export type { PlanningSaveSavingsGoal$Params as PlanningSaveSavingsGoal$Params }
 export { planningSaveSavingsGoal as planningSaveSavingsGoal } from './fn/planning/planning-save-savings-goal';
 export type { PlanningDeleteSavingsGoal$Params as PlanningDeleteSavingsGoal$Params } from './fn/planning/planning-delete-savings-goal';
 export { planningDeleteSavingsGoal as planningDeleteSavingsGoal } from './fn/planning/planning-delete-savings-goal';
+export type { PlanningSaveOpeningBalance$Params as PlanningSaveOpeningBalance$Params } from './fn/planning/planning-save-opening-balance';
+export { planningSaveOpeningBalance as planningSaveOpeningBalance } from './fn/planning/planning-save-opening-balance';
+export type { PlanningDeleteOpeningBalance$Params as PlanningDeleteOpeningBalance$Params } from './fn/planning/planning-delete-opening-balance';
+export { planningDeleteOpeningBalance as planningDeleteOpeningBalance } from './fn/planning/planning-delete-opening-balance';
 export type { PlanningSummary$Params as PlanningSummary$Params } from './fn/planning/planning-summary';
 export { planningSummary as planningSummary } from './fn/planning/planning-summary';
 export type { IncomeGet$Params as IncomeGet$Params } from './fn/income/income-get';

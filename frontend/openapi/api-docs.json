@@ -242,6 +242,47 @@
         }
       }
     },
+    "/api/v1/planning/opening-balance": {
+      "put": {
+        "tags": [
+          "Planning"
+        ],
+        "operationId": "planningSaveOpeningBalance",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpeningBalanceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpeningBalanceResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Planning"
+        ],
+        "operationId": "planningDeleteOpeningBalance",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/incomes/{id}": {
       "get": {
         "tags": [
@@ -2455,6 +2496,32 @@
           "value"
         ]
       },
+      "OpeningBalanceRequest": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "amount"
+        ]
+      },
+      "OpeningBalanceResponse": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number"
+          },
+          "month": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "month"
+        ]
+      },
       "IncomeRequest": {
         "type": "object",
         "properties": {
@@ -2959,7 +3026,8 @@
         "properties": {
           "currentPassword": {
             "type": "string",
-            "minLength": 1
+            "maxLength": 72,
+            "minLength": 0
           },
           "newPassword": {
             "type": "string",
@@ -3016,7 +3084,8 @@
           },
           "password": {
             "type": "string",
-            "minLength": 1
+            "maxLength": 72,
+            "minLength": 0
           }
         },
         "required": [
@@ -3182,7 +3251,8 @@
         "properties": {
           "refreshToken": {
             "type": "string",
-            "minLength": 1
+            "maxLength": 100,
+            "minLength": 0
           }
         },
         "required": [
@@ -3228,11 +3298,13 @@
           "email": {
             "type": "string",
             "format": "email",
-            "minLength": 1
+            "maxLength": 255,
+            "minLength": 0
           },
           "password": {
             "type": "string",
-            "minLength": 1
+            "maxLength": 72,
+            "minLength": 0
           },
           "code": {
             "type": "string",
@@ -3250,7 +3322,8 @@
         "properties": {
           "password": {
             "type": "string",
-            "minLength": 1
+            "maxLength": 72,
+            "minLength": 0
           }
         },
         "required": [
@@ -3597,6 +3670,12 @@
           },
           "freeToSpend": {
             "type": "number"
+          },
+          "estimatedBalance": {
+            "type": [
+              "number",
+              "null"
+            ]
           }
         },
         "required": [
@@ -3617,6 +3696,16 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SavingsGoalResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "openingBalance": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OpeningBalanceResponse"
               },
               {
                 "type": "null"

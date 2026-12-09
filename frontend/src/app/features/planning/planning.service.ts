@@ -2,11 +2,19 @@ import { Injectable, inject } from '@angular/core';
 
 import { Api } from '../../core/api/generated/api';
 import {
+  planningDeleteOpeningBalance,
   planningDeleteSavingsGoal,
+  planningSaveOpeningBalance,
   planningSaveSavingsGoal,
   planningSummary,
 } from '../../core/api/generated/functions';
-import { PlanningResponse, SavingsGoalRequest, SavingsGoalResponse } from '../../core/api/generated/models';
+import {
+  OpeningBalanceRequest,
+  OpeningBalanceResponse,
+  PlanningResponse,
+  SavingsGoalRequest,
+  SavingsGoalResponse,
+} from '../../core/api/generated/models';
 
 @Injectable({ providedIn: 'root' })
 export class PlanningService {
@@ -23,5 +31,14 @@ export class PlanningService {
 
   deleteGoal(): Promise<void> {
     return this.api.invoke(planningDeleteSavingsGoal);
+  }
+
+  /** O saldo da conta no começo do mês atual. */
+  saveOpeningBalance(balance: OpeningBalanceRequest): Promise<OpeningBalanceResponse> {
+    return this.api.invoke(planningSaveOpeningBalance, { body: balance });
+  }
+
+  deleteOpeningBalance(): Promise<void> {
+    return this.api.invoke(planningDeleteOpeningBalance);
   }
 }

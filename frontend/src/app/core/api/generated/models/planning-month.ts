@@ -3,6 +3,7 @@
 
 export interface PlanningMonth {
   committed: number;
+  estimatedBalance?: (number | null);
   freeToSpend: number;
   generalSavings: number;
   income: number;

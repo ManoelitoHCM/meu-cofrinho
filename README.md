@@ -27,6 +27,7 @@ parcela cai, quanto da fatura já está comprometido nos próximos meses e quant
   - Renda líquida, ou o salário bruto de CLT, com INSS e IR descontados pelas tabelas de 2026.
   - 13º por parcela (1ª, 2ª ou única) e férias com o terço e o abono dos dias vendidos, calculados pelo salário bruto.
   - Meta de guardar dividida entre as viagens e a poupança, a sobra de cada mês e um simulador de juros compostos.
+  - Saldo inicial da conta, para estimar o saldo no fim de cada mês e avisar quando ele ficaria negativo.
 - **Metas de viagem:** valor, data e aportes. A parcela de cada mês sai da meta de guardar.
 - **Casal:** vínculo por código de convite. Cada um decide se mostra o próprio total gasto no mês e quais metas de viagem divide com o outro. O acerto do mês soma o que cada um gastou nas categorias "do casal" e diz quem deve a quem, meio a meio ou pela renda (só com o aceite dos dois, e as metas de viagem seguem a mesma proporção). Do outro, só aparecem totais.
 - **Conta:**

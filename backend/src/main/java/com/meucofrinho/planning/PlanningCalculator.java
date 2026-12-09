@@ -2,6 +2,7 @@ package com.meucofrinho.planning;
 
 import java.math.BigDecimal;
 import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.meucofrinho.invoice.CommitmentQueries.MonthlyCommitment;
@@ -21,12 +22,18 @@ final class PlanningCalculator {
     /**
      * Um item por mês dos gastos comprometidos, na mesma ordem. goal null = sem meta.
      * travel: as parcelas das metas de viagem em andamento (D-189).
+     * openingBalance: o saldo da conta no começo do primeiro mês (D-233); null = a pessoa não informou.
      */
     static List<PlanningMonth> calculate(List<MonthlyCommitment> commitments, List<Income> incomes,
-            SavingsGoal goal, List<MonthlySaving> travel) {
-        return commitments.stream()
-                .map(commitment -> monthOf(commitment, incomes, goal, travel))
-                .toList();
+            SavingsGoal goal, List<MonthlySaving> travel, BigDecimal openingBalance) {
+        List<PlanningMonth> months = new ArrayList<>();
+        BigDecimal balance = openingBalance;
+        for (MonthlyCommitment commitment : commitments) {
+            PlanningMonth month = monthOf(commitment, incomes, goal, travel, balance);
+            balance = month.estimatedBalance();
+            months.add(month);
+        }
+        return months;
     }
 
     /** A renda líquida do mês: a soma das rendas que caem nele. */
@@ -38,7 +45,7 @@ final class PlanningCalculator {
     }
 
     private static PlanningMonth monthOf(MonthlyCommitment commitment, List<Income> incomes, SavingsGoal goal,
-            List<MonthlySaving> travel) {
+            List<MonthlySaving> travel, BigDecimal balanceBefore) {
         BigDecimal income = incomeIn(incomes, commitment.month());
         BigDecimal committed = MoneyUtils.normalize(commitment.total());
         BigDecimal savingsTarget = goal == null ? MoneyUtils.normalize(BigDecimal.ZERO) : goal.targetFor(income);
@@ -51,6 +58,7 @@ final class PlanningCalculator {
                 .reduce(BigDecimal.ZERO, BigDecimal::add));
         BigDecimal generalSavings = MoneyUtils.normalize(savingsTarget.subtract(travelSavings).max(BigDecimal.ZERO));
         BigDecimal leftover = income.subtract(committed);
+        BigDecimal freeToSpend = MoneyUtils.normalize(leftover.subtract(travelSavings).subtract(generalSavings));
 
         return new PlanningMonth(
                 commitment.month().toString(),
@@ -60,6 +68,7 @@ final class PlanningCalculator {
                 travelSavings,
                 generalSavings,
                 MoneyUtils.normalize(leftover),
-                MoneyUtils.normalize(leftover.subtract(travelSavings).subtract(generalSavings)));
+                freeToSpend,
+                balanceBefore == null ? null : MoneyUtils.normalize(balanceBefore.add(freeToSpend)));
     }
 }
