@@ -15,7 +15,7 @@ npm start            # http://localhost:4200 (precisa do backend em http://local
 | --- | --- |
 | `npm start` | servidor de desenvolvimento com recarga automática |
 | `npm test` | testes unitários (Vitest) |
-| `npm run build` | build de produção em `www/`; no fim, o `postbuild` copia a lista de licenças do software de terceiros (`3rdpartylicenses.txt`) para `www/browser`, onde ela vai ao ar e os termos de uso apontam para ela. Os scripts de publicação e do Android passam por ele |
+| `npm run build` | build de produção em `www/`; no fim, o `postbuild` copia a lista de licenças do software de terceiros (`3rdpartylicenses.txt`) para `www/browser`, onde ela vai ao ar e os termos de uso apontam para ela, e grava o HTML de cada página pública (`www/browser/<página>/index.html`, com o título, a descrição, o canonical e a prévia do link dela). Os scripts de publicação e do Android passam por ele |
 | `npm run start:pwa` | build de produção apontando para a API local, servido em http://localhost:4200 com service worker (para testar o PWA) |
 | `npm run api:update` | baixa o contrato OpenAPI do backend local e gera o cliente TypeScript |
 | `npm run android:dev` | build para o app Android (API local) e copia para o projeto nativo em `android/` |
@@ -116,5 +116,5 @@ npm run deploy:web
   Ao trocar a URL da API no `environment.ts`, troque também o `connect-src`; o `deploy:web` barra a publicação se esquecer.
   O build de produção não embute CSS crítico (`inlineCritical: false`), porque isso gera um script inline que a CSP bloqueia.
 - **E-mail de contato:** `src/app/core/contact.ts` e `.github/SECURITY.md`. O `check:release` barra a publicação se voltar a ser o marcador `[EMAIL DE CONTATO]`.
-- SEO e compartilhamento: `src/index.html` (descrição e Open Graph), `public/robots.txt`, `public/sitemap.xml` e `public/og-image.png` (1200 x 630).
+- SEO e compartilhamento: `src/index.html` (descrição e Open Graph), `src/app/core/seo.ts` (endereço oficial, título e descrição das páginas públicas, usados pelas rotas e pelo `scripts/publish-public-pages.mjs`), `public/robots.txt`, `public/sitemap.xml` (as mesmas páginas do `PUBLIC_PAGES`: o build confere) e `public/og-image.png` (1200 x 630).
 - A URL da API de produção (Azure, `infra/README.md`) fica em `src/environments/environment.ts`.

@@ -7,28 +7,7 @@ import {
   TitleStrategy,
 } from '@angular/router';
 
-export const APP_NAME = 'Meu Cofrinho';
-
-/** Endereço oficial do site. O mesmo site responde em firebaseapp.com, que não deve ser indexado. */
-export const SITE_URL = 'https://meu-cofrinho-app.web.app';
-
-/** Descrição do site (a mesma do index.html), para as telas sem `data.description` na rota. */
-export const DEFAULT_DESCRIPTION =
-  'Controle os gastos do cartão de crédito: compras parceladas, teto mensal por cartão, contas fixas e a projeção das próximas faturas.';
-
-/** "Compras · Meu Cofrinho": o título da rota vem primeiro, que é o que aparece na aba estreita. */
-export function pageTitle(routeTitle: string | undefined): string {
-  return routeTitle ? `${routeTitle} · ${APP_NAME}` : APP_NAME;
-}
-
-/**
- * Endereço canônico da tela: o do site oficial, sem a consulta e o fragmento.
- * `/login?returnUrl=%2Finicio` e `/login` são a mesma página para o Google (D-211).
- */
-export function canonicalUrl(routerUrl: string): string {
-  const path = routerUrl.split(/[?#]/)[0] || '/';
-  return SITE_URL + path;
-}
+import { DEFAULT_DESCRIPTION, canonicalUrl, pageTitle } from '../seo';
 
 /** `data.description` da rota mais interna que tiver uma, seguindo o caminho principal. */
 export function routeDescription(snapshot: RouterStateSnapshot): string | undefined {
