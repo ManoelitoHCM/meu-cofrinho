@@ -1,6 +1,5 @@
 import { HttpErrorResponse, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { Router } from '@angular/router';
 import { catchError, from, switchMap, throwError } from 'rxjs';
 
 import { ApiConfiguration } from '../api/generated/api-configuration';
@@ -15,7 +14,6 @@ import { AuthService } from './auth.service';
  */
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const auth = inject(AuthService);
-  const router = inject(Router);
   const apiUrl = inject(ApiConfiguration).rootUrl;
 
   if (!request.url.startsWith(apiUrl) || request.url.includes('/api/v1/auth/')) {
@@ -31,7 +29,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
         switchMap((renewed) => {
           if (!renewed) {
             if (!auth.isAuthenticated()) {
-              void router.navigateByUrl('/login');
+              void auth.goToLogin();
             }
             return throwError(() => error);
           }
