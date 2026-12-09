@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { IonBackButton, IonButtons, IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
 
 import { CONTACT_EMAIL, LEGAL_UPDATED_AT, RESPONSIBLE_NAME } from '../../core/contact';
-import { SITE_URL } from '../../core/ui/page-title.strategy';
+import { SITE_URL } from '../../core/seo';
 import { legalBackHref } from './legal-back';
 
 /**

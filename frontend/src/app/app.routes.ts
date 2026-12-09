@@ -1,23 +1,26 @@
 import { Routes } from '@angular/router';
 
 import { authGuard, guestGuard } from './core/auth/auth.guards';
+import { PUBLIC_PAGES } from './core/seo';
 
 /**
  * Cada tela é carregada sob demanda (loadComponent): o primeiro carregamento do app fica
  * menor, e o PreloadAllModules baixa o resto em segundo plano.
  *
  * title: nome da tela na aba do navegador ("Compras · Meu Cofrinho"), montado pelo PageTitleStrategy.
+ * As páginas públicas pegam o endereço, o título e a descrição do PUBLIC_PAGES (core/seo.ts), que o build
+ * também usa para gravar o HTML de cada uma (D-228).
  */
 export const routes: Routes = [
   {
-    path: 'login',
-    title: 'Entrar',
+    path: PUBLIC_PAGES.login.path,
+    title: PUBLIC_PAGES.login.title,
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/login.page').then((m) => m.LoginPage),
   },
   {
-    path: 'cadastro',
-    title: 'Criar conta',
+    path: PUBLIC_PAGES.register.path,
+    title: PUBLIC_PAGES.register.title,
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/register.page').then((m) => m.RegisterPage),
   },
@@ -35,44 +38,35 @@ export const routes: Routes = [
   },
   // Públicas: quem vai criar a conta lê antes, e a Play Store exige o link da política.
   {
-    path: 'privacidade',
-    title: 'Política de privacidade',
+    path: PUBLIC_PAGES.privacy.path,
+    title: PUBLIC_PAGES.privacy.title,
     loadComponent: () => import('./features/legal/privacy.page').then((m) => m.PrivacyPage),
   },
   {
-    path: 'termos',
-    title: 'Termos de uso',
+    path: PUBLIC_PAGES.terms.path,
+    title: PUBLIC_PAGES.terms.title,
     loadComponent: () => import('./features/legal/terms.page').then((m) => m.TermsPage),
   },
   {
     // Ferramenta pública, sem login (D-212): a porta de entrada pela busca
-    path: 'melhor-dia-de-compra',
-    title: 'Melhor dia de compra no cartão',
-    data: {
-      description:
-        'Calculadora grátis do melhor dia de compra no cartão de crédito: veja qual cartão dá mais prazo para pagar hoje e o melhor dia de cada um.',
-    },
+    path: PUBLIC_PAGES.bestDay.path,
+    title: PUBLIC_PAGES.bestDay.title,
+    data: { description: PUBLIC_PAGES.bestDay.description },
     loadComponent: () => import('./features/tools/best-day.page').then((m) => m.BestDayPage),
   },
   {
     // O "Cabe no cartão?" sem conta (D-213)
-    path: 'simulador-de-compra-parcelada',
-    title: 'Simulador de compra parcelada no cartão',
-    data: {
-      description:
-        'Simulador grátis de compra parcelada no cartão de crédito: o valor de cada parcela, em qual fatura cai e se cabe no limite e no teto do mês.',
-    },
+    path: PUBLIC_PAGES.installmentSimulator.path,
+    title: PUBLIC_PAGES.installmentSimulator.title,
+    data: { description: PUBLIC_PAGES.installmentSimulator.description },
     loadComponent: () =>
       import('./features/tools/installment-simulator.page').then((m) => m.InstallmentSimulatorPage),
   },
   {
     // Guia público (D-214): leva às ferramentas e ao app
-    path: 'como-controlar-compras-parceladas',
-    title: 'Como controlar compras parceladas no cartão',
-    data: {
-      description:
-        'Guia para controlar compras parceladas no cartão de crédito: some as próximas faturas, defina um teto por mês e saiba quanto já está comprometido.',
-    },
+    path: PUBLIC_PAGES.installmentsGuide.path,
+    title: PUBLIC_PAGES.installmentsGuide.title,
+    data: { description: PUBLIC_PAGES.installmentsGuide.description },
     loadComponent: () =>
       import('./features/guides/installments-guide.page').then((m) => m.InstallmentsGuidePage),
   },

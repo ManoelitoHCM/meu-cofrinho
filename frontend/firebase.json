@@ -2,6 +2,7 @@
   "hosting": {
     "public": "www/browser",
     "ignore": ["firebase.json", "**/.*"],
+    "trailingSlash": false,
     "rewrites": [{ "source": "**", "destination": "/index.html" }],
     "headers": [
       {
