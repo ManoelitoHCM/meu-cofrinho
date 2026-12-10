@@ -5,8 +5,8 @@ import { IonProgressBar } from '@ionic/angular';
 import { BudgetStatus } from '../api/generated/models';
 
 /**
- * Barra de uso do teto: verde até 80%, amarela até 100%, vermelha quando estoura. A moeda
- * marca o que ainda cabe (D-210).
+ * Barra de uso do teto: verde até 80%, amarela até 100%, vermelha quando estoura. O cartão dourado
+ * marca o que ainda cabe (D-210, D-236).
  * Usada no início, na fatura e na projeção.
  */
 @Component({
@@ -49,7 +49,7 @@ import { BudgetStatus } from '../api/generated/models';
       @if (budget().overBudget) {
         <span class="over money">Estourou {{ -budget().remaining | currency }}</span>
       } @else {
-        <span class="left money"><span class="coin" aria-hidden="true"></span>Restam {{ budget().remaining | currency }}</span>
+        <span class="left money"><span class="card-mark" aria-hidden="true"></span>Restam {{ budget().remaining | currency }}</span>
       }
       <span class="money">{{ budget().usagePercent | number: '1.0-1' }}% de {{ budget().budget | currency }}</span>
     </p>

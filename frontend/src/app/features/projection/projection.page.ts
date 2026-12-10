@@ -201,7 +201,7 @@ import { chartOf } from './projection-chart';
       background: var(--app-series-neutral);
     }
     .savings {
-      background: var(--app-coin);
+      background: var(--app-gold);
     }
     .budget-mark {
       position: absolute;
@@ -260,7 +260,7 @@ import { chartOf } from './projection-chart';
           <span><b style="--swatch: var(--ion-color-primary)"></b>Cartões</span>
           <span><b style="--swatch: var(--app-series-neutral)"></b>Contas fora do cartão</span>
           @if (hasSavings()) {
-            <span><span class="coin" aria-hidden="true"></span>Guardar</span>
+            <span><b style="--swatch: var(--app-gold)"></b>Guardar</span>
           }
           <span><i class="mark"></i>Teto</span>
         </div>

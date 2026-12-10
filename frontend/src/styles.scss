@@ -1,6 +1,6 @@
 // Estilos globais. Os CSS do Ionic e das fontes entram pelo angular.json (array "styles").
-// Visual "Cofrinho" (D-210): superfícies neutras, a cor só onde significa algo, números em
-// Bricolage Grotesque e a moeda dourada como assinatura.
+// Visual do app (D-210, D-236): superfícies neutras, a cor só onde significa algo, números em
+// Bricolage Grotesque e o cartão dourado do ícone como assinatura.
 @use './theme/variables';
 
 // ---------- Superfícies ----------
@@ -182,16 +182,16 @@ ion-skeleton-text {
   color: var(--ion-color-medium);
 }
 
-// A moeda do ícone: ao lado de "quanto ainda cabe" e do que vai para o cofrinho. Decorativa
-// (use aria-hidden="true"); o texto ao lado diz o que ela marca.
-.coin {
+// O cartão dourado do ícone: ao lado de "quanto ainda cabe". Decorativo
+// (use aria-hidden="true"); o texto ao lado diz o que ele marca.
+.card-mark {
   display: inline-block;
   flex-shrink: 0;
-  width: 10px;
+  width: 15px;
   height: 10px;
-  border-radius: 50%;
-  background: var(--app-coin);
-  box-shadow: inset 0 0 0 2px var(--app-coin-ring);
+  border-radius: 2px;
+  // A tarja do cartão é a faixa do meio.
+  background: linear-gradient(var(--app-gold) 20%, var(--app-gold-dark) 20% 45%, var(--app-gold) 45%);
   vertical-align: baseline;
 }
 
