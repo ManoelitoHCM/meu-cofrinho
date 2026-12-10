@@ -231,11 +231,11 @@ import { monthOf } from '../report/report-text';
       border-radius: 2px;
       background: var(--ion-color-primary);
     }
-    .line .coin {
+    .line .card-mark {
       position: absolute;
       left: -2px;
       top: -4px;
-      width: 12px;
+      width: 18px;
       height: 12px;
     }
     .line .due {
@@ -367,7 +367,7 @@ import { monthOf } from '../report/report-text';
               </div>
               @if (budgets.remaining > 0) {
                 <p class="room-line">
-                  <span class="coin" aria-hidden="true"></span>
+                  <span class="card-mark" aria-hidden="true"></span>
                   <span>Ainda cabem <strong class="money">{{ budgets.remaining | currency }}</strong> nos tetos</span>
                 </p>
               } @else {
@@ -428,7 +428,7 @@ import { monthOf } from '../report/report-text';
                 <h2 class="figure">{{ best.card.cardName }}</h2>
                 @if (best.card.room > 0) {
                   <p class="room">
-                    <span class="coin" aria-hidden="true"></span>
+                    <span class="card-mark" aria-hidden="true"></span>
                     <span>cabem <strong class="money">{{ best.card.room | currency }}</strong></span>
                   </p>
                 } @else {
@@ -450,7 +450,7 @@ import { monthOf } from '../report/report-text';
                   </div>
                 }
                 <div class="line">
-                  <span class="coin"></span>
+                  <span class="card-mark"></span>
                   <span class="due"></span>
                 </div>
                 <div class="ends">

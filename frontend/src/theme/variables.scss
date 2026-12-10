@@ -1,9 +1,9 @@
-// Cores do Cabe no Cartão (D-210, visual "Cofrinho"). O Ionic monta botões, abas e badges a partir destas
+// Cores do Cabe no Cartão (D-210, D-236). O Ionic monta botões, abas e badges a partir destas
 // variáveis. Cada cor precisa das versões rgb, contrast, shade (mais escura) e tint (mais clara).
 //
 // A ideia: fundo e texto neutros, de uma escala só (cinza levemente azulado), e a cor só onde ela
 // significa algo: a cor de destaque na ação principal e na seleção, o verde e o vermelho do teto, e o
-// dourado da moeda do ícone ao lado de "quanto ainda cabe" (a assinatura do app).
+// dourado do cartão do ícone ao lado de "quanto ainda cabe" (a assinatura do app).
 @use 'sass:color';
 @use 'sass:map';
 
@@ -19,7 +19,7 @@ $accents: (
   'orange': (light: #c2541b, dark: #f08a4b),
   'pink': (light: #b83a76, dark: #e57aa9),
 );
-// O verde do cofrinho, o mesmo do ícone (D-210). Antes era o azul (D-100).
+// O verde do ícone (D-210). Antes era o azul (D-100).
 $default-accent: 'green';
 
 @function rgb-list($c) {
@@ -76,10 +76,10 @@ $default-accent: 'green';
   --app-shadow: 0 1px 2px rgba(17, 24, 39, 0.05);
   --app-radius: 16px;
 
-  // A moeda do ícone: marca o que ainda cabe e o que vai para o cofrinho.
-  --app-coin: #e7b13a;
-  --app-coin-ring: #c08d1c;
-  // Contas pagas fora do cartão, na projeção: neutro, para o cartão e a moeda se destacarem.
+  // O dourado do cartão do ícone: marca o que ainda cabe e o que será guardado.
+  --app-gold: #e7b13a;
+  --app-gold-dark: #8a6410;
+  // Contas pagas fora do cartão, na projeção: neutro, para os cartões e o dourado se destacarem.
   --app-series-neutral: #c3cad5;
 }
 

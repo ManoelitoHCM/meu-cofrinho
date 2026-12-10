@@ -56,7 +56,7 @@ adb uninstall br.com.cabenocartao.app
 adb install release/cabe-no-cartao-1.0.0.apk
 ```
 
-Ícones e splash saem de `resources/` (`icon.svg` e os PNGs gerados a partir dele). Depois de mudar o desenho: `npm run android:assets`.
+Ícones e splash saem de `resources/` (`icon.svg` e os PNGs gerados a partir dele). Depois de mudar o desenho: `npm run android:assets`. O gerador também reescreve o `AndroidManifest.xml` e os dois XML de `mipmap-anydpi-v26/`: desfaça essas mudanças com `git checkout` (o fundo do ícone é a cor `ic_launcher_background`, sem margem, para não sobrar um filete na borda).
 
 ## 5. Ficha da loja e conteúdo do app (uma vez)
 
