@@ -22,10 +22,10 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "br.com.meucofrinho.app"
+    namespace = "br.com.cabenocartao.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "br.com.meucofrinho.app"
+        applicationId "br.com.cabenocartao.app"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode appVersionCode
         versionName appVersion

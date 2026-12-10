@@ -74,7 +74,7 @@ export function settlementText(settlement: Settlement): string {
     result = `*Eu te devo ${money(-balance)}.*`;
   }
   return [
-    `*Meu Cofrinho · acerto de ${monthOf(settlement.month)}*`,
+    `*Cabe no Cartão · acerto de ${monthOf(settlement.month)}*`,
     '',
     `Nas categorias do casal, eu paguei ${money(settlement.myPaid)} e você, ${money(settlement.partnerPaid ?? 0)}.`,
     split,

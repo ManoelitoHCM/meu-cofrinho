@@ -1,4 +1,4 @@
-package br.com.meucofrinho.app;
+package br.com.cabenocartao.app;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

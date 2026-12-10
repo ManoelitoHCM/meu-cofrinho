@@ -1,4 +1,4 @@
-# API do Meu Cofrinho
+# API do Cabe no Cartão
 
 API REST em JSON, versionada em `/api/v1`. Este documento explica as regras gerais e cada rota. A fonte da verdade
 é o contrato OpenAPI 3.1 que a própria API gera:

@@ -27,7 +27,7 @@ export class AppUpdateService {
 
   private async offerReload(): Promise<void> {
     const toast = await this.toasts.create({
-      message: 'Nova versão do Meu Cofrinho disponível.',
+      message: 'Nova versão do Cabe no Cartão disponível.',
       position: 'bottom',
       buttons: [{ text: 'Atualizar', role: 'reload' }, { text: 'Depois', role: 'cancel' }],
     });

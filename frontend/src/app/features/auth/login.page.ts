@@ -53,7 +53,7 @@ export function toLoginRequest(form: { email: string; password: string; code: st
     <ion-content class="ion-padding">
       <main class="auth">
         <img class="logo" src="icons/icon-192.png" alt="" width="72" height="72" />
-        <h1>Meu Cofrinho</h1>
+        <h1>Cabe no Cartão</h1>
         <p class="subtitle">Entre para acompanhar suas faturas.</p>
 
         <form [formGroup]="form" (ngSubmit)="submit()">

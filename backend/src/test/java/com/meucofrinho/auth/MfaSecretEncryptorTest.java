@@ -20,7 +20,7 @@ class MfaSecretEncryptorTest {
             "chave-de-teste-com-32-bytes-ok!!".getBytes(StandardCharsets.US_ASCII));
     private static final byte[] SECRET = "segredo-totp-de-teste".getBytes(StandardCharsets.US_ASCII);
 
-    private final MfaSecretEncryptor encryptor = new MfaSecretEncryptor(new MfaProperties(KEY, "Meu Cofrinho"));
+    private final MfaSecretEncryptor encryptor = new MfaSecretEncryptor(new MfaProperties(KEY, "Cabe no Cartão"));
 
     @Test
     void shouldDecryptWhatItEncrypts() {

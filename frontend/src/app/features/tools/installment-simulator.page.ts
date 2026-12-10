@@ -263,7 +263,7 @@ import { hasChecks, toSimulatorInput } from './installment-simulator';
 
         <section class="cta">
           <p>
-            No Meu Cofrinho, o "Cabe no cartão?" faz esta conta com as suas faturas de verdade: as
+            O app Cabe no Cartão faz esta conta com as suas faturas de verdade: as
             parcelas que já existem em cada mês, o teto de cada cartão e a sobra do seu
             planejamento.
           </p>

@@ -52,7 +52,7 @@ app:
       window: 1m
     mfa:
       # Nome que aparece no app autenticador.
-      issuer: Meu Cofrinho
+      issuer: Cabe no Cartão
   # Recuperação de senha (D-206): o link do e-mail abre a tela do site, e vale 30 minutos.
   password-reset:
     web-url: https://meu-cofrinho-app.web.app

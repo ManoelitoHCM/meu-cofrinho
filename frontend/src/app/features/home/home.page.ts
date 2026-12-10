@@ -335,7 +335,7 @@ import { monthOf } from '../report/report-text';
         <ion-title>
           <span class="brand">
             <img src="icons/icon-192.png" alt="" width="28" height="28" />
-            Meu Cofrinho
+            Cabe no Cartão
           </span>
         </ion-title>
         <ion-buttons slot="end">

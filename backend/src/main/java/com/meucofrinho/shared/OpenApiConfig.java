@@ -32,7 +32,7 @@ class OpenApiConfig {
     OpenAPI openApi() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Meu Cofrinho API")
+                        .title("Cabe no Cartão API")
                         .version("v1")
                         .description("Controle de gastos no cartão de crédito: compras parceladas, "
                                 + "teto mensal, contas fixas e projeção de faturas."))

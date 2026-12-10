@@ -2,7 +2,7 @@
 
 ## Como relatar uma falha
 
-Encontrou uma falha de segurança no Meu Cofrinho? Mande um e-mail para **mhcm.dev@gmail.com**
+Encontrou uma falha de segurança no Cabe no Cartão? Mande um e-mail para **mhcm.dev@gmail.com**
 com o que você encontrou e como reproduzir. Por favor, não abra uma issue pública antes de a falha
 ser corrigida.
 

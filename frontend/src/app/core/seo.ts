@@ -4,7 +4,7 @@
  * lê este arquivo direto pelo Node para gravar um HTML de cada página pública.
  */
 
-export const APP_NAME = 'Meu Cofrinho';
+export const APP_NAME = 'Cabe no Cartão';
 
 /** Endereço oficial do site. O mesmo site responde em firebaseapp.com, que não deve ser indexado. */
 export const SITE_URL = 'https://meu-cofrinho-app.web.app';
@@ -13,7 +13,7 @@ export const SITE_URL = 'https://meu-cofrinho-app.web.app';
 export const DEFAULT_DESCRIPTION =
   'Controle os gastos do cartão de crédito: compras parceladas, teto mensal por cartão, contas fixas e a projeção das próximas faturas.';
 
-/** "Compras · Meu Cofrinho": o título da rota vem primeiro, que é o que aparece na aba estreita. */
+/** "Compras · Cabe no Cartão": o título da rota vem primeiro, que é o que aparece na aba estreita. */
 export function pageTitle(routeTitle: string | undefined): string {
   return routeTitle ? `${routeTitle} · ${APP_NAME}` : APP_NAME;
 }
