@@ -29,7 +29,7 @@ import { legalBackHref } from './legal-back';
         <p class="updated">Atualizada em {{ updatedAt }}.</p>
 
         <p>
-          O Meu Cofrinho ajuda você a controlar os gastos no cartão de crédito. Esta política explica quais dados o
+          O Cabe no Cartão ajuda você a controlar os gastos no cartão de crédito. Esta política explica quais dados o
           app guarda, para quê, com quem eles ficam e como você controla tudo isso, como pede a Lei Geral de Proteção
           de Dados (LGPD, Lei 13.709/2018).
         </p>
@@ -228,7 +228,7 @@ import { legalBackHref } from './legal-back';
 
         <h2>Idade mínima</h2>
         <p>
-          O Meu Cofrinho é para maiores de 18 anos. Se soubermos de uma conta de alguém mais novo, ela é excluída.
+          O Cabe no Cartão é para maiores de 18 anos. Se soubermos de uma conta de alguém mais novo, ela é excluída.
         </p>
 
         <h2>Mudanças nesta política</h2>

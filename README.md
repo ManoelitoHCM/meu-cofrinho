@@ -1,4 +1,4 @@
-# Meu Cofrinho
+# Cabe no Cartão
 
 [![CI/CD](https://github.com/ManoelitoHCM/meu-cofrinho/actions/workflows/ci.yml/badge.svg)](https://github.com/ManoelitoHCM/meu-cofrinho/actions/workflows/ci.yml)
 

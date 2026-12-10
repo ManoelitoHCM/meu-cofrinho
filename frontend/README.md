@@ -1,4 +1,4 @@
-# Meu Cofrinho — Frontend
+# Cabe no Cartão — Frontend
 
 App Ionic + Angular: o mesmo código roda no navegador e vira app Android pelo Capacitor.
 

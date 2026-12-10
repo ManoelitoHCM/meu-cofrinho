@@ -20,10 +20,11 @@ export interface LegalNotice {
 
 /** A mudança a avisar, ou null. Preencha antes de publicar a política ou os termos novos. */
 export const LEGAL_NOTICE: LegalNotice | null = {
-  id: '2026-12-saldo-inicial',
-  document: 'privacy',
-  effectiveAt: '10 de dezembro de 2026',
-  summary: 'O app passa a guardar o saldo da conta, só se você digitar em Planejar, para estimar o saldo de cada mês.',
+  id: '2026-12-nome-novo',
+  document: 'both',
+  effectiveAt: '15 de dezembro de 2026',
+  summary:
+    'O Meu Cofrinho passa a se chamar Cabe no Cartão: sua conta, seus dados e o responsável continuam os mesmos. O app também guarda o saldo da conta, só se você digitar em Planejar, para estimar o saldo de cada mês.',
 };
 
 /** Último aviso já mostrado neste aparelho. */

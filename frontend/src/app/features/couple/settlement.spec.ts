@@ -35,7 +35,7 @@ describe('settlement', () => {
   it('monta a mensagem para o parceiro só com totais', () => {
     expect(settlementText(half)).toBe(
       [
-        '*Meu Cofrinho · acerto de novembro*',
+        '*Cabe no Cartão · acerto de novembro*',
         '',
         'Nas categorias do casal, eu paguei R$ 300,00 e você, R$ 100,00.',
         'Dividindo meio a meio, a minha parte é R$ 200,00 e a sua, R$ 200,00.',

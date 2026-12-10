@@ -132,7 +132,7 @@ export function groupSecret(secret: string): string {
         } @else if (setupKey(); as key) {
           <h2>1. Cadastre a chave no app autenticador</h2>
           <p>Use Google Authenticator, Microsoft Authenticator ou outro de sua preferência.</p>
-          <app-qr-code [value]="key.otpauthUri" label="QR code da chave do Meu Cofrinho" />
+          <app-qr-code [value]="key.otpauthUri" label="QR code da chave do Cabe no Cartão" />
           <ion-button expand="block" fill="outline" [href]="key.otpauthUri">Abrir no app autenticador</ion-button>
           <p>Ou digite a chave:</p>
           <div class="secret">

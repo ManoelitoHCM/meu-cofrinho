@@ -38,7 +38,7 @@ export function comparison(current: number, previous: number, month: string): st
 /** O resumo do mês, com o negrito do WhatsApp (*assim*). */
 export function reportText(report: MonthlyReportResponse): string {
   const lines = [
-    `*Meu Cofrinho · fechamento de ${monthOf(report.month)}*`,
+    `*Cabe no Cartão · fechamento de ${monthOf(report.month)}*`,
     '',
     `Gastos do mês: *${money(report.total)}* (${comparison(report.total, report.previousTotal, report.month)})`,
   ];

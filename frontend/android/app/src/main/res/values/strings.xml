@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Meu Cofrinho</string>
-    <string name="title_activity_main">Meu Cofrinho</string>
-    <string name="package_name">br.com.meucofrinho.app</string>
-    <string name="custom_url_scheme">br.com.meucofrinho.app</string>
+    <string name="app_name">Cabe no Cartão</string>
+    <string name="title_activity_main">Cabe no Cartão</string>
+    <string name="package_name">br.com.cabenocartao.app</string>
+    <string name="custom_url_scheme">br.com.cabenocartao.app</string>
 </resources>

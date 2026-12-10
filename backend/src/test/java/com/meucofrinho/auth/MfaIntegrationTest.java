@@ -101,8 +101,8 @@ class MfaIntegrationTest {
         String secret = read(setup, "$.secret");
         assertThat(secret).matches("[A-Z2-7]{32}");
         assertThat((String) read(setup, "$.otpauthUri"))
-                .startsWith("otpauth://totp/Meu%20Cofrinho:" + email.replace("@", "%40"))
-                .contains("secret=" + secret, "issuer=Meu%20Cofrinho");
+                .startsWith("otpauth://totp/Cabe%20no%20Cart%C3%A3o:" + email.replace("@", "%40"))
+                .contains("secret=" + secret, "issuer=Cabe%20no%20Cart%C3%A3o");
     }
 
     /** Vazou o banco? O segredo está cifrado: nem o texto Base32 nem os bytes aparecem na tabela. */

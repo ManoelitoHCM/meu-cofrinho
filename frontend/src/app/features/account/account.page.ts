@@ -254,7 +254,7 @@ export class AccountPage {
   /** Cópia dos dados (LGPD, D-183). No Android, abre o compartilhar do sistema para salvar o arquivo. */
   protected exportData(): Promise<void> {
     return this.feedback.run(this.exporting, async () => {
-      await saveFile(await this.accounts.exportData(), `meu-cofrinho-dados-${today()}.zip`);
+      await saveFile(await this.accounts.exportData(), `cabe-no-cartao-dados-${today()}.zip`);
     });
   }
 
@@ -333,7 +333,7 @@ export class AccountPage {
     }
     try {
       await this.auth.deleteAccount(password);
-      await this.feedback.success('Conta excluída. Obrigado por usar o Meu Cofrinho.');
+      await this.feedback.success('Conta excluída. Obrigado por usar o Cabe no Cartão.');
     } catch (error) {
       await this.feedback.error(error);
     }

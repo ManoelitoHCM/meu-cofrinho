@@ -53,8 +53,8 @@ run(`${gradlew} bundleRelease assembleRelease`, join(root, 'android'));
 const outputs = join(root, 'android', 'app', 'build', 'outputs');
 const releaseDir = join(root, 'release');
 mkdirSync(releaseDir, { recursive: true });
-const aab = join(releaseDir, `meu-cofrinho-${version}.aab`);
-const apk = join(releaseDir, `meu-cofrinho-${version}.apk`);
+const aab = join(releaseDir, `cabe-no-cartao-${version}.aab`);
+const apk = join(releaseDir, `cabe-no-cartao-${version}.apk`);
 copyFileSync(join(outputs, 'bundle', 'release', 'app-release.aab'), aab);
 copyFileSync(join(outputs, 'apk', 'release', 'app-release.apk'), apk);
 

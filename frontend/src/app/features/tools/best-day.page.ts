@@ -225,7 +225,7 @@ export function validCards(forms: CardForm[]): CardCycle[] {
 
         <section class="cta">
           <p>
-            No Meu Cofrinho você cadastra os cartões uma vez e vê todo dia qual usar, quanto ainda
+            Com o Cabe no Cartão, você cadastra os cartões uma vez e vê todo dia qual usar, quanto ainda
             cabe no teto de cada um e as próximas faturas, com as parcelas.
           </p>
           @if (loggedIn()) {

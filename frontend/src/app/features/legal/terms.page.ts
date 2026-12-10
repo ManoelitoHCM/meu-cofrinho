@@ -30,8 +30,8 @@ import { legalBackHref } from './legal-back';
         <p class="updated">Atualizados em {{ updatedAt }}.</p>
 
         <p>
-          Estes termos são o contrato entre você e {{ responsible }}, pessoa física que desenvolve e mantém o Meu
-          Cofrinho. Ao criar a conta, você concorda com eles. Como os seus dados são tratados está na
+          Estes termos são o contrato entre você e {{ responsible }}, pessoa física que desenvolve e mantém o Cabe
+          no Cartão. Ao criar a conta, você concorda com eles. Como os seus dados são tratados está na
           <a routerLink="/privacidade">Política de privacidade</a>, que vale junto com estes termos.
         </p>
 
@@ -112,7 +112,7 @@ import { legalBackHref } from './legal-back';
 
         <h2>Propriedade intelectual e software de terceiros</h2>
         <p>
-          O nome Meu Cofrinho, o ícone, o visual e o código do app são de {{ responsible }} e não podem ser copiados
+          O nome Cabe no Cartão, o ícone, o visual e o código do app são de {{ responsible }} e não podem ser copiados
           sem autorização. O app usa software livre (como Angular, Ionic e Capacitor), os ícones Ionicons e as fontes
           DM Sans e Bricolage Grotesque, cada um com a sua licença (MIT e SIL Open Font License): veja a
           <a [href]="licensesUrl" target="_blank" rel="noopener">lista completa de licenças</a>.
@@ -120,7 +120,7 @@ import { legalBackHref } from './legal-back';
 
         <h2>Se o app for encerrado</h2>
         <p>
-          Se o Meu Cofrinho deixar de funcionar de vez, avisamos com pelo menos 30 dias de antecedência, para você
+          Se o Cabe no Cartão deixar de funcionar de vez, avisamos com pelo menos 30 dias de antecedência, para você
           baixar seus dados.
         </p>
 
