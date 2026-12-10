@@ -74,7 +74,7 @@ class DataExportIntegrationTest {
         assertThat(result).hasStatusOk()
                 .hasContentType("application/zip")
                 .headers().hasValue(HttpHeaders.CONTENT_DISPOSITION,
-                        "attachment; filename=\"meu-cofrinho-dados-" + LocalDate.now(TimeConfig.ZONE) + ".zip\"");
+                        "attachment; filename=\"cabe-no-cartao-dados-" + LocalDate.now(TimeConfig.ZONE) + ".zip\"");
         Map<String, String> files = unzip(result.getResponse().getContentAsByteArray());
         assertThat(files).containsOnlyKeys("LEIA-ME.txt", "aportes.csv", "cartoes.csv", "casal.csv",
                 "categorias.csv", "compras.csv", "contas-fixas.csv", "meta-de-guardar.csv", "metas-de-viagem.csv",

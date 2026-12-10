@@ -70,8 +70,8 @@ import { RemindersService } from './reminders.service';
       @if (denied()) {
         <ion-text color="danger">
           <p class="hint">
-            O Android não deixou o app mostrar notificações. Permita em Configurações › Apps › Meu
-            Cofrinho › Notificações e tente de novo.
+            O Android não deixou o app mostrar notificações. Permita em Configurações › Apps › Cabe
+            no Cartão › Notificações e tente de novo.
           </p>
         </ion-text>
       }

@@ -22,7 +22,7 @@ class ApiDocumentationAndCorsTest {
     void shouldPublishOpenApiDocumentWithoutToken() {
         assertThat(mvc.get().uri("/v3/api-docs"))
                 .hasStatusOk()
-                .bodyJson().extractingPath("$.info.title").isEqualTo("Meu Cofrinho API");
+                .bodyJson().extractingPath("$.info.title").isEqualTo("Cabe no Cartão API");
     }
 
     @Test

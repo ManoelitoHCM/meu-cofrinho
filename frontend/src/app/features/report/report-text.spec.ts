@@ -41,7 +41,7 @@ describe('reportText', () => {
   it('should summarize the month with totals only', () => {
     expect(reportText(report())).toBe(
       [
-        '*Meu Cofrinho · fechamento de novembro*',
+        '*Cabe no Cartão · fechamento de novembro*',
         '',
         'Gastos do mês: *R$ 1.600,00* (R$ 400,00 a mais que outubro)',
         '',

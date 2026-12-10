@@ -50,4 +50,4 @@ for (const serial of devices) {
   console.log(`\n> adb -s ${serial} install -r app-debug.apk`);
   execFileSync(adb, ['-s', serial, 'install', '-r', apk], { stdio: 'inherit' });
 }
-console.log('\nPronto: abra o Meu Cofrinho no celular.');
+console.log('\nPronto: abra o Cabe no Cartão no celular.');

@@ -7,7 +7,7 @@ import { PUBLIC_PAGES } from './core/seo';
  * Cada tela é carregada sob demanda (loadComponent): o primeiro carregamento do app fica
  * menor, e o PreloadAllModules baixa o resto em segundo plano.
  *
- * title: nome da tela na aba do navegador ("Compras · Meu Cofrinho"), montado pelo PageTitleStrategy.
+ * title: nome da tela na aba do navegador ("Compras · Cabe no Cartão"), montado pelo PageTitleStrategy.
  * As páginas públicas pegam o endereço, o título e a descrição do PUBLIC_PAGES (core/seo.ts), que o build
  * também usa para gravar o HTML de cada uma (D-228).
  */

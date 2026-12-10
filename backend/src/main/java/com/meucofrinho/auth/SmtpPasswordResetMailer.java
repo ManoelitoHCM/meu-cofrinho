@@ -22,7 +22,7 @@ class SmtpPasswordResetMailer implements PasswordResetMailer {
 
     private static final Logger log = LoggerFactory.getLogger(SmtpPasswordResetMailer.class);
 
-    private static final String SUBJECT = "Meu Cofrinho: crie sua senha nova";
+    private static final String SUBJECT = "Cabe no Cartão: crie sua senha nova";
 
     private final JavaMailSender mailSender;
     private final String mailFrom;
@@ -63,13 +63,13 @@ class SmtpPasswordResetMailer implements PasswordResetMailer {
             throws MessagingException, UnsupportedEncodingException {
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, "UTF-8");
-        helper.setFrom(mailFrom, "Meu Cofrinho");
+        helper.setFrom(mailFrom, "Cabe no Cartão");
         helper.setTo(email);
         helper.setSubject(SUBJECT);
         helper.setText("""
                 Olá, %s!
 
-                Recebemos um pedido para criar uma senha nova na sua conta do Meu Cofrinho. \
+                Recebemos um pedido para criar uma senha nova na sua conta do Cabe no Cartão. \
                 Para criar, abra o link abaixo. Ele vale %d minutos e só pode ser usado uma vez.
 
                 %s
@@ -78,7 +78,7 @@ class SmtpPasswordResetMailer implements PasswordResetMailer {
 
                 Se não foi você que pediu, ignore este e-mail. A sua senha continua a mesma.
 
-                Meu Cofrinho
+                Cabe no Cartão
                 """.formatted(name, linkMinutes, link));
         return message;
     }

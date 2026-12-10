@@ -15,7 +15,7 @@
     <groupId>com.meucofrinho</groupId>
     <artifactId>meu-cofrinho-backend</artifactId>
     <version>0.1.0-SNAPSHOT</version>
-    <name>Meu Cofrinho - Backend</name>
+    <name>Cabe no Cartão - Backend</name>
     <description>API de controle de gastos no cartão de crédito</description>
 
     <properties>

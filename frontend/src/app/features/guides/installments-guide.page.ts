@@ -191,7 +191,7 @@ import { AuthService } from '../../core/auth/auth.service';
 
         <section class="cta">
           <p>
-            No Meu Cofrinho você lança cada compra uma vez e vê as próximas 12 faturas, o teto de
+            Com o Cabe no Cartão, você lança cada compra uma vez e vê as próximas 12 faturas, o teto de
             cada cartão e quanto ainda cabe, sem ligar o app ao banco.
           </p>
           @if (loggedIn()) {

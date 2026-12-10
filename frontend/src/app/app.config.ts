@@ -50,7 +50,7 @@ export const appConfig: ApplicationConfig = {
     { provide: DEFAULT_CURRENCY_CODE, useValue: 'BRL' },
     // withComponentInputBinding: parâmetros da rota (:cardId) chegam direto nos input() da tela.
     provideRouter(routes, withPreloading(PreloadAllModules), withComponentInputBinding()),
-    // Título da aba por tela: "Compras · Meu Cofrinho" (title de cada rota em app.routes.ts).
+    // Título da aba por tela: "Compras · Cabe no Cartão" (title de cada rota em app.routes.ts).
     { provide: TitleStrategy, useClass: PageTitleStrategy },
     provideHttpClient(withInterceptors([timeoutInterceptor, authInterceptor])),
     // URL da API para o cliente gerado (npm run api:update).

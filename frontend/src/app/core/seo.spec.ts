@@ -2,11 +2,11 @@ import { DEFAULT_DESCRIPTION, PUBLIC_PAGES, canonicalUrl, pageTitle, publicPageH
 
 describe('pageTitle', () => {
   it('should put the screen name first and the app name after', () => {
-    expect(pageTitle('Compras')).toBe('Compras · Meu Cofrinho');
+    expect(pageTitle('Compras')).toBe('Compras · Cabe no Cartão');
   });
 
   it('should use only the app name when the route has no title', () => {
-    expect(pageTitle(undefined)).toBe('Meu Cofrinho');
+    expect(pageTitle(undefined)).toBe('Cabe no Cartão');
   });
 });
 
@@ -32,13 +32,13 @@ describe('publicPageHtml', () => {
   const INDEX = `<!doctype html>
 <html lang="pt-BR">
   <head>
-    <title>Meu Cofrinho</title>
+    <title>Cabe no Cartão</title>
     <meta
       name="description"
       content="Descrição do site."
     />
     <meta property="og:url" content="https://meu-cofrinho-app.web.app/" />
-    <meta property="og:title" content="Meu Cofrinho: suas faturas sob controle" />
+    <meta property="og:title" content="Cabe no Cartão: suas faturas sob controle" />
     <meta
       property="og:description"
       content="Prévia do site."
@@ -50,13 +50,13 @@ describe('publicPageHtml', () => {
   it('should put the title, description, canonical and link preview of the page', () => {
     const html = publicPageHtml(INDEX, PUBLIC_PAGES.bestDay);
 
-    expect(html).toContain('<title>Melhor dia de compra no cartão · Meu Cofrinho</title>');
+    expect(html).toContain('<title>Melhor dia de compra no cartão · Cabe no Cartão</title>');
     expect(html).toContain(`content="${PUBLIC_PAGES.bestDay.description}"`);
     expect(html).toContain(
       '<meta property="og:url" content="https://meu-cofrinho-app.web.app/melhor-dia-de-compra" />',
     );
     expect(html).toContain(
-      '<meta property="og:title" content="Melhor dia de compra no cartão · Meu Cofrinho" />',
+      '<meta property="og:title" content="Melhor dia de compra no cartão · Cabe no Cartão" />',
     );
     expect(html).toContain(
       '<link rel="canonical" href="https://meu-cofrinho-app.web.app/melhor-dia-de-compra" />',
@@ -70,7 +70,7 @@ describe('publicPageHtml', () => {
   it('should use the site description when the page has none', () => {
     const html = publicPageHtml(INDEX, PUBLIC_PAGES.login);
 
-    expect(html).toContain('<title>Entrar · Meu Cofrinho</title>');
+    expect(html).toContain('<title>Entrar · Cabe no Cartão</title>');
     // Na descrição e na prévia do link
     expect(html.split(DEFAULT_DESCRIPTION).length - 1).toBe(2);
   });
@@ -82,7 +82,7 @@ describe('publicPageHtml', () => {
       description: 'De $1 a $2',
     });
 
-    expect(html).toContain('<title>Cabe &quot;R$ 10&quot;? · Meu Cofrinho</title>');
+    expect(html).toContain('<title>Cabe &quot;R$ 10&quot;? · Cabe no Cartão</title>');
     expect(html).toContain('content="De $1 a $2"');
   });
 

@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Meu Cofrinho API",
+    "title": "Cabe no Cartão API",
     "description": "Controle de gastos no cartão de crédito: compras parceladas, teto mensal, contas fixas e projeção de faturas.",
     "version": "v1"
   },

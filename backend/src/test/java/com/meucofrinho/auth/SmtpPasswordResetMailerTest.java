@@ -30,9 +30,9 @@ class SmtpPasswordResetMailerTest {
         MimeMessage message = sender.sent.getFirst();
         InternetAddress from = (InternetAddress) message.getFrom()[0];
         assertThat(from.getAddress()).isEqualTo("nao-responda@meucofrinho.app");
-        assertThat(from.getPersonal()).isEqualTo("Meu Cofrinho");
+        assertThat(from.getPersonal()).isEqualTo("Cabe no Cartão");
         assertThat(message.getRecipients(RecipientType.TO)).extracting(Object::toString).containsExactly("ana@teste.com");
-        assertThat(message.getSubject()).isEqualTo("Meu Cofrinho: crie sua senha nova");
+        assertThat(message.getSubject()).isEqualTo("Cabe no Cartão: crie sua senha nova");
         assertThat((String) message.getContent())
                 .startsWith("Olá, Ana!")
                 .contains(LINK)

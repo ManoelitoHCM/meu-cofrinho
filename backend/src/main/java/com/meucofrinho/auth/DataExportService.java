@@ -73,7 +73,7 @@ class DataExportService {
         }
 
         log.info("Usuário {}: cópia dos dados gerada", userId);
-        return new DataExport("meu-cofrinho-dados-" + LocalDate.now(clock) + ".zip", bytes.toByteArray());
+        return new DataExport("cabe-no-cartao-dados-" + LocalDate.now(clock) + ".zip", bytes.toByteArray());
     }
 
     @Scheduled(fixedRate = 1, timeUnit = TimeUnit.HOURS)
@@ -89,7 +89,7 @@ class DataExportService {
 
     private String readme(List<CsvFile> files) {
         StringBuilder text = new StringBuilder()
-                .append("Meu Cofrinho: cópia dos seus dados\r\n")
+                .append("Cabe no Cartão: cópia dos seus dados\r\n")
                 .append("Gerada em ").append(CsvFile.dateTime(clock.instant())).append(" (horário de Brasília).\r\n\r\n")
                 .append("Cada arquivo .csv é uma planilha: abra no Excel, no Google Planilhas ou no LibreOffice.\r\n")
                 .append("Separador \";\", valores com vírgula decimal e datas no formato dd/mm/aaaa.\r\n\r\n")

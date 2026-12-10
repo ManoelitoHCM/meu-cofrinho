@@ -1,6 +1,6 @@
 // Grava um HTML de cada página pública (roda sozinho depois do npm run build, D-228).
 // O site é uma aplicação de uma página só: sem isto, todo endereço entrega o mesmo index.html, com o título
-// "Meu Cofrinho" e a prévia genérica do app. O Google só vê o título certo depois de rodar o JavaScript, e o
+// "Cabe no Cartão" e a prévia genérica do app. O Google só vê o título certo depois de rodar o JavaScript, e o
 // WhatsApp e as redes sociais nunca rodam. Cada página ganha www/browser/<página>/index.html, com o título,
 // a descrição, o canonical e a prévia dela; o Firebase Hosting entrega esse arquivo em /<página>
 // (trailingSlash: false no firebase.json). O index.html não muda: o service worker confere o hash dele.

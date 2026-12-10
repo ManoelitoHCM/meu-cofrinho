@@ -46,21 +46,21 @@ Esse script:
 2. Faz o build de produção e o `cap sync`.
 3. Roda `gradlew bundleRelease assembleRelease`.
 4. Deixa em `frontend/release/`:
-   - `meu-cofrinho-<versão>.aab`, que vai para a Play Store;
-   - `meu-cofrinho-<versão>.apk`, assinado, para instalar direto no celular ou guardar.
+   - `cabe-no-cartao-<versão>.aab`, que vai para a Play Store;
+   - `cabe-no-cartao-<versão>.apk`, assinado, para instalar direto no celular ou guardar.
 
 Para testar o APK de release no celular, desinstale antes o de debug (as assinaturas são diferentes). Os dados ficam na API, então basta entrar de novo.
 
 ```bash
-adb uninstall br.com.meucofrinho.app
-adb install release/meu-cofrinho-1.0.0.apk
+adb uninstall br.com.cabenocartao.app
+adb install release/cabe-no-cartao-1.0.0.apk
 ```
 
-Ícones e splash saem de `resources/` (`icon.svg` e os PNGs gerados a partir dele). Depois de mudar o desenho: `npm run android:assets`.
+Ícones e splash saem de `resources/` (`icon.svg` e os PNGs gerados a partir dele). Depois de mudar o desenho: `npm run android:assets`. O gerador também reescreve o `AndroidManifest.xml` e os dois XML de `mipmap-anydpi-v26/`: desfaça essas mudanças com `git checkout` (o fundo do ícone é a cor `ic_launcher_background`, sem margem, para não sobrar um filete na borda).
 
 ## 5. Ficha da loja e conteúdo do app (uma vez)
 
-No Play Console: **Criar app** → nome "Meu Cofrinho", idioma português (Brasil), app, gratuito.
+No Play Console: **Criar app** → nome "Cabe no Cartão", idioma português (Brasil), app, gratuito.
 
 **Ficha principal da loja**
 - Descrição curta (até 80 caracteres): *Controle o cartão de crédito: parcelas, teto do mês e as faturas que vêm.*

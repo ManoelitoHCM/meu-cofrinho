@@ -27,7 +27,7 @@ describe('PageTitleStrategy', () => {
     navigate('/termos');
     navigate('/privacidade?x=1');
 
-    expect(TestBed.inject(Title).getTitle()).toBe('Meu Cofrinho');
+    expect(TestBed.inject(Title).getTitle()).toBe('Cabe no Cartão');
     const links = canonicalLinks();
     expect(links.length).toBe(1);
     expect(links[0].href).toBe('https://meu-cofrinho-app.web.app/privacidade');

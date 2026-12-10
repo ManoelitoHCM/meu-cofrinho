@@ -2,8 +2,8 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 /** App nativo (Android) que empacota o build web de www/browser. */
 const config: CapacitorConfig = {
-  appId: 'br.com.meucofrinho.app',
-  appName: 'Meu Cofrinho',
+  appId: 'br.com.cabenocartao.app',
+  appName: 'Cabe no Cartão',
   webDir: 'www/browser',
   plugins: {
     // Lembretes (D-201): o ícone pequeno da barra de status é um sino branco (res/drawable), na cor do app.

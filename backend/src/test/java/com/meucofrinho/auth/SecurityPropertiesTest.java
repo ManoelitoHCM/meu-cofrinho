@@ -38,12 +38,12 @@ class SecurityPropertiesTest {
     @Test
     void shouldRejectMfaKeyWithWrongSize() {
         assertThatIllegalArgumentException()
-                .isThrownBy(() -> new MfaProperties(randomKey(16), "Meu Cofrinho"));
+                .isThrownBy(() -> new MfaProperties(randomKey(16), "Cabe no Cartão"));
     }
 
     @Test
     void shouldEncryptMfaSecretWithRandomIvAndDecryptBack() {
-        MfaSecretEncryptor encryptor = new MfaSecretEncryptor(new MfaProperties(randomKey(32), "Meu Cofrinho"));
+        MfaSecretEncryptor encryptor = new MfaSecretEncryptor(new MfaProperties(randomKey(32), "Cabe no Cartão"));
         byte[] secret = "segredo-de-20-bytes!".getBytes(StandardCharsets.US_ASCII);
 
         String first = encryptor.encrypt(secret);
@@ -58,7 +58,7 @@ class SecurityPropertiesTest {
     /** GCM autentica: qualquer bit alterado no banco faz a decifragem falhar. */
     @Test
     void shouldDetectTamperedCiphertext() {
-        MfaSecretEncryptor encryptor = new MfaSecretEncryptor(new MfaProperties(randomKey(32), "Meu Cofrinho"));
+        MfaSecretEncryptor encryptor = new MfaSecretEncryptor(new MfaProperties(randomKey(32), "Cabe no Cartão"));
         byte[] stored = Base64.getDecoder().decode(encryptor.encrypt(new byte[20]));
         stored[stored.length - 1] ^= 1;
 
@@ -69,8 +69,8 @@ class SecurityPropertiesTest {
     /** Outra chave (ex.: a de desenvolvimento num banco de produção) não decifra. */
     @Test
     void shouldNotDecryptWithAnotherKey() {
-        String stored = new MfaSecretEncryptor(new MfaProperties(randomKey(32), "Meu Cofrinho")).encrypt(new byte[20]);
-        MfaSecretEncryptor other = new MfaSecretEncryptor(new MfaProperties(randomKey(32), "Meu Cofrinho"));
+        String stored = new MfaSecretEncryptor(new MfaProperties(randomKey(32), "Cabe no Cartão")).encrypt(new byte[20]);
+        MfaSecretEncryptor other = new MfaSecretEncryptor(new MfaProperties(randomKey(32), "Cabe no Cartão"));
 
         assertThatThrownBy(() -> other.decrypt(stored)).isInstanceOf(IllegalStateException.class);
     }
@@ -123,7 +123,7 @@ class SecurityPropertiesTest {
     }
 
     private static MfaProperties mfa(String key) {
-        return new MfaProperties(key, "Meu Cofrinho");
+        return new MfaProperties(key, "Cabe no Cartão");
     }
 
     private static String randomKey(int bytes) {
